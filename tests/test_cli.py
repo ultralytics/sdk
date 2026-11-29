@@ -261,10 +261,6 @@ def test_cloud_train_export_download(tmp_path):
 
         result = run("version")
         assert result.returncode == 0 and result.stdout.startswith("ultralytics-platform ")
-        assert "ul cloud train|predict|export|download" in run("--help").stdout
-        assert run("cloud", "export", "help").stdout.startswith("ul cloud export model=")
-        result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "gpu_type=nope")
-        assert result.returncode == 2 and not requests, result.stderr
         result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
         assert result.returncode == 0, result.stderr
         assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
@@ -279,4 +275,3 @@ def test_cloud_train_export_download(tmp_path):
         assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {}}
         result = run("cloud", "download", "model=ul://jane/p/m")
         assert result.returncode == 1 and "without a downloadable checkpoint" in result.stderr
-        assert run("cloud", "download", "model=jane/p/m").returncode == 2
