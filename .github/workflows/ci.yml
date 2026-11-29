@@ -81,7 +81,7 @@ jobs:
           uv build --project sdk/python
           unzip -l sdk/python/dist/*.whl | grep --quiet '\.dist-info/licenses/LICENSE$'
           uv pip install pytest pytest-cov pytest-xdist jsonschema referencing ultralytics "git+file://${GITHUB_WORKSPACE}@$(git rev-parse HEAD)#subdirectory=sdk/python" --torch-backend cpu
-          pytest tests -v -n auto --dist loadgroup --cov --cov-report=xml
+          pytest tests -v -n logical --dist loadgroup --cov --cov-report=xml
 
       - name: Upload coverage to Codecov
         continue-on-error: true
