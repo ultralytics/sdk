@@ -46,6 +46,7 @@ def loopback(reply, port=0):
         thread.join()
 
 
+@pytest.mark.xdist_group("wake")  # binds the On Premise worker's fixed port, which cloud train also wakes
 def test_cli_wire_and_auth(tmp_path):
     requests = []
 
@@ -222,7 +223,8 @@ def test_cloud_predict_saves_outputs(tmp_path):
         assert (tmp_path / "runs" / "image" / "image.jpg").is_file()
 
 
-def test_cloud_train_export_download(tmp_path):
+@pytest.mark.parametrize("workflow", [pytest.param("train", marks=pytest.mark.xdist_group("wake")), "export"])
+def test_cloud_workflows(tmp_path, workflow):
     if importlib.util.find_spec("ultralytics") is None:  # never import it here: that could reset the real settings
         pytest.skip("ul cloud workflows require ultralytics")
     requests = []
@@ -259,15 +261,17 @@ def test_cloud_train_export_download(tmp_path):
                 command, env=env, cwd=tmp_path, text=True, capture_output=True, timeout=120, check=False
             )
 
-        result = run("version")
-        assert result.returncode == 0 and result.stdout.startswith("ultralytics-platform ")
-        result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
-        assert result.returncode == 0, result.stderr
-        assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
-        assert json.loads(requests[-1][2]) == {
-            "modelId": "m1",
-            "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3, "cache": "ram"},
-        }
+        if workflow == "train":
+            result = run("version")
+            assert result.returncode == 0 and result.stdout.startswith("ultralytics-platform ")
+            result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
+            assert result.returncode == 0, result.stderr
+            assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
+            assert json.loads(requests[-1][2]) == {
+                "modelId": "m1",
+                "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3, "cache": "ram"},
+            }
+            return
         result = run("cloud", "export", "model=ul://jane/p/m", "format=onnx", f"project={tmp_path / 'out'}", "plots")
         assert result.returncode == 0, result.stderr
         assert "ignores local options: plots" in result.stderr
