@@ -159,3 +159,29 @@ def test_api_error_details() -> None:
     assert raised.value.status_code == 422
     assert raised.value.body == '{"detail":"invalid"}'
     assert raised.value.request_id == "request-1"
+
+
+def test_retries_and_response_bodies() -> None:
+    replies = iter(
+        [
+            httpx.Response(503, headers={"retry-after": "0"}),
+            httpx.Response(200, text="plain"),
+            httpx.Response(200, content=b"\x00bytes", headers={"content-type": "application/octet-stream"}),
+            httpx.Response(204),
+            httpx.Response(503),
+        ]
+    )
+    requests: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return next(replies)
+
+    http_client = httpx.Client(transport=httpx.MockTransport(handle))
+    with Platform(api_key="ul_test", max_retries=1, http_client=http_client) as client:
+        assert client.datasets.list("user") == "plain"  # GET retried the 503
+        assert client.datasets.list("user") == b"\x00bytes"
+        assert client.datasets.list("user") is None
+        with pytest.raises(APIError) as raised:
+            client.training.start(model_id="m", train_args={})  # POST is never repeated after a 503
+    assert raised.value.status_code == 503 and len(requests) == 5

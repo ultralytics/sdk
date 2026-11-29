@@ -46,6 +46,7 @@ def loopback(reply, port=0):
         thread.join()
 
 
+@pytest.mark.xdist_group("wake")  # binds the On Premise worker's fixed port, which cloud train also wakes
 def test_cli_wire_and_auth(tmp_path):
     requests = []
 
@@ -220,3 +221,61 @@ def test_cloud_predict_saves_outputs(tmp_path):
         result = run("image", image)
         assert result.returncode == 0, result.stderr
         assert (tmp_path / "runs" / "image" / "image.jpg").is_file()
+
+
+@pytest.mark.parametrize("workflow", [pytest.param("train", marks=pytest.mark.xdist_group("wake")), "export"])
+def test_cloud_workflows(tmp_path, workflow):
+    if importlib.util.find_spec("ultralytics") is None:  # never import it here: that could reset the real settings
+        pytest.skip("ul cloud workflows require ultralytics")
+    requests = []
+    job = {"id": "e1", "status": "completed", "file": {"downloadUrl": "", "downloadFilename": "m.onnx"}}
+    replies = {
+        "/api/account/summary": {"username": "jane"},
+        "/api/projects/jane/cloud-training": {"project": {"visibility": "private"}},
+        "/api/models": {"id": "m1", "owner": "jane", "project": "cloud-training", "model": "run"},
+        "/api/training/start": {
+            "gpuType": "rtx-4090",
+            "estimatedCost": {"pricePerHour": 0.5},
+            "billing": {"estimatedCostDisplay": "$1.00"},
+        },
+        "/api/models/jane/p/m/exports": {"id": "e1", "status": "queued", "gpuType": "rtx-4090"},
+        "/api/models/jane/p/m/exports/e1": {"export": job},
+        "/files/m.onnx": b"onnx bytes",
+        "/api/models/jane/p/m/training": {"job": {"status": "completed"}},
+        "/api/models/jane/p/m": {"model": {"task": "detect"}},
+        "/api/models/jane/p/m/files": {"files": []},
+    }
+
+    def reply(handler, body):
+        requests.append((handler.command, handler.path, body))
+        return 200, replies[handler.path.partition("?")[0]]
+
+    with loopback(reply) as url:
+        job["file"]["downloadUrl"] = f"{url}/files/m.onnx"
+        env = {**os.environ, "YOLO_CONFIG_DIR": str(tmp_path), "ULTRALYTICS_API_KEY": "key"}
+        env["ULTRALYTICS_PLATFORM_URL"] = url
+
+        def run(*args):
+            command = [sys.executable, "-m", "ultralytics_platform.cli", *args]
+            return subprocess.run(
+                command, env=env, cwd=tmp_path, text=True, capture_output=True, timeout=120, check=False
+            )
+
+        if workflow == "train":
+            result = run("version")
+            assert result.returncode == 0 and result.stdout.startswith("ultralytics-platform ")
+            result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
+            assert result.returncode == 0, result.stderr
+            assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
+            assert json.loads(requests[-1][2]) == {
+                "modelId": "m1",
+                "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3, "cache": "ram"},
+            }
+            return
+        result = run("cloud", "export", "model=ul://jane/p/m", "format=onnx", f"project={tmp_path / 'out'}", "plots")
+        assert result.returncode == 0, result.stderr
+        assert "ignores local options: plots" in result.stderr
+        assert (tmp_path / "out" / "m.onnx").read_bytes() == b"onnx bytes"
+        assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {}}
+        result = run("cloud", "download", "model=ul://jane/p/m")
+        assert result.returncode == 1 and "without a downloadable checkpoint" in result.stderr
