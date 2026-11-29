@@ -1,0 +1,8 @@
+[run]
+source = ultralytics_platform
+patch = subprocess
+
+[paths]
+source =
+    sdk/python/src/ultralytics_platform
+    */site-packages/ultralytics_platform
