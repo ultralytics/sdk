@@ -16,6 +16,7 @@ from .resources import (
     Explore,
     Exports,
     Images,
+    Inference,
     Lifecycle,
     Models,
     Projects,
@@ -32,7 +33,7 @@ class Platform:
         self,
         *,
         api_key: str | None = None,
-        base_url: str = "https://platform.ultralytics.com",
+        base_url: str = "https://api.ultralytics.com",
         timeout: float | httpx.Timeout = 60.0,
         max_retries: int = 2,
         retry_methods: Sequence[str] = ("GET", "HEAD", "OPTIONS"),
@@ -66,6 +67,7 @@ class Platform:
         self.storage_integrations = StorageIntegrations(self._client)
         self.exports = Exports(self._client)
         self.models = Models(self._client)
+        self.inference = Inference(self._client)
         self.projects = Projects(self._client)
         self.training = Training(self._client)
         self.lifecycle = Lifecycle(self._client)

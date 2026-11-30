@@ -56,7 +56,7 @@ class Agents:
             AgentsListResponse,
             self._client.request(
                 "GET",
-                "/api/workflows",
+                "/v1/workflows",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -102,7 +102,7 @@ class Agents:
             AgentsSaveResponse,
             self._client.request(
                 "PUT",
-                "/api/workflows",
+                "/v1/workflows",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -139,7 +139,7 @@ class Agents:
             AgentsDeleteResponse,
             self._client.request(
                 "DELETE",
-                "/api/workflows",
+                "/v1/workflows",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -187,7 +187,7 @@ class AsyncAgents:
             AgentsListResponse,
             await self._client.request(
                 "GET",
-                "/api/workflows",
+                "/v1/workflows",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -233,7 +233,7 @@ class AsyncAgents:
             AgentsSaveResponse,
             await self._client.request(
                 "PUT",
-                "/api/workflows",
+                "/v1/workflows",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -270,7 +270,7 @@ class AsyncAgents:
             AgentsDeleteResponse,
             await self._client.request(
                 "DELETE",
-                "/api/workflows",
+                "/v1/workflows",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

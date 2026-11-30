@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.122",
+    "version": "0.1.123",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -22,7 +22,7 @@
   },
   "servers": [
     {
-      "url": "https://platform.ultralytics.com",
+      "url": "https://api.ultralytics.com",
       "description": "Production"
     }
   ],
@@ -115,6 +115,10 @@
     {
       "name": "Explore",
       "description": "Search public projects and datasets."
+    },
+    {
+      "name": "Inference",
+      "description": "Run hosted models on your own images."
     }
   ],
   "components": {
@@ -15031,7 +15035,7 @@
     }
   },
   "paths": {
-    "/api/account/summary": {
+    "/v1/account/summary": {
       "get": {
         "summary": "Summarize your Platform account",
         "tags": [
@@ -15080,7 +15084,7 @@
         ]
       }
     },
-    "/api/api-keys": {
+    "/v1/api-keys": {
       "get": {
         "summary": "List API keys",
         "tags": [
@@ -15139,7 +15143,7 @@
         ]
       }
     },
-    "/api/billing/transactions": {
+    "/v1/billing/transactions": {
       "get": {
         "summary": "View transaction history",
         "tags": [
@@ -15242,7 +15246,7 @@
         ]
       }
     },
-    "/api/billing/usage-summary": {
+    "/v1/billing/usage-summary": {
       "get": {
         "summary": "View plan and usage",
         "tags": [
@@ -15311,7 +15315,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/class-stats": {
+    "/v1/datasets/{owner}/{dataset}/class-stats": {
       "get": {
         "summary": "Get dataset statistics",
         "tags": [
@@ -15414,7 +15418,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/classes/delete": {
+    "/v1/datasets/{owner}/{dataset}/classes/delete": {
       "post": {
         "summary": "Delete dataset classes",
         "tags": [
@@ -15545,7 +15549,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/classes/merge": {
+    "/v1/datasets/{owner}/{dataset}/classes/merge": {
       "post": {
         "summary": "Merge dataset classes",
         "tags": [
@@ -15682,7 +15686,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/clone": {
+    "/v1/datasets/{owner}/{dataset}/clone": {
       "post": {
         "summary": "Clone a dataset",
         "tags": [
@@ -15933,7 +15937,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}": {
+    "/v1/datasets/{owner}/{dataset}": {
       "get": {
         "summary": "Get a dataset",
         "tags": [
@@ -16427,7 +16431,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/embeddings": {
+    "/v1/datasets/{owner}/{dataset}/embeddings": {
       "get": {
         "summary": "Get dataset analysis status",
         "tags": [
@@ -16750,7 +16754,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/export": {
+    "/v1/datasets/{owner}/{dataset}/export": {
       "get": {
         "summary": "Download a dataset export",
         "tags": [
@@ -17174,7 +17178,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/images/adopt": {
+    "/v1/datasets/{owner}/{dataset}/images/adopt": {
       "post": {
         "summary": "Copy or move images to a dataset",
         "tags": [
@@ -17363,7 +17367,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/images/clustering": {
+    "/v1/datasets/{owner}/{dataset}/images/clustering": {
       "get": {
         "summary": "Get dataset clustering layout",
         "tags": [
@@ -17487,7 +17491,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/images": {
+    "/v1/datasets/{owner}/{dataset}/images": {
       "get": {
         "summary": "List dataset images",
         "tags": [
@@ -18047,7 +18051,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/ingest": {
+    "/v1/datasets/{owner}/{dataset}/ingest": {
       "post": {
         "summary": "Import data into a dataset",
         "tags": [
@@ -18520,7 +18524,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/models": {
+    "/v1/datasets/{owner}/{dataset}/models": {
       "get": {
         "summary": "List models trained on a dataset",
         "tags": [
@@ -18623,7 +18627,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/predict/batch": {
+    "/v1/datasets/{owner}/{dataset}/predict/batch": {
       "get": {
         "summary": "Get image-processing run status",
         "tags": [
@@ -19252,7 +19256,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/restore": {
+    "/v1/datasets/{owner}/{dataset}/restore": {
       "post": {
         "summary": "Restore a dataset version",
         "tags": [
@@ -19399,7 +19403,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/splits/redistribute": {
+    "/v1/datasets/{owner}/{dataset}/splits/redistribute": {
       "post": {
         "summary": "Redistribute dataset splits",
         "tags": [
@@ -19543,7 +19547,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}/{dataset}/versions/compare": {
+    "/v1/datasets/{owner}/{dataset}/versions/compare": {
       "get": {
         "summary": "Compare dataset versions",
         "tags": [
@@ -19691,7 +19695,7 @@
         ]
       }
     },
-    "/api/datasets/{owner}": {
+    "/v1/datasets/{owner}": {
       "get": {
         "summary": "List datasets",
         "tags": [
@@ -19821,7 +19825,7 @@
         ]
       }
     },
-    "/api/datasets": {
+    "/v1/datasets": {
       "post": {
         "summary": "Create a dataset",
         "tags": [
@@ -20060,7 +20064,7 @@
         ]
       }
     },
-    "/api/deployments/{owner}/{deployment}": {
+    "/v1/deployments/{owner}/{deployment}": {
       "get": {
         "summary": "Get deployment details",
         "tags": [
@@ -20608,7 +20612,7 @@
         ]
       }
     },
-    "/api/deployments/{owner}/{deployment}/health": {
+    "/v1/deployments/{owner}/{deployment}/health": {
       "get": {
         "summary": "Check deployment health",
         "tags": [
@@ -20715,7 +20719,7 @@
         ]
       }
     },
-    "/api/deployments/{owner}/{deployment}/logs": {
+    "/v1/deployments/{owner}/{deployment}/logs": {
       "get": {
         "summary": "Get deployment logs",
         "tags": [
@@ -20865,7 +20869,7 @@
         ]
       }
     },
-    "/api/deployments/{owner}/{deployment}/metrics": {
+    "/v1/deployments/{owner}/{deployment}/metrics": {
       "get": {
         "summary": "Get deployment metrics",
         "tags": [
@@ -21033,7 +21037,7 @@
         ]
       }
     },
-    "/api/deployments/{owner}/{deployment}/predict": {
+    "/v1/deployments/{owner}/{deployment}/predict": {
       "post": {
         "summary": "Run deployment inference",
         "tags": [
@@ -21320,7 +21324,7 @@
         ]
       }
     },
-    "/api/deployments/{owner}": {
+    "/v1/deployments/{owner}": {
       "get": {
         "summary": "List deployments",
         "tags": [
@@ -21687,7 +21691,7 @@
         ]
       }
     },
-    "/api/explore/search": {
+    "/v1/explore/search": {
       "get": {
         "summary": "Search public projects, datasets, models and images",
         "tags": [
@@ -22084,7 +22088,7 @@
         ]
       }
     },
-    "/api/images/{imageId}": {
+    "/v1/images/{imageId}": {
       "get": {
         "summary": "Get an image",
         "tags": [
@@ -22525,7 +22529,7 @@
         ]
       }
     },
-    "/api/images/{imageId}/predict": {
+    "/v1/images/{imageId}/predict": {
       "post": {
         "summary": "Auto-annotate an image",
         "tags": [
@@ -22850,7 +22854,7 @@
         ]
       }
     },
-    "/api/images/{imageId}/similar": {
+    "/v1/images/{imageId}/similar": {
       "get": {
         "summary": "Find similar images",
         "tags": [
@@ -22993,7 +22997,7 @@
         ]
       }
     },
-    "/api/images/bulk": {
+    "/v1/images/bulk": {
       "patch": {
         "summary": "Move images to a different split",
         "tags": [
@@ -23236,7 +23240,7 @@
         ]
       }
     },
-    "/api/images/urls": {
+    "/v1/images/urls": {
       "post": {
         "summary": "Get signed image URLs",
         "tags": [
@@ -23340,7 +23344,7 @@
         ]
       }
     },
-    "/api/integrations/buckets/{id}": {
+    "/v1/integrations/buckets/{id}": {
       "patch": {
         "summary": "Turn cloud storage AI features on or off",
         "tags": [
@@ -23545,7 +23549,7 @@
         ]
       }
     },
-    "/api/integrations/buckets/{id}/objects": {
+    "/v1/integrations/buckets/{id}/objects": {
       "get": {
         "summary": "Browse cloud storage objects",
         "tags": [
@@ -23682,7 +23686,7 @@
         ]
       }
     },
-    "/api/integrations/buckets": {
+    "/v1/integrations/buckets": {
       "get": {
         "summary": "List cloud storage integrations",
         "tags": [
@@ -23976,7 +23980,7 @@
         ]
       }
     },
-    "/api/integrations/buckets/discover": {
+    "/v1/integrations/buckets/discover": {
       "post": {
         "summary": "Discover cloud storage locations",
         "tags": [
@@ -24165,7 +24169,7 @@
         ]
       }
     },
-    "/api/integrations/label-studio/import": {
+    "/v1/integrations/label-studio/import": {
       "post": {
         "summary": "Import projects from Label Studio",
         "tags": [
@@ -24290,7 +24294,7 @@
         ]
       }
     },
-    "/api/integrations/label-studio/preview": {
+    "/v1/integrations/label-studio/preview": {
       "post": {
         "summary": "Preview a Label Studio import",
         "tags": [
@@ -24399,7 +24403,7 @@
         ]
       }
     },
-    "/api/integrations/roboflow/import": {
+    "/v1/integrations/roboflow/import": {
       "post": {
         "summary": "Import datasets from Roboflow",
         "tags": [
@@ -24555,7 +24559,7 @@
         ]
       }
     },
-    "/api/integrations/roboflow/preview": {
+    "/v1/integrations/roboflow/preview": {
       "post": {
         "summary": "Preview a Roboflow import",
         "tags": [
@@ -24665,7 +24669,7 @@
         ]
       }
     },
-    "/api/mobile/models/{exportId}": {
+    "/v1/mobile/models/{exportId}": {
       "post": {
         "summary": "Resolve mobile import link",
         "tags": [
@@ -24756,7 +24760,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/clone": {
+    "/v1/models/{owner}/{project}/{model}/clone": {
       "post": {
         "summary": "Clone a model",
         "tags": [
@@ -24936,7 +24940,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}": {
+    "/v1/models/{owner}/{project}/{model}": {
       "get": {
         "summary": "Get model details",
         "tags": [
@@ -25514,7 +25518,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/exports/{exportId}": {
+    "/v1/models/{owner}/{project}/{model}/exports/{exportId}": {
       "get": {
         "summary": "Get export status",
         "tags": [
@@ -25778,7 +25782,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/exports/{exportId}/mobile": {
+    "/v1/models/{owner}/{project}/{model}/exports/{exportId}/mobile": {
       "post": {
         "summary": "Create mobile import link",
         "tags": [
@@ -25917,7 +25921,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/exports": {
+    "/v1/models/{owner}/{project}/{model}/exports": {
       "get": {
         "summary": "List model exports",
         "tags": [
@@ -26443,7 +26447,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/files": {
+    "/v1/models/{owner}/{project}/{model}/files": {
       "get": {
         "summary": "Download model files",
         "tags": [
@@ -26579,7 +26583,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/predict": {
+    "/v1/models/{owner}/{project}/{model}/predict": {
       "post": {
         "summary": "Run model inference",
         "tags": [
@@ -26875,7 +26879,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/similar-images": {
+    "/v1/models/{owner}/{project}/{model}/similar-images": {
       "get": {
         "summary": "Find images similar to a run's worst validation images",
         "tags": [
@@ -27021,7 +27025,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}/{model}/training": {
+    "/v1/models/{owner}/{project}/{model}/training": {
       "get": {
         "summary": "Check training progress",
         "tags": [
@@ -27265,7 +27269,7 @@
         ]
       }
     },
-    "/api/models/{owner}/{project}": {
+    "/v1/models/{owner}/{project}": {
       "get": {
         "summary": "List models in a project",
         "tags": [
@@ -27380,7 +27384,7 @@
         ]
       }
     },
-    "/api/models": {
+    "/v1/models": {
       "post": {
         "summary": "Create a model",
         "tags": [
@@ -27897,7 +27901,146 @@
         ]
       }
     },
-    "/api/projects/{owner}/{project}/clone": {
+    "/v1/predict": {
+      "post": {
+        "summary": "Run a hosted model",
+        "tags": [
+          "Inference"
+        ],
+        "operationId": "post_api_predict",
+        "description": "Detects the classes you name in an image with a hosted vision-language model. Each successful image is billed to the API key's wallet.",
+        "x-sdk-method": "predict",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "vlm-2b",
+                      "vlm-4b"
+                    ],
+                    "description": "Hosted model"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "contentEncoding": "binary",
+                    "minLength": 1,
+                    "description": "Image file"
+                  },
+                  "classes": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100,
+                      "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f]+$"
+                    },
+                    "description": "Class names to detect"
+                  },
+                  "normalize": {
+                    "description": "Return normalized coordinates",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "model",
+                  "file",
+                  "classes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid model, image, classes, or an option the model does not take",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The wallet has no credit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Image too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Prediction service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "label": "Python SDK",
+            "lang": "Python",
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"example-classes\"],\n)\nprint(response)"
+          }
+        ]
+      }
+    },
+    "/v1/projects/{owner}/{project}/clone": {
       "post": {
         "summary": "Clone a project",
         "tags": [
@@ -28091,7 +28234,7 @@
         ]
       }
     },
-    "/api/projects/{owner}/{project}": {
+    "/v1/projects/{owner}/{project}": {
       "get": {
         "summary": "Get a project",
         "tags": [
@@ -28570,7 +28713,7 @@
         ]
       }
     },
-    "/api/projects/{owner}": {
+    "/v1/projects/{owner}": {
       "get": {
         "summary": "List an owner's projects",
         "tags": [
@@ -28672,7 +28815,7 @@
         ]
       }
     },
-    "/api/projects": {
+    "/v1/projects": {
       "post": {
         "summary": "Create a project",
         "tags": [
@@ -28852,7 +28995,7 @@
         ]
       }
     },
-    "/api/storage": {
+    "/v1/storage": {
       "get": {
         "summary": "Check storage usage",
         "tags": [
@@ -28947,7 +29090,7 @@
         ]
       }
     },
-    "/api/training/gpu-availability": {
+    "/v1/training/gpu-availability": {
       "get": {
         "summary": "Get GPU availability",
         "tags": [
@@ -29028,7 +29171,7 @@
         ]
       }
     },
-    "/api/training/start": {
+    "/v1/training/start": {
       "post": {
         "summary": "Start cloud training",
         "tags": [
@@ -29858,7 +30001,7 @@
         ]
       }
     },
-    "/api/trash": {
+    "/v1/trash": {
       "get": {
         "summary": "View trash",
         "tags": [
@@ -30260,7 +30403,7 @@
         ]
       }
     },
-    "/api/upload/complete": {
+    "/v1/upload/complete": {
       "post": {
         "summary": "Confirm file upload",
         "tags": [
@@ -30392,7 +30535,7 @@
         ]
       }
     },
-    "/api/upload/signed-url": {
+    "/v1/upload/signed-url": {
       "post": {
         "summary": "Get a file upload URL",
         "tags": [
@@ -30577,7 +30720,7 @@
         ]
       }
     },
-    "/api/users": {
+    "/v1/users": {
       "get": {
         "summary": "Get a public user profile",
         "tags": [
@@ -30760,7 +30903,7 @@
         ]
       }
     },
-    "/api/webhooks/models/upload": {
+    "/v1/webhooks/models/upload": {
       "post": {
         "summary": "Get a training checkpoint upload URL",
         "tags": [
@@ -30916,7 +31059,7 @@
         ]
       }
     },
-    "/api/webhooks/training/metrics": {
+    "/v1/webhooks/training/metrics": {
       "post": {
         "summary": "Send a training event",
         "tags": [
@@ -31109,7 +31252,7 @@
         ]
       }
     },
-    "/api/workflows": {
+    "/v1/workflows": {
       "get": {
         "summary": "List agents",
         "tags": [

@@ -58,7 +58,7 @@ class StorageIntegrations:
             StorageIntegrationsUpdateResponse,
             self._client.request(
                 "PATCH",
-                f"/api/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
+                f"/v1/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -88,7 +88,7 @@ class StorageIntegrations:
             StorageIntegrationsDeleteResponse,
             self._client.request(
                 "DELETE",
-                f"/api/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
+                f"/v1/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -127,7 +127,7 @@ class StorageIntegrations:
             StorageIntegrationsObjectsResponse,
             self._client.request(
                 "GET",
-                f"/api/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}/objects",
+                f"/v1/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}/objects",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -160,7 +160,7 @@ class StorageIntegrations:
             StorageIntegrationsListResponse,
             self._client.request(
                 "GET",
-                "/api/integrations/buckets",
+                "/v1/integrations/buckets",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -194,7 +194,7 @@ class StorageIntegrations:
             StorageIntegrationsCreateResponse,
             self._client.request(
                 "POST",
-                "/api/integrations/buckets",
+                "/v1/integrations/buckets",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -229,7 +229,7 @@ class StorageIntegrations:
             StorageIntegrationsDiscoverResponse,
             self._client.request(
                 "POST",
-                "/api/integrations/buckets/discover",
+                "/v1/integrations/buckets/discover",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -272,7 +272,7 @@ class AsyncStorageIntegrations:
             StorageIntegrationsUpdateResponse,
             await self._client.request(
                 "PATCH",
-                f"/api/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
+                f"/v1/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -302,7 +302,7 @@ class AsyncStorageIntegrations:
             StorageIntegrationsDeleteResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
+                f"/v1/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -341,7 +341,7 @@ class AsyncStorageIntegrations:
             StorageIntegrationsObjectsResponse,
             await self._client.request(
                 "GET",
-                f"/api/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}/objects",
+                f"/v1/integrations/buckets/{_path_parameter(id, explode=False, allow_reserved=False)}/objects",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -374,7 +374,7 @@ class AsyncStorageIntegrations:
             StorageIntegrationsListResponse,
             await self._client.request(
                 "GET",
-                "/api/integrations/buckets",
+                "/v1/integrations/buckets",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -408,7 +408,7 @@ class AsyncStorageIntegrations:
             StorageIntegrationsCreateResponse,
             await self._client.request(
                 "POST",
-                "/api/integrations/buckets",
+                "/v1/integrations/buckets",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -443,7 +443,7 @@ class AsyncStorageIntegrations:
             StorageIntegrationsDiscoverResponse,
             await self._client.request(
                 "POST",
-                "/api/integrations/buckets/discover",
+                "/v1/integrations/buckets/discover",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

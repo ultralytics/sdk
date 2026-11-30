@@ -72,7 +72,7 @@ class Explore:
             ExploreSearchResponse,
             self._client.request(
                 "GET",
-                "/api/explore/search",
+                "/v1/explore/search",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -141,7 +141,7 @@ class Explore:
             ExploreSearchByImageResponse,
             self._client.request(
                 "POST",
-                "/api/explore/search",
+                "/v1/explore/search",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -216,7 +216,7 @@ class AsyncExplore:
             ExploreSearchResponse,
             await self._client.request(
                 "GET",
-                "/api/explore/search",
+                "/v1/explore/search",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -285,7 +285,7 @@ class AsyncExplore:
             ExploreSearchByImageResponse,
             await self._client.request(
                 "POST",
-                "/api/explore/search",
+                "/v1/explore/search",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

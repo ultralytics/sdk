@@ -16,6 +16,7 @@ from .resources import (
     AsyncExplore,
     AsyncExports,
     AsyncImages,
+    AsyncInference,
     AsyncLifecycle,
     AsyncModels,
     AsyncProjects,
@@ -32,7 +33,7 @@ class AsyncPlatform:
         self,
         *,
         api_key: str | None = None,
-        base_url: str = "https://platform.ultralytics.com",
+        base_url: str = "https://api.ultralytics.com",
         timeout: float | httpx.Timeout = 60.0,
         max_retries: int = 2,
         retry_methods: Sequence[str] = ("GET", "HEAD", "OPTIONS"),
@@ -66,6 +67,7 @@ class AsyncPlatform:
         self.storage_integrations = AsyncStorageIntegrations(self._client)
         self.exports = AsyncExports(self._client)
         self.models = AsyncModels(self._client)
+        self.inference = AsyncInference(self._client)
         self.projects = AsyncProjects(self._client)
         self.training = AsyncTraining(self._client)
         self.lifecycle = AsyncLifecycle(self._client)

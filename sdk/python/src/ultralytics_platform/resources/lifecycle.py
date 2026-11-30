@@ -58,7 +58,7 @@ class Lifecycle:
             LifecycleTrashResponse,
             self._client.request(
                 "GET",
-                "/api/trash",
+                "/v1/trash",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -99,7 +99,7 @@ class Lifecycle:
             LifecycleRestoreResponse,
             self._client.request(
                 "POST",
-                "/api/trash",
+                "/v1/trash",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -134,7 +134,7 @@ class Lifecycle:
             LifecycleDeleteTrashResponse,
             self._client.request(
                 "DELETE",
-                "/api/trash",
+                "/v1/trash",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -181,7 +181,7 @@ class AsyncLifecycle:
             LifecycleTrashResponse,
             await self._client.request(
                 "GET",
-                "/api/trash",
+                "/v1/trash",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -222,7 +222,7 @@ class AsyncLifecycle:
             LifecycleRestoreResponse,
             await self._client.request(
                 "POST",
-                "/api/trash",
+                "/v1/trash",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -257,7 +257,7 @@ class AsyncLifecycle:
             LifecycleDeleteTrashResponse,
             await self._client.request(
                 "DELETE",
-                "/api/trash",
+                "/v1/trash",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

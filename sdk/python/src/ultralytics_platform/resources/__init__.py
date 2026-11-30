@@ -16,6 +16,8 @@ from .exports import AsyncExports as AsyncExports
 from .exports import Exports as Exports
 from .images import AsyncImages as AsyncImages
 from .images import Images as Images
+from .inference import AsyncInference as AsyncInference
+from .inference import Inference as Inference
 from .lifecycle import AsyncLifecycle as AsyncLifecycle
 from .lifecycle import Lifecycle as Lifecycle
 from .models import AsyncModels as AsyncModels

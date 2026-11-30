@@ -52,7 +52,7 @@ class Training:
             TrainingGpuAvailabilityResponse,
             self._client.request(
                 "GET",
-                "/api/training/gpu-availability",
+                "/v1/training/gpu-availability",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -120,7 +120,7 @@ class Training:
             TrainingStartResponse,
             self._client.request(
                 "POST",
-                "/api/training/start",
+                "/v1/training/start",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -176,7 +176,7 @@ class Training:
             TrainingMetricsResponse,
             self._client.request(
                 "POST",
-                "/api/webhooks/training/metrics",
+                "/v1/webhooks/training/metrics",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -217,7 +217,7 @@ class AsyncTraining:
             TrainingGpuAvailabilityResponse,
             await self._client.request(
                 "GET",
-                "/api/training/gpu-availability",
+                "/v1/training/gpu-availability",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -285,7 +285,7 @@ class AsyncTraining:
             TrainingStartResponse,
             await self._client.request(
                 "POST",
-                "/api/training/start",
+                "/v1/training/start",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -341,7 +341,7 @@ class AsyncTraining:
             TrainingMetricsResponse,
             await self._client.request(
                 "POST",
-                "/api/webhooks/training/metrics",
+                "/v1/webhooks/training/metrics",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

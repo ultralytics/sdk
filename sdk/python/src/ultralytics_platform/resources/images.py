@@ -55,7 +55,7 @@ class Images:
             ImagesRetrieveResponse,
             self._client.request(
                 "GET",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -91,7 +91,7 @@ class Images:
             ImagesUpdateResponse,
             self._client.request(
                 "PATCH",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -121,7 +121,7 @@ class Images:
             ImagesDeleteResponse,
             self._client.request(
                 "DELETE",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -206,7 +206,7 @@ class Images:
             ImagesPredictResponse,
             self._client.request(
                 "POST",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/predict",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/predict",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -253,7 +253,7 @@ class Images:
             ImagesFindSimilarImagesResponse,
             self._client.request(
                 "GET",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/similar",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/similar",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -295,7 +295,7 @@ class Images:
             ImagesUpdateBulkResponse,
             self._client.request(
                 "PATCH",
-                "/api/images/bulk",
+                "/v1/images/bulk",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -329,7 +329,7 @@ class Images:
             ImagesDeleteBulkResponse,
             self._client.request(
                 "DELETE",
-                "/api/images/bulk",
+                "/v1/images/bulk",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -363,7 +363,7 @@ class Images:
             ImagesUrlsResponse,
             self._client.request(
                 "POST",
-                "/api/images/urls",
+                "/v1/images/urls",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -400,7 +400,7 @@ class AsyncImages:
             ImagesRetrieveResponse,
             await self._client.request(
                 "GET",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -436,7 +436,7 @@ class AsyncImages:
             ImagesUpdateResponse,
             await self._client.request(
                 "PATCH",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -466,7 +466,7 @@ class AsyncImages:
             ImagesDeleteResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -551,7 +551,7 @@ class AsyncImages:
             ImagesPredictResponse,
             await self._client.request(
                 "POST",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/predict",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/predict",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -598,7 +598,7 @@ class AsyncImages:
             ImagesFindSimilarImagesResponse,
             await self._client.request(
                 "GET",
-                f"/api/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/similar",
+                f"/v1/images/{_path_parameter(image_id, explode=False, allow_reserved=False)}/similar",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -640,7 +640,7 @@ class AsyncImages:
             ImagesUpdateBulkResponse,
             await self._client.request(
                 "PATCH",
-                "/api/images/bulk",
+                "/v1/images/bulk",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -674,7 +674,7 @@ class AsyncImages:
             ImagesDeleteBulkResponse,
             await self._client.request(
                 "DELETE",
-                "/api/images/bulk",
+                "/v1/images/bulk",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -708,7 +708,7 @@ class AsyncImages:
             ImagesUrlsResponse,
             await self._client.request(
                 "POST",
-                "/api/images/urls",
+                "/v1/images/urls",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

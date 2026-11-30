@@ -54,7 +54,7 @@ class Upload:
             UploadCompleteResponse,
             self._client.request(
                 "POST",
-                "/api/upload/complete",
+                "/v1/upload/complete",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -89,7 +89,7 @@ class Upload:
             UploadSignedUrlResponse,
             self._client.request(
                 "POST",
-                "/api/upload/signed-url",
+                "/v1/upload/signed-url",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -134,7 +134,7 @@ class AsyncUpload:
             UploadCompleteResponse,
             await self._client.request(
                 "POST",
-                "/api/upload/complete",
+                "/v1/upload/complete",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -169,7 +169,7 @@ class AsyncUpload:
             UploadSignedUrlResponse,
             await self._client.request(
                 "POST",
-                "/api/upload/signed-url",
+                "/v1/upload/signed-url",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

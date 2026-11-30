@@ -88,7 +88,7 @@ class Projects:
             ProjectsCloneResponse,
             self._client.request(
                 "POST",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}/clone",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}/clone",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -134,7 +134,7 @@ class Projects:
             ProjectsRetrieveResponse,
             self._client.request(
                 "GET",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -207,7 +207,7 @@ class Projects:
             ProjectsUpdateResponse,
             self._client.request(
                 "PATCH",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -254,7 +254,7 @@ class Projects:
             ProjectsDeleteResponse,
             self._client.request(
                 "DELETE",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -289,7 +289,7 @@ class Projects:
             ProjectsListResponse,
             self._client.request(
                 "GET",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -352,7 +352,7 @@ class Projects:
             ProjectsCreateResponse,
             self._client.request(
                 "POST",
-                "/api/projects",
+                "/v1/projects",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -433,7 +433,7 @@ class AsyncProjects:
             ProjectsCloneResponse,
             await self._client.request(
                 "POST",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}/clone",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}/clone",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -479,7 +479,7 @@ class AsyncProjects:
             ProjectsRetrieveResponse,
             await self._client.request(
                 "GET",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -552,7 +552,7 @@ class AsyncProjects:
             ProjectsUpdateResponse,
             await self._client.request(
                 "PATCH",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -599,7 +599,7 @@ class AsyncProjects:
             ProjectsDeleteResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(project, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -634,7 +634,7 @@ class AsyncProjects:
             ProjectsListResponse,
             await self._client.request(
                 "GET",
-                f"/api/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/projects/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -697,7 +697,7 @@ class AsyncProjects:
             ProjectsCreateResponse,
             await self._client.request(
                 "POST",
-                "/api/projects",
+                "/v1/projects",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
