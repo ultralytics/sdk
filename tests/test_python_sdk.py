@@ -15,6 +15,8 @@ import pytest
 from ultralytics_platform import APIError, AsyncPlatform, Platform
 
 ROOT = Path(__file__).parents[1]
+DOCUMENT = json.loads((ROOT / "openapi.json").read_text())
+API = "/" + next(iter(DOCUMENT["paths"])).split("/")[1]  # the contract's path prefix
 HTTP_METHODS = {"delete", "get", "patch", "post", "put"}
 
 
@@ -54,10 +56,9 @@ def operations(client: Platform | AsyncPlatform) -> list[Any]:
 
 
 def expected_requests() -> list[tuple[str, str]]:
-    document = json.loads((ROOT / "openapi.json").read_text())
     return sorted(
         (method.upper(), re.sub(r"\{[^}]+\}", "test", path))
-        for path, path_item in document["paths"].items()
+        for path, path_item in DOCUMENT["paths"].items()
         for method in path_item
         if method in HTTP_METHODS
     )
@@ -85,11 +86,11 @@ def test_priority_resource_requests() -> None:
         client.exports.create("user", "project", "model", format="onnx")
 
     assert [(request.method, request.url.raw_path) for request in requests] == [
-        ("GET", b"/api/datasets/user?limit=2"),
-        ("GET", b"/api/models/user/project/model"),
-        ("POST", b"/api/deployments/user"),
-        ("POST", b"/api/training/start"),
-        ("POST", b"/api/models/user/project/model/exports"),
+        ("GET", f"{API}/datasets/user?limit=2".encode()),
+        ("GET", f"{API}/models/user/project/model".encode()),
+        ("POST", f"{API}/deployments/user".encode()),
+        ("POST", f"{API}/training/start".encode()),
+        ("POST", f"{API}/models/user/project/model/exports".encode()),
     ]
     assert requests[0].url.params["limit"] == "2"
     assert datasets == {"ok": True}
@@ -112,7 +113,7 @@ def test_async_resource_tree() -> None:
         async with AsyncPlatform(api_key="ul_test", http_client=http_client) as client:
             datasets = await client.datasets.list("user", limit=1)
 
-        assert requests[0].url == "https://platform.ultralytics.com/api/datasets/user?limit=1"
+        assert requests[0].url == f"{DOCUMENT['servers'][0]['url']}{API}/datasets/user?limit=1"
         assert datasets == {"ok": True}
 
     asyncio.run(run())

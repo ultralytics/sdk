@@ -11,9 +11,13 @@ import subprocess
 import sys
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 
 import pytest
+
+# The contract's path prefix, which the generated client requests
+API = "/" + next(iter(json.loads((Path(__file__).parents[1] / "openapi.json").read_text())["paths"])).split("/")[1]
 
 
 @contextmanager
@@ -54,9 +58,9 @@ def test_cli_wire_and_auth(tmp_path):
         requests.append((handler.command, handler.path, dict(handler.headers), body))
         if handler.headers.get("Authorization") == "Bearer invalid":
             return 401, b"sensitive upstream response"
-        if handler.path == "/api/training/start" and json.loads(body)["trainArgs"] == {"epochs": 100}:
+        if handler.path == f"{API}/training/start" and json.loads(body)["trainArgs"] == {"epochs": 100}:
             return 422, {"error": "model and data are required"}
-        return 200, {"username": "jane"} if handler.path == "/api/account/summary" else {"ok": True}
+        return 200, {"username": "jane"} if handler.path == f"{API}/account/summary" else {"ok": True}
 
     with loopback(reply) as url:
         env = {
@@ -82,12 +86,12 @@ def test_cli_wire_and_auth(tmp_path):
         saved = {"api_key": "ul_" + "a" * 40, "runs_dir": "custom runs"}
         settings.write_text(json.dumps(saved))
         assert json.loads(run("cloud", "datasets", "limit=0", "omit=ok").stdout) == {}
-        assert [item[1] for item in requests[-2:]] == ["/api/account/summary", "/api/datasets/jane?limit=0"]
+        assert [item[1] for item in requests[-2:]] == [f"{API}/account/summary", f"{API}/datasets/jane?limit=0"]
         assert requests[-1][2]["Authorization"] == f"Bearer {saved['api_key']}"
         env["ULTRALYTICS_API_KEY"] = "environment-key"
         count = len(requests)
         assert run("cloud", "exports", "owner=team", "project=p", "model=m", "export_id=e").returncode == 0
-        assert len(requests) == count + 1 and requests[-1][:2] == ("GET", "/api/models/team/p/m/exports/e")
+        assert len(requests) == count + 1 and requests[-1][:2] == ("GET", f"{API}/models/team/p/m/exports/e")
         assert requests[-1][2]["Authorization"] == "Bearer environment-key"
         env["ULTRALYTICS_API_KEY"] = ""
         count = len(requests)
@@ -129,7 +133,7 @@ def test_cli_wire_and_auth(tmp_path):
         request = tmp_path / "request.json"
         request.write_text(json.dumps({"file": "@" + str(image), "normalize": False}))
         result = run("cloud", "deployments", "predict", "deployment=production", f"body=@{request}")
-        assert result.returncode == 0 and requests[-1][1] == "/api/deployments/jane/production/predict"
+        assert result.returncode == 0 and requests[-1][1] == f"{API}/deployments/jane/production/predict"
         assert b"binary image contents" in requests[-1][3] and b"false" in requests[-1][3]
         result = run("cloud", "models", "predict", "project=p", "model=m", "body=@-", input='{"source":"image.jpg"}')
         assert result.returncode == 0 and b"image.jpg" in requests[-1][3]
@@ -178,7 +182,7 @@ def test_cloud_predict_saves_outputs(tmp_path):
         stride = int(match[1]) if (match := re.search(rb'name="vid_stride"\r\n\r\n(\d+)', body)) else 1
         box = {"x1": 8, "y1": 8, "x2": 40, "y2": 32}
         speed = {"preprocess": 1.0, "inference": 1.0, "postprocess": 1.0}
-        video = handler.path == "/api/models/jane/p/video/predict"
+        video = handler.path == f"{API}/models/jane/p/video/predict"
         images = [  # like Platform, predict every stride-th video frame; each class is its frame index
             {"results": [{"class": i, "name": str(i), "confidence": 0.9, "box": box}], "speed": speed}
             for i in (range(stride - 1, 6, stride) if video else [0])
@@ -230,20 +234,20 @@ def test_cloud_workflows(tmp_path, workflow):
     requests = []
     job = {"id": "e1", "status": "completed", "file": {"downloadUrl": "", "downloadFilename": "m.onnx"}}
     replies = {
-        "/api/account/summary": {"username": "jane"},
-        "/api/projects/jane/cloud-training": {"project": {"visibility": "private"}},
-        "/api/models": {"id": "m1", "owner": "jane", "project": "cloud-training", "model": "run"},
-        "/api/training/start": {
+        f"{API}/account/summary": {"username": "jane"},
+        f"{API}/projects/jane/cloud-training": {"project": {"visibility": "private"}},
+        f"{API}/models": {"id": "m1", "owner": "jane", "project": "cloud-training", "model": "run"},
+        f"{API}/training/start": {
             "gpuType": "rtx-4090",
             "estimatedCost": {"pricePerHour": 0.5},
             "billing": {"estimatedCostDisplay": "$1.00"},
         },
-        "/api/models/jane/p/m/exports": {"id": "e1", "status": "queued", "gpuType": "rtx-4090"},
-        "/api/models/jane/p/m/exports/e1": {"export": job},
+        f"{API}/models/jane/p/m/exports": {"id": "e1", "status": "queued", "gpuType": "rtx-4090"},
+        f"{API}/models/jane/p/m/exports/e1": {"export": job},
         "/files/m.onnx": b"onnx bytes",
-        "/api/models/jane/p/m/training": {"job": {"status": "completed"}},
-        "/api/models/jane/p/m": {"model": {"task": "detect"}},
-        "/api/models/jane/p/m/files": {"files": []},
+        f"{API}/models/jane/p/m/training": {"job": {"status": "completed"}},
+        f"{API}/models/jane/p/m": {"model": {"task": "detect"}},
+        f"{API}/models/jane/p/m/files": {"files": []},
     }
 
     def reply(handler, body):

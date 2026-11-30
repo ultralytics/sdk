@@ -17,7 +17,6 @@ from referencing.jsonschema import DRAFT202012
 from ultralytics_platform import APIConnectionError, APIError, Platform
 
 ROOT = Path(__file__).parents[1]
-BASE_URL = "https://platform.ultralytics.com"
 DATASET_URL = "https://github.com/ultralytics/assets/releases/download/v0.0.0/coco32.zip"
 DATASET_IMAGE_COUNT = 32
 MIN_REQUEST_INTERVAL = 0.75
@@ -674,7 +673,7 @@ def validate_sdk(document: dict[str, Any]) -> None:
     )
     exercise_error: Exception | None = None
     cleanup_errors: list[Exception] = []
-    with Platform(base_url=BASE_URL, http_client=http_client) as client:
+    with Platform(http_client=http_client) as client:
         try:
             exercise_api(client, cleanup, expected_errors)
         except (APIConnectionError, APIError, httpx.HTTPError, RuntimeError) as error:
