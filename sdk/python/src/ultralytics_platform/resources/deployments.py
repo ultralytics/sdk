@@ -61,7 +61,7 @@ class Deployments:
             DeploymentsRetrieveResponse,
             self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -99,7 +99,7 @@ class Deployments:
             DeploymentsUpdateResponse,
             self._client.request(
                 "PATCH",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -134,7 +134,7 @@ class Deployments:
             DeploymentsDeleteResponse,
             self._client.request(
                 "DELETE",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -168,7 +168,7 @@ class Deployments:
             DeploymentsHealthResponse,
             self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/health",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/health",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -209,7 +209,7 @@ class Deployments:
             DeploymentsLogsResponse,
             self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/logs",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/logs",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -255,7 +255,7 @@ class Deployments:
             DeploymentsMetricsResponse,
             self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/metrics",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/metrics",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -298,7 +298,7 @@ class Deployments:
             DeploymentsPredictResponse,
             self._client.request(
                 "POST",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/predict",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/predict",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -339,7 +339,7 @@ class Deployments:
             DeploymentsListResponse,
             self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -434,7 +434,7 @@ class Deployments:
             DeploymentsCreateResponse,
             self._client.request(
                 "POST",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -484,7 +484,7 @@ class AsyncDeployments:
             DeploymentsRetrieveResponse,
             await self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -522,7 +522,7 @@ class AsyncDeployments:
             DeploymentsUpdateResponse,
             await self._client.request(
                 "PATCH",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -557,7 +557,7 @@ class AsyncDeployments:
             DeploymentsDeleteResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -591,7 +591,7 @@ class AsyncDeployments:
             DeploymentsHealthResponse,
             await self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/health",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/health",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -632,7 +632,7 @@ class AsyncDeployments:
             DeploymentsLogsResponse,
             await self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/logs",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/logs",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -678,7 +678,7 @@ class AsyncDeployments:
             DeploymentsMetricsResponse,
             await self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/metrics",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/metrics",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -721,7 +721,7 @@ class AsyncDeployments:
             DeploymentsPredictResponse,
             await self._client.request(
                 "POST",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/predict",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(deployment, explode=False, allow_reserved=False)}/predict",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -762,7 +762,7 @@ class AsyncDeployments:
             DeploymentsListResponse,
             await self._client.request(
                 "GET",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -857,7 +857,7 @@ class AsyncDeployments:
             DeploymentsCreateResponse,
             await self._client.request(
                 "POST",
-                f"/api/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/deployments/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

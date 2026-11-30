@@ -3799,6 +3799,100 @@ ModelsUploadCheckpointResponse = TypedDict(
 )
 
 
+InferencePredictResponseImagesItemSpeed = TypedDict(
+    "InferencePredictResponseImagesItemSpeed", {"preprocess": float, "inference": float, "postprocess": float}
+)
+
+
+InferencePredictResponseImagesItemResultsItemBox = TypedDict(
+    "InferencePredictResponseImagesItemResultsItemBox",
+    {
+        "x1": float,
+        "y1": float,
+        "x2": float,
+        "y2": float,
+        "x3": NotRequired[float],
+        "y3": NotRequired[float],
+        "x4": NotRequired[float],
+        "y4": NotRequired[float],
+    },
+)
+
+
+InferencePredictResponseImagesItemResultsItemSegments = TypedDict(
+    "InferencePredictResponseImagesItemResultsItemSegments", {"x": list[float], "y": list[float]}
+)
+
+
+InferencePredictResponseImagesItemResultsItemKeypoints = TypedDict(
+    "InferencePredictResponseImagesItemResultsItemKeypoints",
+    {"x": list[float], "y": list[float], "visible": NotRequired[list[float]]},
+)
+
+
+InferencePredictResponseImagesItemResultsItem = TypedDict(
+    "InferencePredictResponseImagesItemResultsItem",
+    {
+        "name": str,
+        "class": int,
+        "confidence": NotRequired[float],
+        "pixel_ratio": NotRequired[float],
+        "box": NotRequired[InferencePredictResponseImagesItemResultsItemBox],
+        "segments": NotRequired[InferencePredictResponseImagesItemResultsItemSegments],
+        "keypoints": NotRequired[InferencePredictResponseImagesItemResultsItemKeypoints],
+    },
+)
+
+
+InferencePredictResponseImagesItemSemanticMask = TypedDict(
+    "InferencePredictResponseImagesItemSemanticMask", {"shape": list[float], "encoding": Literal["png"], "data": str}
+)
+
+
+InferencePredictResponseImagesItemDepth = TypedDict(
+    "InferencePredictResponseImagesItemDepth",
+    {
+        "shape": list[float],
+        "encoding": Literal["png"],
+        "data": str,
+        "min": float,
+        "max": float,
+        "bits": Literal[8, 12, 16],
+    },
+)
+
+
+InferencePredictResponseImagesItem = TypedDict(
+    "InferencePredictResponseImagesItem",
+    {
+        "shape": list[float],
+        "speed": InferencePredictResponseImagesItemSpeed,
+        "results": list[InferencePredictResponseImagesItemResultsItem],
+        "semantic_mask": NotRequired[InferencePredictResponseImagesItemSemanticMask],
+        "depth": NotRequired[InferencePredictResponseImagesItemDepth],
+    },
+)
+
+
+InferencePredictResponseMetadata = TypedDict(
+    "InferencePredictResponseMetadata",
+    {
+        "imageCount": int,
+        "functionTimeAlive": float,
+        "functionTimeCall": float,
+        "model": NotRequired[str],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"] | None],
+        "version": dict[str, str],
+    },
+)
+
+
+InferencePredictResponse = TypedDict(
+    "InferencePredictResponse",
+    {"images": list[InferencePredictResponseImagesItem], "metadata": InferencePredictResponseMetadata},
+)
+
+
 ProjectsCloneResponse = TypedDict(
     "ProjectsCloneResponse",
     {"id": str, "owner": str, "project": str, "name": str, "modelCount": int, "region": Literal["us", "eu", "ap"]},

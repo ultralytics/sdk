@@ -49,7 +49,7 @@ class Account:
             AccountSummaryResponse,
             self._client.request(
                 "GET",
-                "/api/account/summary",
+                "/v1/account/summary",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -76,7 +76,7 @@ class Account:
         return cast(
             AccountApiKeysResponse,
             self._client.request(
-                "GET", "/api/api-keys", timeout=timeout, extra_headers=extra_headers, auth=("Authorization", "Bearer ")
+                "GET", "/v1/api-keys", timeout=timeout, extra_headers=extra_headers, auth=("Authorization", "Bearer ")
             ),
         )
 
@@ -106,7 +106,7 @@ class Account:
             AccountStorageResponse,
             self._client.request(
                 "GET",
-                "/api/storage",
+                "/v1/storage",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -140,7 +140,7 @@ class Account:
             AccountProfileResponse,
             self._client.request(
                 "GET",
-                "/api/users",
+                "/v1/users",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -176,7 +176,7 @@ class Account:
             AccountFollowResponse,
             self._client.request(
                 "PATCH",
-                "/api/users",
+                "/v1/users",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -212,7 +212,7 @@ class AsyncAccount:
             AccountSummaryResponse,
             await self._client.request(
                 "GET",
-                "/api/account/summary",
+                "/v1/account/summary",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -239,7 +239,7 @@ class AsyncAccount:
         return cast(
             AccountApiKeysResponse,
             await self._client.request(
-                "GET", "/api/api-keys", timeout=timeout, extra_headers=extra_headers, auth=("Authorization", "Bearer ")
+                "GET", "/v1/api-keys", timeout=timeout, extra_headers=extra_headers, auth=("Authorization", "Bearer ")
             ),
         )
 
@@ -269,7 +269,7 @@ class AsyncAccount:
             AccountStorageResponse,
             await self._client.request(
                 "GET",
-                "/api/storage",
+                "/v1/storage",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -303,7 +303,7 @@ class AsyncAccount:
             AccountProfileResponse,
             await self._client.request(
                 "GET",
-                "/api/users",
+                "/v1/users",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -339,7 +339,7 @@ class AsyncAccount:
             AccountFollowResponse,
             await self._client.request(
                 "PATCH",
-                "/api/users",
+                "/v1/users",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

@@ -83,7 +83,7 @@ class Datasets:
             DatasetsClassStatsResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/class-stats",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/class-stats",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -120,7 +120,7 @@ class Datasets:
             DatasetsDeleteClassesResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/delete",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/delete",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -160,7 +160,7 @@ class Datasets:
             DatasetsMergeClassesResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/merge",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/merge",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -247,7 +247,7 @@ class Datasets:
             DatasetsCloneResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/clone",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/clone",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -294,7 +294,7 @@ class Datasets:
             DatasetsRetrieveResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -390,7 +390,7 @@ class Datasets:
             DatasetsUpdateResponse,
             self._client.request(
                 "PATCH",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -442,7 +442,7 @@ class Datasets:
             DatasetsDeleteResponse,
             self._client.request(
                 "DELETE",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -476,7 +476,7 @@ class Datasets:
             DatasetsEmbeddingsResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -510,7 +510,7 @@ class Datasets:
             DatasetsCreateEmbeddingsResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -544,7 +544,7 @@ class Datasets:
             DatasetsDeleteEmbeddingsResponse,
             self._client.request(
                 "DELETE",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -581,7 +581,7 @@ class Datasets:
             DatasetsExportResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -621,7 +621,7 @@ class Datasets:
             DatasetsCreateExportResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -661,7 +661,7 @@ class Datasets:
             DatasetsUpdateExportResponse,
             self._client.request(
                 "PATCH",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -703,7 +703,7 @@ class Datasets:
             DatasetsAdoptImagesResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/adopt",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/adopt",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -743,7 +743,7 @@ class Datasets:
             DatasetsClusteringResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/clustering",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/clustering",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -825,7 +825,7 @@ class Datasets:
             DatasetsImagesResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -913,7 +913,7 @@ class Datasets:
             DatasetsSelectedImagesResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -964,7 +964,7 @@ class Datasets:
             DatasetsIngestResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/ingest",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/ingest",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -999,7 +999,7 @@ class Datasets:
             DatasetsModelsResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/models",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/models",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1033,7 +1033,7 @@ class Datasets:
             DatasetsBatchResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1071,7 +1071,7 @@ class Datasets:
             DatasetsCreateBatchResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1109,7 +1109,7 @@ class Datasets:
             DatasetsDeleteBatchResponse,
             self._client.request(
                 "DELETE",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1147,7 +1147,7 @@ class Datasets:
             DatasetsRestoreResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/restore",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/restore",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1189,7 +1189,7 @@ class Datasets:
             DatasetsRedistributeSplitsResponse,
             self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/splits/redistribute",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/splits/redistribute",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1233,7 +1233,7 @@ class Datasets:
             DatasetsCompareResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/versions/compare",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/versions/compare",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1278,7 +1278,7 @@ class Datasets:
             DatasetsListResponse,
             self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1369,7 +1369,7 @@ class Datasets:
             DatasetsCreateResponse,
             self._client.request(
                 "POST",
-                "/api/datasets",
+                "/v1/datasets",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1417,7 +1417,7 @@ class Datasets:
             DatasetsImportLabelStudioResponse,
             self._client.request(
                 "POST",
-                "/api/integrations/label-studio/import",
+                "/v1/integrations/label-studio/import",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1451,7 +1451,7 @@ class Datasets:
             DatasetsPreviewLabelStudioResponse,
             self._client.request(
                 "POST",
-                "/api/integrations/label-studio/preview",
+                "/v1/integrations/label-studio/preview",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1487,7 +1487,7 @@ class Datasets:
             DatasetsImportRoboflowResponse,
             self._client.request(
                 "POST",
-                "/api/integrations/roboflow/import",
+                "/v1/integrations/roboflow/import",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1521,7 +1521,7 @@ class Datasets:
             DatasetsPreviewRoboflowResponse,
             self._client.request(
                 "POST",
-                "/api/integrations/roboflow/preview",
+                "/v1/integrations/roboflow/preview",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1563,7 +1563,7 @@ class AsyncDatasets:
             DatasetsClassStatsResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/class-stats",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/class-stats",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1600,7 +1600,7 @@ class AsyncDatasets:
             DatasetsDeleteClassesResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/delete",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/delete",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1640,7 +1640,7 @@ class AsyncDatasets:
             DatasetsMergeClassesResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/merge",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/classes/merge",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1727,7 +1727,7 @@ class AsyncDatasets:
             DatasetsCloneResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/clone",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/clone",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1774,7 +1774,7 @@ class AsyncDatasets:
             DatasetsRetrieveResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1870,7 +1870,7 @@ class AsyncDatasets:
             DatasetsUpdateResponse,
             await self._client.request(
                 "PATCH",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1922,7 +1922,7 @@ class AsyncDatasets:
             DatasetsDeleteResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1956,7 +1956,7 @@ class AsyncDatasets:
             DatasetsEmbeddingsResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -1990,7 +1990,7 @@ class AsyncDatasets:
             DatasetsCreateEmbeddingsResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2024,7 +2024,7 @@ class AsyncDatasets:
             DatasetsDeleteEmbeddingsResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/embeddings",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2061,7 +2061,7 @@ class AsyncDatasets:
             DatasetsExportResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2101,7 +2101,7 @@ class AsyncDatasets:
             DatasetsCreateExportResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2141,7 +2141,7 @@ class AsyncDatasets:
             DatasetsUpdateExportResponse,
             await self._client.request(
                 "PATCH",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/export",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2183,7 +2183,7 @@ class AsyncDatasets:
             DatasetsAdoptImagesResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/adopt",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/adopt",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2223,7 +2223,7 @@ class AsyncDatasets:
             DatasetsClusteringResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/clustering",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images/clustering",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2305,7 +2305,7 @@ class AsyncDatasets:
             DatasetsImagesResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2393,7 +2393,7 @@ class AsyncDatasets:
             DatasetsSelectedImagesResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/images",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2444,7 +2444,7 @@ class AsyncDatasets:
             DatasetsIngestResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/ingest",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/ingest",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2479,7 +2479,7 @@ class AsyncDatasets:
             DatasetsModelsResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/models",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/models",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2513,7 +2513,7 @@ class AsyncDatasets:
             DatasetsBatchResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2551,7 +2551,7 @@ class AsyncDatasets:
             DatasetsCreateBatchResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2589,7 +2589,7 @@ class AsyncDatasets:
             DatasetsDeleteBatchResponse,
             await self._client.request(
                 "DELETE",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/predict/batch",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2627,7 +2627,7 @@ class AsyncDatasets:
             DatasetsRestoreResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/restore",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/restore",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2669,7 +2669,7 @@ class AsyncDatasets:
             DatasetsRedistributeSplitsResponse,
             await self._client.request(
                 "POST",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/splits/redistribute",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/splits/redistribute",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2713,7 +2713,7 @@ class AsyncDatasets:
             DatasetsCompareResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/versions/compare",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}/{_path_parameter(dataset, explode=False, allow_reserved=False)}/versions/compare",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2758,7 +2758,7 @@ class AsyncDatasets:
             DatasetsListResponse,
             await self._client.request(
                 "GET",
-                f"/api/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}",
+                f"/v1/datasets/{_path_parameter(owner, explode=False, allow_reserved=False)}",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2849,7 +2849,7 @@ class AsyncDatasets:
             DatasetsCreateResponse,
             await self._client.request(
                 "POST",
-                "/api/datasets",
+                "/v1/datasets",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2897,7 +2897,7 @@ class AsyncDatasets:
             DatasetsImportLabelStudioResponse,
             await self._client.request(
                 "POST",
-                "/api/integrations/label-studio/import",
+                "/v1/integrations/label-studio/import",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2931,7 +2931,7 @@ class AsyncDatasets:
             DatasetsPreviewLabelStudioResponse,
             await self._client.request(
                 "POST",
-                "/api/integrations/label-studio/preview",
+                "/v1/integrations/label-studio/preview",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -2967,7 +2967,7 @@ class AsyncDatasets:
             DatasetsImportRoboflowResponse,
             await self._client.request(
                 "POST",
-                "/api/integrations/roboflow/import",
+                "/v1/integrations/roboflow/import",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -3001,7 +3001,7 @@ class AsyncDatasets:
             DatasetsPreviewRoboflowResponse,
             await self._client.request(
                 "POST",
-                "/api/integrations/roboflow/preview",
+                "/v1/integrations/roboflow/preview",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

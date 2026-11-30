@@ -53,7 +53,7 @@ class Billing:
             BillingTransactionsResponse,
             self._client.request(
                 "GET",
-                "/api/billing/transactions",
+                "/v1/billing/transactions",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -85,7 +85,7 @@ class Billing:
             BillingUsageSummaryResponse,
             self._client.request(
                 "GET",
-                "/api/billing/usage-summary",
+                "/v1/billing/usage-summary",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -127,7 +127,7 @@ class AsyncBilling:
             BillingTransactionsResponse,
             await self._client.request(
                 "GET",
-                "/api/billing/transactions",
+                "/v1/billing/transactions",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -159,7 +159,7 @@ class AsyncBilling:
             BillingUsageSummaryResponse,
             await self._client.request(
                 "GET",
-                "/api/billing/usage-summary",
+                "/v1/billing/usage-summary",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
