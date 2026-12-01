@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.123",
+    "version": "0.1.125",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -1147,6 +1147,7 @@
                 "description": "Display name"
               },
               "description": {
+                "description": "Dataset description",
                 "type": "string"
               },
               "visibility": {
@@ -1171,25 +1172,31 @@
                 "description": "YOLO task type"
               },
               "channels": {
+                "description": "Number of image channels",
                 "type": "integer",
                 "exclusiveMinimum": 0
               },
               "blurFaces": {
+                "description": "Whether faces are blurred in newly imported images",
                 "type": "boolean"
               },
               "depthScale": {
+                "description": "Depth PNG units per meter, 1000 by default",
                 "type": "number",
                 "exclusiveMinimum": 0
               },
               "imageCount": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Number of images"
               },
               "classCount": {
+                "description": "Number of classes",
                 "type": "integer",
                 "minimum": 0
               },
               "classNames": {
+                "description": "Class names in class ID order",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -1206,6 +1213,7 @@
                 "description": "Dataset annotation format"
               },
               "tags": {
+                "description": "Tags",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -1280,21 +1288,26 @@
                 "description": "Dataset split statistics"
               },
               "annotationCount": {
+                "description": "Annotations across all images",
                 "type": "integer",
                 "minimum": 0
               },
               "totalBytes": {
+                "description": "Storage used, in bytes",
                 "type": "number",
                 "minimum": 0
               },
               "starCount": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Number of stars"
               },
               "isStarred": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the caller starred it"
               },
               "status": {
+                "description": "Import status",
                 "type": "string",
                 "enum": [
                   "processing",
@@ -1303,14 +1316,17 @@
                 ]
               },
               "sampleImages": {
+                "description": "A few images with their labels",
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
                     "url": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Thumbnail URL"
                     },
                     "imageUrl": {
+                      "description": "Full-size image URL",
                       "type": "string"
                     },
                     "depthPreviewUrl": {
@@ -1319,13 +1335,16 @@
                     },
                     "width": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 0,
+                      "description": "Width in pixels"
                     },
                     "height": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 0,
+                      "description": "Height in pixels"
                     },
                     "labels": {
+                      "description": "Annotations on the image",
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -1436,6 +1455,7 @@
                 }
               },
               "integrationProvider": {
+                "description": "Provider of its connected storage",
                 "type": "string",
                 "enum": [
                   "gcs",
@@ -1445,6 +1465,7 @@
                 ]
               },
               "integrationStatus": {
+                "description": "Connection state of its storage",
                 "type": "string",
                 "enum": [
                   "online",
@@ -1461,6 +1482,7 @@
                 "type": "boolean"
               },
               "source": {
+                "description": "Where its images come from, when not uploaded",
                 "oneOf": [
                   {
                     "type": "object",
@@ -1496,6 +1518,7 @@
                         "const": "local"
                       },
                       "keyId": {
+                        "description": "On Premise worker key, owners only",
                         "type": "string"
                       }
                     },
@@ -1507,6 +1530,7 @@
                 ]
               },
               "classColors": {
+                "description": "Custom class colors, class ID to hex",
                 "type": "object",
                 "propertyNames": {
                   "type": "string"
@@ -1532,6 +1556,7 @@
                 "minItems": 2
               },
               "kptSkeleton": {
+                "description": "Pose skeleton",
                 "type": "object",
                 "properties": {
                   "id": {
@@ -1620,6 +1645,7 @@
                 "additionalProperties": false
               },
               "flipIdx": {
+                "description": "Keypoint each keypoint swaps with on a horizontal flip",
                 "type": "array",
                 "items": {
                   "type": "integer",
@@ -1627,6 +1653,7 @@
                 }
               },
               "processingTimeMs": {
+                "description": "Processing time in milliseconds",
                 "type": "number",
                 "minimum": 0
               },
@@ -1635,15 +1662,18 @@
                 "type": "string"
               },
               "processingError": {
+                "description": "Latest import error",
                 "type": "object",
                 "properties": {
                   "message": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Error message"
                   },
                   "timestamp": {
                     "type": "string",
                     "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                    "description": "When it occurred"
                   }
                 },
                 "required": [
@@ -1658,11 +1688,13 @@
                 "exclusiveMinimum": 0
               },
               "lastIngestSummary": {
+                "description": "Results of the latest successful import",
                 "type": "object",
                 "properties": {
                   "added": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "description": "Images added"
                   },
                   "paired": {
                     "description": "Stored images that gained a late depth target",
@@ -1671,7 +1703,8 @@
                   },
                   "errors": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "description": "Images that failed"
                   },
                   "skippedCounts": {
                     "type": "object",
@@ -1681,7 +1714,8 @@
                     "additionalProperties": {
                       "type": "integer",
                       "minimum": 0
-                    }
+                    },
+                    "description": "Images skipped, by reason"
                   }
                 },
                 "required": [
@@ -1692,22 +1726,28 @@
                 "additionalProperties": false
               },
               "errorCount": {
+                "description": "Images with processing errors",
                 "type": "integer",
                 "minimum": 0
               },
               "iconColor": {
+                "description": "Icon color, a palette key or hex",
                 "type": "string"
               },
               "iconLetter": {
+                "description": "Icon letters, 1 or 2 characters",
                 "type": "string"
               },
               "iconImage": {
+                "description": "Custom icon image URL, signed and expiring",
                 "type": "string"
               },
               "clonedFrom": {
+                "description": "ID of the dataset it was cloned from",
                 "type": "string"
               },
               "cloneCount": {
+                "description": "Times it has been cloned",
                 "type": "integer",
                 "minimum": 0
               },
@@ -1721,40 +1761,49 @@
                 "description": "Data region where data is stored"
               },
               "versions": {
+                "description": "Saved versions",
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
                     "version": {
                       "type": "integer",
-                      "exclusiveMinimum": 0
+                      "exclusiveMinimum": 0,
+                      "description": "Version number, from 1"
                     },
                     "description": {
+                      "description": "Version description",
                       "type": "string"
                     },
                     "sizeBytes": {
+                      "description": "Bytes the version stored",
                       "type": "number",
                       "minimum": 0
                     },
                     "contentHash": {
+                      "description": "SHA-256 of its training content",
                       "type": "string"
                     },
                     "sourceUpdatedAt": {
+                      "description": "Dataset update time the version captured",
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                     },
                     "imageCount": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 0,
+                      "description": "Images in the version"
                     },
                     "classCount": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 0,
+                      "description": "Classes in the version"
                     },
                     "annotationCount": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 0,
+                      "description": "Annotations in the version"
                     },
                     "splits": {
                       "type": "object",
@@ -1794,7 +1843,8 @@
                     "createdAt": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "description": "When the version was saved"
                     }
                   },
                   "required": [
@@ -1811,12 +1861,14 @@
               "createdAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was created"
               },
               "updatedAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was last updated"
               },
               "metadata": {
                 "type": "object",
@@ -4159,6 +4211,7 @@
             "description": "Display name"
           },
           "description": {
+            "description": "Dataset description",
             "type": "string"
           },
           "visibility": {
@@ -4183,25 +4236,31 @@
             "description": "YOLO task type"
           },
           "channels": {
+            "description": "Number of image channels",
             "type": "integer",
             "exclusiveMinimum": 0
           },
           "blurFaces": {
+            "description": "Whether faces are blurred in newly imported images",
             "type": "boolean"
           },
           "depthScale": {
+            "description": "Depth PNG units per meter, 1000 by default",
             "type": "number",
             "exclusiveMinimum": 0
           },
           "imageCount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Number of images"
           },
           "classCount": {
+            "description": "Number of classes",
             "type": "integer",
             "minimum": 0
           },
           "classNames": {
+            "description": "Class names in class ID order",
             "type": "array",
             "items": {
               "type": "string"
@@ -4218,6 +4277,7 @@
             "description": "Dataset annotation format"
           },
           "tags": {
+            "description": "Tags",
             "type": "array",
             "items": {
               "type": "string"
@@ -4292,21 +4352,26 @@
             "description": "Dataset split statistics"
           },
           "annotationCount": {
+            "description": "Annotations across all images",
             "type": "integer",
             "minimum": 0
           },
           "totalBytes": {
+            "description": "Storage used, in bytes",
             "type": "number",
             "minimum": 0
           },
           "starCount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Number of stars"
           },
           "isStarred": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the caller starred it"
           },
           "status": {
+            "description": "Import status",
             "type": "string",
             "enum": [
               "processing",
@@ -4315,14 +4380,17 @@
             ]
           },
           "sampleImages": {
+            "description": "A few images with their labels",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "url": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Thumbnail URL"
                 },
                 "imageUrl": {
+                  "description": "Full-size image URL",
                   "type": "string"
                 },
                 "depthPreviewUrl": {
@@ -4331,13 +4399,16 @@
                 },
                 "width": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "Width in pixels"
                 },
                 "height": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "Height in pixels"
                 },
                 "labels": {
+                  "description": "Annotations on the image",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -4448,6 +4519,7 @@
             }
           },
           "integrationProvider": {
+            "description": "Provider of its connected storage",
             "type": "string",
             "enum": [
               "gcs",
@@ -4457,6 +4529,7 @@
             ]
           },
           "integrationStatus": {
+            "description": "Connection state of its storage",
             "type": "string",
             "enum": [
               "online",
@@ -4473,6 +4546,7 @@
             "type": "boolean"
           },
           "source": {
+            "description": "Where its images come from, when not uploaded",
             "oneOf": [
               {
                 "type": "object",
@@ -4508,6 +4582,7 @@
                     "const": "local"
                   },
                   "keyId": {
+                    "description": "On Premise worker key, owners only",
                     "type": "string"
                   }
                 },
@@ -4519,6 +4594,7 @@
             ]
           },
           "classColors": {
+            "description": "Custom class colors, class ID to hex",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -4544,6 +4620,7 @@
             "minItems": 2
           },
           "kptSkeleton": {
+            "description": "Pose skeleton",
             "type": "object",
             "properties": {
               "id": {
@@ -4632,6 +4709,7 @@
             "additionalProperties": false
           },
           "flipIdx": {
+            "description": "Keypoint each keypoint swaps with on a horizontal flip",
             "type": "array",
             "items": {
               "type": "integer",
@@ -4639,6 +4717,7 @@
             }
           },
           "processingTimeMs": {
+            "description": "Processing time in milliseconds",
             "type": "number",
             "minimum": 0
           },
@@ -4647,15 +4726,18 @@
             "type": "string"
           },
           "processingError": {
+            "description": "Latest import error",
             "type": "object",
             "properties": {
               "message": {
-                "type": "string"
+                "type": "string",
+                "description": "Error message"
               },
               "timestamp": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it occurred"
               }
             },
             "required": [
@@ -4670,11 +4752,13 @@
             "exclusiveMinimum": 0
           },
           "lastIngestSummary": {
+            "description": "Results of the latest successful import",
             "type": "object",
             "properties": {
               "added": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Images added"
               },
               "paired": {
                 "description": "Stored images that gained a late depth target",
@@ -4683,7 +4767,8 @@
               },
               "errors": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Images that failed"
               },
               "skippedCounts": {
                 "type": "object",
@@ -4693,7 +4778,8 @@
                 "additionalProperties": {
                   "type": "integer",
                   "minimum": 0
-                }
+                },
+                "description": "Images skipped, by reason"
               }
             },
             "required": [
@@ -4704,22 +4790,28 @@
             "additionalProperties": false
           },
           "errorCount": {
+            "description": "Images with processing errors",
             "type": "integer",
             "minimum": 0
           },
           "iconColor": {
+            "description": "Icon color, a palette key or hex",
             "type": "string"
           },
           "iconLetter": {
+            "description": "Icon letters, 1 or 2 characters",
             "type": "string"
           },
           "iconImage": {
+            "description": "Custom icon image URL, signed and expiring",
             "type": "string"
           },
           "clonedFrom": {
+            "description": "ID of the dataset it was cloned from",
             "type": "string"
           },
           "cloneCount": {
+            "description": "Times it has been cloned",
             "type": "integer",
             "minimum": 0
           },
@@ -4733,40 +4825,49 @@
             "description": "Data region where data is stored"
           },
           "versions": {
+            "description": "Saved versions",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "version": {
                   "type": "integer",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "description": "Version number, from 1"
                 },
                 "description": {
+                  "description": "Version description",
                   "type": "string"
                 },
                 "sizeBytes": {
+                  "description": "Bytes the version stored",
                   "type": "number",
                   "minimum": 0
                 },
                 "contentHash": {
+                  "description": "SHA-256 of its training content",
                   "type": "string"
                 },
                 "sourceUpdatedAt": {
+                  "description": "Dataset update time the version captured",
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 },
                 "imageCount": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "Images in the version"
                 },
                 "classCount": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "Classes in the version"
                 },
                 "annotationCount": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "Annotations in the version"
                 },
                 "splits": {
                   "type": "object",
@@ -4806,7 +4907,8 @@
                 "createdAt": {
                   "type": "string",
                   "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "description": "When the version was saved"
                 }
               },
               "required": [
@@ -4823,12 +4925,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was created"
           },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was last updated"
           }
         },
         "required": [
@@ -4937,6 +5041,7 @@
                 "description": "Dedicated deployment lifecycle status"
               },
               "statusMessage": {
+                "description": "Status details, such as an error",
                 "type": "string"
               },
               "region": {
@@ -4944,22 +5049,27 @@
                 "description": "Deployment region"
               },
               "serviceUrl": {
+                "description": "Endpoint URL",
                 "type": "string"
               },
               "resources": {
                 "type": "object",
                 "properties": {
                   "cpu": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "CPU cores"
                   },
                   "memoryGi": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Memory in GiB"
                   },
                   "minInstances": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Minimum instances; 0 scales to zero"
                   },
                   "maxInstances": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Maximum instances"
                   }
                 },
                 "required": [
@@ -4968,13 +5078,15 @@
                   "minInstances",
                   "maxInstances"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "description": "Compute resources"
               },
               "metered": {
                 "description": "Whether uptime on this endpoint is charged",
                 "type": "boolean"
               },
               "deployedAt": {
+                "description": "When it became ready",
                 "type": "string",
                 "format": "date-time",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -4994,12 +5106,14 @@
               "createdAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was created"
               },
               "updatedAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was last updated"
               },
               "metadata": {
                 "type": "object",
@@ -6031,6 +6145,7 @@
             "description": "Dedicated deployment lifecycle status"
           },
           "statusMessage": {
+            "description": "Status details, such as an error",
             "type": "string"
           },
           "region": {
@@ -6038,22 +6153,27 @@
             "description": "Deployment region"
           },
           "serviceUrl": {
+            "description": "Endpoint URL",
             "type": "string"
           },
           "resources": {
             "type": "object",
             "properties": {
               "cpu": {
-                "type": "number"
+                "type": "number",
+                "description": "CPU cores"
               },
               "memoryGi": {
-                "type": "number"
+                "type": "number",
+                "description": "Memory in GiB"
               },
               "minInstances": {
-                "type": "number"
+                "type": "number",
+                "description": "Minimum instances; 0 scales to zero"
               },
               "maxInstances": {
-                "type": "number"
+                "type": "number",
+                "description": "Maximum instances"
               }
             },
             "required": [
@@ -6062,13 +6182,15 @@
               "minInstances",
               "maxInstances"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Compute resources"
           },
           "metered": {
             "description": "Whether uptime on this endpoint is charged",
             "type": "boolean"
           },
           "deployedAt": {
+            "description": "When it became ready",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -6088,12 +6210,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was created"
           },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was last updated"
           }
         },
         "required": [
@@ -9706,12 +9830,15 @@
                 "description": "Project display name"
               },
               "projectIconColor": {
+                "description": "Project icon color",
                 "type": "string"
               },
               "projectIconLetter": {
+                "description": "Project icon letters",
                 "type": "string"
               },
               "projectIconImage": {
+                "description": "Project icon image URL, signed and expiring",
                 "type": "string"
               },
               "model": {
@@ -9727,9 +9854,11 @@
                 "description": "Resource visibility"
               },
               "name": {
-                "type": "string"
+                "type": "string",
+                "description": "Display name"
               },
               "description": {
+                "description": "Model description",
                 "type": "string"
               },
               "license": {
@@ -9782,12 +9911,15 @@
                 "type": "boolean"
               },
               "color": {
+                "description": "Display color (hex)",
                 "type": "string"
               },
               "datasetId": {
+                "description": "ID of the dataset it was trained on",
                 "type": "string"
               },
               "datasetVersion": {
+                "description": "Dataset version it was trained on",
                 "type": "object",
                 "properties": {
                   "version": {
@@ -9795,7 +9927,8 @@
                     "exclusiveMinimum": 0
                   },
                   "contentHash": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "SHA-256 of its training content"
                   }
                 },
                 "required": [
@@ -9805,34 +9938,44 @@
                 "additionalProperties": false
               },
               "sourceModelId": {
+                "description": "ID of the model it was fine-tuned from",
                 "type": "string"
               },
               "sourceModel": {
+                "description": "Model it was fine-tuned from",
                 "type": "object",
                 "properties": {
                   "owner": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Owner"
                   },
                   "project": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Project name used in Platform URLs"
                   },
                   "projectName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Project display name"
                   },
                   "projectIconColor": {
+                    "description": "Project icon color",
                     "type": "string"
                   },
                   "projectIconLetter": {
+                    "description": "Project icon letters",
                     "type": "string"
                   },
                   "projectIconImage": {
+                    "description": "Project icon image URL, signed and expiring",
                     "type": "string"
                   },
                   "model": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Model name used in Platform URLs"
                   },
                   "modelName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Model display name"
                   }
                 },
                 "required": [
@@ -9845,13 +9988,16 @@
                 "additionalProperties": false
               },
               "baseModel": {
+                "description": "Pretrained model it started from, such as yolo26n.pt",
                 "type": "string"
               },
               "epochs": {
+                "description": "Total epochs",
                 "type": "integer",
                 "minimum": 0
               },
               "bestEpoch": {
+                "description": "Epoch with the best fitness",
                 "anyOf": [
                   {
                     "type": "integer",
@@ -9863,6 +10009,7 @@
                 ]
               },
               "bestFitness": {
+                "description": "Best fitness score",
                 "type": [
                   "number",
                   "null"
@@ -9876,6 +10023,7 @@
                 "additionalProperties": {}
               },
               "metrics": {
+                "description": "Latest metrics by name",
                 "type": "object",
                 "propertyNames": {
                   "type": "string"
@@ -9885,15 +10033,18 @@
                 }
               },
               "trainResults": {
+                "description": "Metrics for each epoch",
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
                     "epoch": {
+                      "description": "Epoch",
                       "type": "integer",
                       "minimum": 0
                     },
                     "metrics": {
+                      "description": "Metrics by name",
                       "type": "object",
                       "propertyNames": {
                         "type": "string"
@@ -9903,9 +10054,11 @@
                       }
                     },
                     "fitness": {
+                      "description": "Fitness score",
                       "type": "number"
                     },
                     "timestamp": {
+                      "description": "When the epoch finished",
                       "type": "string",
                       "format": "date-time",
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -9915,14 +10068,17 @@
                 }
               },
               "hasWeights": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether trained weights are available"
               },
               "file": {
+                "description": "Weights file",
                 "type": "object",
                 "properties": {
                   "size": {
                     "type": "number",
-                    "minimum": 0
+                    "minimum": 0,
+                    "description": "Size in bytes"
                   }
                 },
                 "required": [
@@ -9931,44 +10087,54 @@
                 "additionalProperties": false
               },
               "version": {
+                "description": "Ultralytics version used for training",
                 "type": "string"
               },
               "docs": {
+                "description": "Documentation URL",
                 "type": "string"
               },
               "startedAt": {
+                "description": "When training started",
                 "type": "string",
                 "format": "date-time",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
               },
               "completedAt": {
+                "description": "When training finished, or when the weights were uploaded",
                 "type": "string",
                 "format": "date-time",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
               },
               "classNames": {
+                "description": "Class names in class ID order",
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
               },
               "plots": {
+                "description": "Validation plot data",
                 "type": "array",
                 "items": {}
               },
               "trainingError": {
+                "description": "Training error",
                 "type": "object",
                 "properties": {
                   "message": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Error message"
                   },
                   "code": {
+                    "description": "Error code",
                     "type": "string"
                   },
                   "timestamp": {
                     "type": "string",
                     "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                    "description": "When it occurred"
                   }
                 },
                 "required": [
@@ -9979,19 +10145,24 @@
               },
               "starCount": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Number of stars"
               },
               "isStarred": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the caller starred it"
               },
               "clonedFrom": {
+                "description": "ID of the model it was cloned from",
                 "type": "string"
               },
               "cloneCount": {
+                "description": "Times it has been cloned",
                 "type": "integer",
                 "minimum": 0
               },
               "environment": {
+                "description": "Training environment, owners only",
                 "type": "object",
                 "propertyNames": {
                   "type": "string"
@@ -9999,21 +10170,27 @@
                 "additionalProperties": {}
               },
               "computeCost": {
+                "description": "Training compute cost, owners only",
                 "type": "object",
                 "properties": {
                   "gpuType": {
+                    "description": "GPU type",
                     "type": "string"
                   },
                   "gpuDisplayName": {
+                    "description": "GPU name",
                     "type": "string"
                   },
                   "pricePerHour": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Price per hour in USD"
                   },
                   "totalCost": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Total cost in USD"
                   },
                   "durationMs": {
+                    "description": "Training time in milliseconds",
                     "type": "number"
                   }
                 },
@@ -10024,10 +10201,12 @@
                 "additionalProperties": false
               },
               "cloudJob": {
+                "description": "Cloud GPU job, owners only",
                 "type": "object",
                 "properties": {
                   "gpuDisplayName": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "GPU name"
                   }
                 },
                 "required": [
@@ -10036,23 +10215,28 @@
                 "additionalProperties": false
               },
               "consoleChunks": {
+                "description": "Training console output, owners only",
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
                     "chunkId": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Chunk number"
                     },
                     "content": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Console text"
                     },
                     "lineCount": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Number of lines"
                     },
                     "timestamp": {
                       "type": "string",
                       "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "description": "When it was written"
                     }
                   },
                   "required": [
@@ -10067,12 +10251,14 @@
               "createdAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was created"
               },
               "updatedAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was last updated"
               },
               "metadata": {
                 "type": "object",
@@ -12313,6 +12499,7 @@
             "description": "Model export format"
           },
           "args": {
+            "description": "Export arguments",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -12320,33 +12507,41 @@
             "additionalProperties": {}
           },
           "gpuType": {
+            "description": "GPU type, for formats exported on a GPU",
             "type": "string"
           },
           "file": {
+            "description": "Exported file",
             "type": "object",
             "properties": {
               "size": {
+                "description": "Size in bytes",
                 "type": "number"
               },
               "downloadUrl": {
+                "description": "Download URL",
                 "type": "string"
               },
               "downloadFilename": {
+                "description": "File name for the download",
                 "type": "string"
               }
             },
             "additionalProperties": false
           },
           "error": {
+            "description": "Export error",
             "type": "object",
             "properties": {
               "message": {
-                "type": "string"
+                "type": "string",
+                "description": "Error message"
               },
               "timestamp": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it occurred"
               }
             },
             "required": [
@@ -12356,11 +12551,13 @@
             "additionalProperties": false
           },
           "startedAt": {
+            "description": "When the export started",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "completedAt": {
+            "description": "When the export finished",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -12368,12 +12565,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was created"
           },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was last updated"
           }
         },
         "required": [
@@ -12558,7 +12757,8 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Model ID"
                   },
                   "status": {
                     "type": "string",
@@ -12577,23 +12777,28 @@
                     "type": "object",
                     "properties": {
                       "currentEpoch": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Current epoch"
                       },
                       "totalEpochs": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Total epochs"
                       },
                       "startedAt": {
+                        "description": "When training started",
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                       },
                       "completedAt": {
+                        "description": "When training finished",
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                       },
                       "percentage": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Percent complete"
                       }
                     },
                     "required": [
@@ -12607,13 +12812,16 @@
                     "type": "object",
                     "properties": {
                       "elapsedMs": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Time elapsed in milliseconds"
                       },
                       "timePerEpochMs": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Average time per epoch in milliseconds"
                       },
                       "etaMs": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Estimated time remaining in milliseconds"
                       }
                     },
                     "required": [
@@ -12629,13 +12837,16 @@
                         "type": "object",
                         "properties": {
                           "gpuType": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "GPU type"
                           },
                           "gpuDisplayName": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "GPU name"
                           },
                           "gpuMemoryGb": {
-                            "type": "number"
+                            "type": "number",
+                            "description": "GPU memory in GB"
                           }
                         },
                         "required": [
@@ -12648,7 +12859,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "Training GPU"
                   },
                   "trainArgs": {
                     "anyOf": [
@@ -12656,21 +12868,25 @@
                         "type": "object",
                         "properties": {
                           "model": {
+                            "description": "Starting model",
                             "type": "string"
                           },
                           "epochs": {
+                            "description": "Epochs",
                             "type": [
                               "number",
                               "string"
                             ]
                           },
                           "batch": {
+                            "description": "Batch size",
                             "type": [
                               "number",
                               "string"
                             ]
                           },
                           "imgsz": {
+                            "description": "Image size in pixels",
                             "type": [
                               "number",
                               "string"
@@ -12682,7 +12898,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "Main training arguments"
                   },
                   "epochMetrics": {
                     "anyOf": [
@@ -12698,7 +12915,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "Latest epoch metrics by name"
                   },
                   "error": {
                     "anyOf": [
@@ -12706,15 +12924,18 @@
                         "type": "object",
                         "properties": {
                           "message": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Error message"
                           },
                           "code": {
+                            "description": "Error code",
                             "type": "string"
                           },
                           "timestamp": {
                             "type": "string",
                             "format": "date-time",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                            "description": "When it occurred"
                           }
                         },
                         "required": [
@@ -12726,17 +12947,20 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "description": "Training error"
                   },
                   "createdAt": {
                     "type": "string",
                     "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                    "description": "When the model was created"
                   },
                   "updatedAt": {
                     "type": "string",
                     "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                    "description": "When the model was last updated"
                   }
                 },
                 "required": [
@@ -12756,7 +12980,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Training state; null when the model has no training status"
           }
         },
         "required": [
@@ -12830,12 +13055,15 @@
             "description": "Project display name"
           },
           "projectIconColor": {
+            "description": "Project icon color",
             "type": "string"
           },
           "projectIconLetter": {
+            "description": "Project icon letters",
             "type": "string"
           },
           "projectIconImage": {
+            "description": "Project icon image URL, signed and expiring",
             "type": "string"
           },
           "model": {
@@ -12851,9 +13079,11 @@
             "description": "Resource visibility"
           },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Display name"
           },
           "description": {
+            "description": "Model description",
             "type": "string"
           },
           "license": {
@@ -12906,12 +13136,15 @@
             "type": "boolean"
           },
           "color": {
+            "description": "Display color (hex)",
             "type": "string"
           },
           "datasetId": {
+            "description": "ID of the dataset it was trained on",
             "type": "string"
           },
           "datasetVersion": {
+            "description": "Dataset version it was trained on",
             "type": "object",
             "properties": {
               "version": {
@@ -12919,7 +13152,8 @@
                 "exclusiveMinimum": 0
               },
               "contentHash": {
-                "type": "string"
+                "type": "string",
+                "description": "SHA-256 of its training content"
               }
             },
             "required": [
@@ -12929,34 +13163,44 @@
             "additionalProperties": false
           },
           "sourceModelId": {
+            "description": "ID of the model it was fine-tuned from",
             "type": "string"
           },
           "sourceModel": {
+            "description": "Model it was fine-tuned from",
             "type": "object",
             "properties": {
               "owner": {
-                "type": "string"
+                "type": "string",
+                "description": "Owner"
               },
               "project": {
-                "type": "string"
+                "type": "string",
+                "description": "Project name used in Platform URLs"
               },
               "projectName": {
-                "type": "string"
+                "type": "string",
+                "description": "Project display name"
               },
               "projectIconColor": {
+                "description": "Project icon color",
                 "type": "string"
               },
               "projectIconLetter": {
+                "description": "Project icon letters",
                 "type": "string"
               },
               "projectIconImage": {
+                "description": "Project icon image URL, signed and expiring",
                 "type": "string"
               },
               "model": {
-                "type": "string"
+                "type": "string",
+                "description": "Model name used in Platform URLs"
               },
               "modelName": {
-                "type": "string"
+                "type": "string",
+                "description": "Model display name"
               }
             },
             "required": [
@@ -12969,13 +13213,16 @@
             "additionalProperties": false
           },
           "baseModel": {
+            "description": "Pretrained model it started from, such as yolo26n.pt",
             "type": "string"
           },
           "epochs": {
+            "description": "Total epochs",
             "type": "integer",
             "minimum": 0
           },
           "bestEpoch": {
+            "description": "Epoch with the best fitness",
             "anyOf": [
               {
                 "type": "integer",
@@ -12987,12 +13234,14 @@
             ]
           },
           "bestFitness": {
+            "description": "Best fitness score",
             "type": [
               "number",
               "null"
             ]
           },
           "trainArgs": {
+            "description": "Training arguments",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -13000,6 +13249,7 @@
             "additionalProperties": {}
           },
           "metrics": {
+            "description": "Latest metrics by name",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -13009,15 +13259,18 @@
             }
           },
           "trainResults": {
+            "description": "Metrics for each epoch",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "epoch": {
+                  "description": "Epoch",
                   "type": "integer",
                   "minimum": 0
                 },
                 "metrics": {
+                  "description": "Metrics by name",
                   "type": "object",
                   "propertyNames": {
                     "type": "string"
@@ -13027,9 +13280,11 @@
                   }
                 },
                 "fitness": {
+                  "description": "Fitness score",
                   "type": "number"
                 },
                 "timestamp": {
+                  "description": "When the epoch finished",
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
@@ -13039,14 +13294,17 @@
             }
           },
           "hasWeights": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether trained weights are available"
           },
           "file": {
+            "description": "Weights file",
             "type": "object",
             "properties": {
               "size": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Size in bytes"
               }
             },
             "required": [
@@ -13055,44 +13313,54 @@
             "additionalProperties": false
           },
           "version": {
+            "description": "Ultralytics version used for training",
             "type": "string"
           },
           "docs": {
+            "description": "Documentation URL",
             "type": "string"
           },
           "startedAt": {
+            "description": "When training started",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "completedAt": {
+            "description": "When training finished, or when the weights were uploaded",
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "classNames": {
+            "description": "Class names in class ID order",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "plots": {
+            "description": "Validation plot data",
             "type": "array",
             "items": {}
           },
           "trainingError": {
+            "description": "Training error",
             "type": "object",
             "properties": {
               "message": {
-                "type": "string"
+                "type": "string",
+                "description": "Error message"
               },
               "code": {
+                "description": "Error code",
                 "type": "string"
               },
               "timestamp": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it occurred"
               }
             },
             "required": [
@@ -13103,19 +13371,24 @@
           },
           "starCount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Number of stars"
           },
           "isStarred": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the caller starred it"
           },
           "clonedFrom": {
+            "description": "ID of the model it was cloned from",
             "type": "string"
           },
           "cloneCount": {
+            "description": "Times it has been cloned",
             "type": "integer",
             "minimum": 0
           },
           "environment": {
+            "description": "Training environment, owners only",
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -13123,21 +13396,27 @@
             "additionalProperties": {}
           },
           "computeCost": {
+            "description": "Training compute cost, owners only",
             "type": "object",
             "properties": {
               "gpuType": {
+                "description": "GPU type",
                 "type": "string"
               },
               "gpuDisplayName": {
+                "description": "GPU name",
                 "type": "string"
               },
               "pricePerHour": {
-                "type": "number"
+                "type": "number",
+                "description": "Price per hour in USD"
               },
               "totalCost": {
-                "type": "number"
+                "type": "number",
+                "description": "Total cost in USD"
               },
               "durationMs": {
+                "description": "Training time in milliseconds",
                 "type": "number"
               }
             },
@@ -13148,10 +13427,12 @@
             "additionalProperties": false
           },
           "cloudJob": {
+            "description": "Cloud GPU job, owners only",
             "type": "object",
             "properties": {
               "gpuDisplayName": {
-                "type": "string"
+                "type": "string",
+                "description": "GPU name"
               }
             },
             "required": [
@@ -13160,23 +13441,28 @@
             "additionalProperties": false
           },
           "consoleChunks": {
+            "description": "Training console output, owners only",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "chunkId": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "Chunk number"
                 },
                 "content": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Console text"
                 },
                 "lineCount": {
-                  "type": "number"
+                  "type": "number",
+                  "description": "Number of lines"
                 },
                 "timestamp": {
                   "type": "string",
                   "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "description": "When it was written"
                 }
               },
               "required": [
@@ -13191,12 +13477,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was created"
           },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was last updated"
           }
         },
         "required": [
@@ -13320,6 +13608,7 @@
                 "description": "Display name"
               },
               "description": {
+                "description": "Project description",
                 "type": "string"
               },
               "visibility": {
@@ -13331,6 +13620,7 @@
                 "description": "Resource visibility"
               },
               "tags": {
+                "description": "Tags",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -13356,36 +13646,45 @@
                 "description": "Project/model license identifier"
               },
               "iconColor": {
+                "description": "Icon color, a palette key or hex",
                 "type": "string"
               },
               "iconLetter": {
+                "description": "Icon letters, 1 or 2 characters",
                 "type": "string"
               },
               "iconImage": {
+                "description": "Custom icon image URL, signed and expiring",
                 "type": "string"
               },
               "modelCount": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Number of models"
               },
               "modelNames": {
+                "description": "Names of up to 3 of its models",
                 "type": "array",
                 "items": {
                   "type": "string"
                 }
               },
               "totalBytes": {
+                "description": "Storage used, in bytes",
                 "type": "number",
                 "minimum": 0
               },
               "starCount": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "description": "Number of stars"
               },
               "isStarred": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether the caller starred it"
               },
               "archived": {
+                "description": "Whether it is archived",
                 "type": "boolean"
               },
               "region": {
@@ -13411,9 +13710,11 @@
                 "description": "YOLO task type"
               },
               "clonedFrom": {
+                "description": "ID of the project it was cloned from",
                 "type": "string"
               },
               "cloneCount": {
+                "description": "Times it has been cloned",
                 "type": "integer",
                 "minimum": 0
               },
@@ -13421,6 +13722,7 @@
                 "type": "object",
                 "properties": {
                   "sortBy": {
+                    "description": "Sort order",
                     "type": "string",
                     "enum": [
                       "newest",
@@ -13432,6 +13734,7 @@
                     ]
                   },
                   "groupBy": {
+                    "description": "Grouping",
                     "type": "string",
                     "enum": [
                       "none",
@@ -13439,6 +13742,7 @@
                     ]
                   },
                   "statusFilter": {
+                    "description": "Training status shown",
                     "type": "string",
                     "enum": [
                       "all",
@@ -13456,12 +13760,14 @@
               "createdAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was created"
               },
               "updatedAt": {
                 "type": "string",
                 "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                "description": "When it was last updated"
               },
               "metadata": {
                 "type": "object",
@@ -13744,6 +14050,7 @@
             "description": "Display name"
           },
           "description": {
+            "description": "Project description",
             "type": "string"
           },
           "visibility": {
@@ -13755,6 +14062,7 @@
             "description": "Resource visibility"
           },
           "tags": {
+            "description": "Tags",
             "type": "array",
             "items": {
               "type": "string"
@@ -13780,36 +14088,45 @@
             "description": "Project/model license identifier"
           },
           "iconColor": {
+            "description": "Icon color, a palette key or hex",
             "type": "string"
           },
           "iconLetter": {
+            "description": "Icon letters, 1 or 2 characters",
             "type": "string"
           },
           "iconImage": {
+            "description": "Custom icon image URL, signed and expiring",
             "type": "string"
           },
           "modelCount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Number of models"
           },
           "modelNames": {
+            "description": "Names of up to 3 of its models",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "totalBytes": {
+            "description": "Storage used, in bytes",
             "type": "number",
             "minimum": 0
           },
           "starCount": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Number of stars"
           },
           "isStarred": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the caller starred it"
           },
           "archived": {
+            "description": "Whether it is archived",
             "type": "boolean"
           },
           "region": {
@@ -13835,9 +14152,11 @@
             "description": "YOLO task type"
           },
           "clonedFrom": {
+            "description": "ID of the project it was cloned from",
             "type": "string"
           },
           "cloneCount": {
+            "description": "Times it has been cloned",
             "type": "integer",
             "minimum": 0
           },
@@ -13845,6 +14164,7 @@
             "type": "object",
             "properties": {
               "sortBy": {
+                "description": "Sort order",
                 "type": "string",
                 "enum": [
                   "newest",
@@ -13856,6 +14176,7 @@
                 ]
               },
               "groupBy": {
+                "description": "Grouping",
                 "type": "string",
                 "enum": [
                   "none",
@@ -13863,6 +14184,7 @@
                 ]
               },
               "statusFilter": {
+                "description": "Training status shown",
                 "type": "string",
                 "enum": [
                   "all",
@@ -13880,12 +14202,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was created"
           },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When it was last updated"
           }
         },
         "required": [
@@ -13955,13 +14279,16 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Amount used"
                   },
                   "limit": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Plan limit; -1 means unlimited"
                   },
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Percent of the limit used; 0 when unlimited"
                   }
                 },
                 "required": [
@@ -13975,13 +14302,16 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Amount used"
                   },
                   "limit": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Plan limit; -1 means unlimited"
                   },
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Percent of the limit used; 0 when unlimited"
                   }
                 },
                 "required": [
@@ -13995,13 +14325,16 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Amount used"
                   },
                   "limit": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Plan limit; -1 means unlimited"
                   },
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Percent of the limit used; 0 when unlimited"
                   }
                 },
                 "required": [
@@ -14015,13 +14348,16 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Amount used"
                   },
                   "limit": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Plan limit; -1 means unlimited"
                   },
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Percent of the limit used; 0 when unlimited"
                   }
                 },
                 "required": [
@@ -14035,7 +14371,8 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Annotations stored"
                   }
                 },
                 "required": [
@@ -14047,13 +14384,16 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Amount used"
                   },
                   "limit": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Plan limit; -1 means unlimited"
                   },
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Percent of the limit used; 0 when unlimited"
                   }
                 },
                 "required": [
@@ -14067,13 +14407,16 @@
                 "type": "object",
                 "properties": {
                   "current": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Amount used"
                   },
                   "limit": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Plan limit; -1 means unlimited"
                   },
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Percent of the limit used; 0 when unlimited"
                   }
                 },
                 "required": [
@@ -14081,13 +14424,15 @@
                   "limit",
                   "percent"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "description": "Storage in bytes"
               }
             },
             "required": [
               "storage"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Use of each plan limit"
           },
           "updatedAt": {
             "anyOf": [
@@ -14099,7 +14444,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When the usage was computed; null without a storage record"
           },
           "breakdown": {
             "type": "object",
@@ -14111,10 +14457,12 @@
                     "type": "object",
                     "properties": {
                       "bytes": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Bytes stored"
                       },
                       "count": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Number of items"
                       }
                     },
                     "required": [
@@ -14127,10 +14475,12 @@
                     "type": "object",
                     "properties": {
                       "bytes": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Bytes stored"
                       },
                       "count": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Number of items"
                       }
                     },
                     "required": [
@@ -14143,10 +14493,12 @@
                     "type": "object",
                     "properties": {
                       "bytes": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Bytes stored"
                       },
                       "count": {
-                        "type": "number"
+                        "type": "number",
+                        "description": "Number of items"
                       }
                     },
                     "required": [
@@ -14161,7 +14513,8 @@
                   "models",
                   "exports"
                 ],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "description": "Storage by category"
               },
               "topItems": {
                 "type": "array",
@@ -14169,16 +14522,20 @@
                   "type": "object",
                   "properties": {
                     "_id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Item ID"
                     },
                     "name": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Display name"
                     },
                     "slug": {
+                      "description": "Name used in Platform URLs",
                       "type": "string"
                     },
                     "sizeBytes": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Size in bytes"
                     },
                     "type": {
                       "type": "string",
@@ -14187,12 +14544,15 @@
                         "dataset",
                         "model",
                         "export"
-                      ]
+                      ],
+                      "description": "Item type"
                     },
                     "parentName": {
+                      "description": "Project of a model, or model of an export",
                       "type": "string"
                     },
                     "parentSlug": {
+                      "description": "Project name used in Platform URLs",
                       "type": "string"
                     }
                   },
@@ -14203,7 +14563,8 @@
                     "type"
                   ],
                   "additionalProperties": false
-                }
+                },
+                "description": "Largest items, filled when details is true"
               }
             },
             "required": [
@@ -14222,7 +14583,8 @@
             "description": "Data region where data is stored"
           },
           "username": {
-            "type": "string"
+            "type": "string",
+            "description": "Workspace username"
           }
         },
         "required": [
@@ -18793,6 +19155,7 @@
                               "nemotron",
                               "moondream",
                               "wevisone",
+                              "lens",
                               "florence2",
                               "owlv2",
                               "yoloe26x",
@@ -22575,6 +22938,7 @@
                           "nemotron",
                           "moondream",
                           "wevisone",
+                          "lens",
                           "florence2",
                           "owlv2",
                           "yoloe26x",
@@ -24755,7 +25119,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.exports.resolve_mobile(\n    export_id=\"507f1f77bcf86cd799439011\",\n    expires=1,\n    signature=\"<pattern value>\",\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.exports.resolve_mobile(\n    export_id=\"507f1f77bcf86cd799439011\",\n    expires=1,\n    signature=\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\n)\nprint(response)"
           }
         ]
       }
@@ -27903,12 +28267,12 @@
     },
     "/v1/predict": {
       "post": {
-        "summary": "Run a hosted model",
+        "summary": "Predict with an annotation model",
         "tags": [
           "Inference"
         ],
         "operationId": "post_api_predict",
-        "description": "Detects the classes you name in an image with a hosted vision-language model. Each successful image is billed to the API key's wallet.",
+        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Each successful image is billed to the API key's wallet.",
         "x-sdk-method": "predict",
         "requestBody": {
           "required": true,
@@ -27920,10 +28284,49 @@
                   "model": {
                     "type": "string",
                     "enum": [
+                      "gemma",
+                      "nemotron",
+                      "moondream",
+                      "wevisone",
+                      "lens",
+                      "florence2",
+                      "owlv2",
+                      "yoloe26x",
+                      "sam3",
+                      "sam3.1",
+                      "groundingdino",
                       "vlm-2b",
-                      "vlm-4b"
+                      "vlm-4b",
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6.1-terra",
+                      "claude-fable-5-2",
+                      "claude-opus-5-5",
+                      "claude-sonnet-5-5",
+                      "gemini-4-carbon",
+                      "gemini-4-argon",
+                      "gemini-4-neon",
+                      "grok-4.7",
+                      "kimi-k3",
+                      "kimi-k3.1-pro",
+                      "muse-wonder-1.0",
+                      "muse-spark-1.3",
+                      "muse-ember-1.0",
+                      "mimo-v2.6-pro",
+                      "qwen4-max",
+                      "gpt-6-luna",
+                      "claude-haiku-5-5",
+                      "gemini-4-hydrogen",
+                      "gemini-3.8-flash",
+                      "gemini-3.5-flash-lite",
+                      "glm-5.3-flash",
+                      "deepseek-flash",
+                      "mimo-v2.6-flash",
+                      "minimax-m3.1-flash",
+                      "hy4",
+                      "hy4-flash"
                     ],
-                    "description": "Hosted model"
+                    "description": "Annotation model"
                   },
                   "file": {
                     "type": "string",
@@ -28010,6 +28413,16 @@
               }
             }
           },
+          "422": {
+            "description": "The model's vendor API key is missing from your workspace, or the vendor refused it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Rate limit exceeded",
             "content": {
@@ -28035,7 +28448,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"example-classes\"],\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"gemma\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"example-classes\"],\n)\nprint(response)"
           }
         ]
       }
@@ -28480,6 +28893,7 @@
                     "type": "object",
                     "properties": {
                       "sortBy": {
+                        "description": "Sort order",
                         "type": "string",
                         "enum": [
                           "newest",
@@ -28491,6 +28905,7 @@
                         ]
                       },
                       "groupBy": {
+                        "description": "Grouping",
                         "type": "string",
                         "enum": [
                           "none",
@@ -28498,6 +28913,7 @@
                         ]
                       },
                       "statusFilter": {
+                        "description": "Training status shown",
                         "type": "string",
                         "enum": [
                           "all",
@@ -31699,7 +32115,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.agents.delete(\n    id=\"<pattern value>\",\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.agents.delete(\n    id=\"0123456789abcdef01234567\",\n)\nprint(response)"
           }
         ]
       }
