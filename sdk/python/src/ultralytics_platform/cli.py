@@ -115,9 +115,9 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
                         raise ValueError("stdin can supply only one input")
                     stdin_used = True
                     buffer = getattr(sys.stdin, "buffer", None)
-                    text = buffer.read().decode("utf-8-sig") if buffer else sys.stdin.read().lstrip("\ufeff")
+                    text = buffer.read().decode("utf-8-sig") if buffer else sys.stdin.read().removeprefix("\ufeff")
                 else:
-                    text = Path(text[1:]).expanduser().read_text(encoding="utf-8-sig")
+                    text = Path(os.path.expanduser(text[1:])).read_text(encoding="utf-8-sig")
             except (OSError, UnicodeDecodeError) as error:
                 raise ValueError(f"{name}: cannot read JSON input") from error
         expected = "|".join(sorted(kinds_)) or "JSON"
@@ -134,7 +134,6 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
                 value = float(text)
             else:
                 value = json.loads(text)
-            json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")  # Reject NaN/Inf and surrogates.
         except ValueError as error:
             raise ValueError(f"{name}: expected {expected}; objects and arrays require valid JSON") from error
         actual = JSON_TYPES.get(type(value))
@@ -161,14 +160,14 @@ def open_inputs(values: dict, arguments: dict[str, dict], files: list[str], stac
         value = container[key]
         if not isinstance(value, str) or not value.startswith("@") or value == "@-":
             raise ValueError(f"{key}: binary inputs require @path (not stdin)")
-        container[key] = stack.enter_context(Path(value[1:]).expanduser().open("rb"))
+        path = os.path.expanduser(value[1:])
+        container[key] = stack.enter_context(open(path, "rb"))  # noqa: SIM115 - caller owns the ExitStack
     return values
 
 
 def output(value) -> None:
     """Write one complete SDK response to stdout; never fetch additional pages."""
     if isinstance(value, bytes):
-        sys.stdout.flush()
         sys.stdout.buffer.write(value)
     elif isinstance(value, str):
         print(value)
@@ -842,6 +841,8 @@ def dispatch(tokens: list[str]) -> int:
         values = parse(raw, arguments)
         key = f"{resource.replace('-', '_')}.{method.replace('-', '_')}"
         open_inputs(values, arguments, MULTIPART_FILES.get(key, []), stack)
+        # Only the basename of an opened upload is sent in the multipart request.
+        json.dumps(values, default=lambda file: Path(file.name).name, ensure_ascii=False, allow_nan=False).encode()
         if "owner" not in values and arguments.get("owner", {}).get("path"):
             username = client.account.summary().get("username")
             if not isinstance(username, str) or not username:
