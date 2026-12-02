@@ -3637,6 +3637,7 @@ ModelsTrainingResponseJob = TypedDict(
         "trainArgs": ModelsTrainingResponseJobTrainArgs | None,
         "epochMetrics": dict[str, Any] | None,
         "error": ModelsTrainingResponseJobError | None,
+        "console": NotRequired[list[str]],
         "createdAt": str,
         "updatedAt": str,
     },
