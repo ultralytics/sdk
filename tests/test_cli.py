@@ -139,10 +139,8 @@ def test_cli_wire_and_auth(tmp_path):
         result = run("cloud", "deployments", "predict", "deployment=production", "body=@~/request.json")
         assert result.returncode == 0 and requests[-1][1] == f"{API}/deployments/jane/production/predict"
         assert b"binary image contents" in requests[-1][3] and b"false" in requests[-1][3]
-        result = run(
-            "cloud", "models", "predict", "project=p", "model=m", "body=@-", input='\ufeff{"source":"café.jpg"}'
-        )
-        assert result.returncode == 0 and requests[-1][3] == b"source=calf%C3%A9.jpg"
+        result = run("cloud", "models", "predict", "project=p", "model=m", "body=@-", input='\ufeff{"source":"猫.jpg"}')
+        assert result.returncode == 0 and requests[-1][3] == b"source=%E7%8C%AB.jpg"
         count = len(requests)
         failed = run("cloud", "models", "predict", "project=p", "model=m", f"body=@{image}")
         assert failed.returncode == 2 and "binary image" not in failed.stderr
