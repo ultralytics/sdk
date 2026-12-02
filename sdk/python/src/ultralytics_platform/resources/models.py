@@ -407,7 +407,7 @@ class Models:
     ) -> ModelsTrainingResponse:
         """Check training progress.
 
-        Returns live status, epoch progress, timing, compute, metrics, and safe error details.
+        Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields get a failed run's real error message and its last 50 console lines.
 
         Args:
             owner (str): Project owner
@@ -969,7 +969,7 @@ class AsyncModels:
     ) -> ModelsTrainingResponse:
         """Check training progress.
 
-        Returns live status, epoch progress, timing, compute, metrics, and safe error details.
+        Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields get a failed run's real error message and its last 50 console lines.
 
         Args:
             owner (str): Project owner
