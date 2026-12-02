@@ -109,16 +109,17 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
                 raise ValueError(f"{name} requires a value; only booleans may be bare")
             text = "True"
         if text.startswith("@") and (not kinds_ or kinds_ & {"object", "array"}):
-            if text == "@-":
-                if stdin_used:
-                    raise ValueError("stdin can supply only one input")
-                stdin_used = True
-                text = sys.stdin.read()
-            else:
-                try:
-                    text = Path(text[1:]).read_text(encoding="utf-8")
-                except OSError as error:
-                    raise ValueError(f"{name}: cannot read JSON input file") from error
+            try:
+                if text == "@-":
+                    if stdin_used:
+                        raise ValueError("stdin can supply only one input")
+                    stdin_used = True
+                    buffer = getattr(sys.stdin, "buffer", None)
+                    text = buffer.read().decode("utf-8-sig") if buffer else sys.stdin.read().lstrip("\ufeff")
+                else:
+                    text = Path(text[1:]).expanduser().read_text(encoding="utf-8-sig")
+            except (OSError, UnicodeDecodeError) as error:
+                raise ValueError(f"{name}: cannot read JSON input") from error
         expected = "|".join(sorted(kinds_)) or "JSON"
         try:
             if text.lower() in {"null", "none"} and (not kinds_ or "null" in kinds_):
@@ -133,7 +134,7 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
                 value = float(text)
             else:
                 value = json.loads(text)
-            json.dumps(value, allow_nan=False)  # Reject non-finite numbers at any depth.
+            json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")  # Reject NaN/Inf and surrogates.
         except ValueError as error:
             raise ValueError(f"{name}: expected {expected}; objects and arrays require valid JSON") from error
         actual = JSON_TYPES.get(type(value))
@@ -160,13 +161,14 @@ def open_inputs(values: dict, arguments: dict[str, dict], files: list[str], stac
         value = container[key]
         if not isinstance(value, str) or not value.startswith("@") or value == "@-":
             raise ValueError(f"{key}: binary inputs require @path (not stdin)")
-        container[key] = stack.enter_context(open(value[1:], "rb"))  # noqa: SIM115 - caller owns the ExitStack
+        container[key] = stack.enter_context(Path(value[1:]).expanduser().open("rb"))
     return values
 
 
 def output(value) -> None:
     """Write one complete SDK response to stdout; never fetch additional pages."""
     if isinstance(value, bytes):
+        sys.stdout.flush()
         sys.stdout.buffer.write(value)
     elif isinstance(value, str):
         print(value)
@@ -852,6 +854,9 @@ def dispatch(tokens: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     """Run the unified CLI and translate SDK errors into process exit codes."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace" if stream is sys.stderr else "strict")
     args = list(sys.argv[1:] if argv is None else argv)
     try:
         if not args or args in (["help"], ["--help"], ["-h"]):

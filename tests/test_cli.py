@@ -60,22 +60,31 @@ def test_cli_wire_and_auth(tmp_path):
             return 401, b"sensitive upstream response"
         if handler.path == f"{API}/training/start" and json.loads(body)["trainArgs"] == {"epochs": 100}:
             return 422, {"error": "model and data are required"}
+        if handler.path == f"{API}/models/jane/p/m" and body:
+            payload = json.loads(body)
+            if payload.get("description") == "bad":
+                return 422, {"error": "invalid 🚀 数据集"}
+            if "metadata" in payload:
+                return 200, {"label": "🚀 数据集"}
         return 200, {"username": "jane"} if handler.path == f"{API}/account/summary" else {"ok": True}
 
     with loopback(reply) as url:
         env = {
             **os.environ,
+            "HOME": str(tmp_path),
+            "USERPROFILE": str(tmp_path),
             "YOLO_CONFIG_DIR": str(tmp_path),
             "ULTRALYTICS_API_KEY": "",
             "ULTRALYTICS_PLATFORM_URL": url,
         }
 
-        def run(*args, input=None):
+        def run(*args, input=None, extra_env=None):
+            binary = isinstance(input, bytes)
             return subprocess.run(
                 [sys.executable, "-m", "ultralytics_platform.cli", *args],
-                env=env,
+                env={**env, **(extra_env or {})},
                 input=input,
-                text=True,
+                encoding=None if binary else "utf-8",
                 capture_output=True,
                 timeout=20,
                 check=False,
@@ -105,8 +114,8 @@ def test_cli_wire_and_auth(tmp_path):
         assert run("cloud", "datasets", "dataset=coco8", "limit=1").returncode == 2
         failed = run("cloud", "datasets", "images", "dataset=d", "limit=private-value")
         assert failed.returncode == 2 and "private-value" not in failed.stderr
-        for number in ("NaN", "Infinity", "-Infinity", "1e999"):
-            failed = run("cloud", "models", "predict", "project=p", "model=m", f'body={{"nested":[{number}]}}')
+        for invalid in ("NaN", "Infinity", "-Infinity", "1e999", '"\\ud800"'):
+            failed = run("cloud", "models", "predict", "project=p", "model=m", f'body={{"nested":[{invalid}]}}')
             assert failed.returncode == 2
         assert len(requests) == count
         assert run("cloud", "projects", "create", "project=p", "name=--help").returncode == 0
@@ -129,15 +138,37 @@ def test_cli_wire_and_auth(tmp_path):
             result = run("cloud", "models", "update", "owner=jane", "project=p", "model=m", *name, "starred")
             assert result.returncode == 0 and json.loads(requests[-1][3]) == {"name": "", "starred": True}
         image = tmp_path / "image with spaces.jpg"
-        image.write_bytes(b"binary image contents")
+        image.write_bytes(b"\xff\xd8binary image contents")
         request = tmp_path / "request.json"
-        request.write_text(json.dumps({"file": "@" + str(image), "normalize": False}))
-        result = run("cloud", "deployments", "predict", "deployment=production", f"body=@{request}")
+        request.write_text("\ufeff" + json.dumps({"file": "@~/image with spaces.jpg", "normalize": False}), "utf-8")
+        result = run("cloud", "deployments", "predict", "deployment=production", "body=@~/request.json")
         assert result.returncode == 0 and requests[-1][1] == f"{API}/deployments/jane/production/predict"
         assert b"binary image contents" in requests[-1][3] and b"false" in requests[-1][3]
         result = run("cloud", "models", "predict", "project=p", "model=m", "body=@-", input='{"source":"image.jpg"}')
         assert result.returncode == 0 and b"image.jpg" in requests[-1][3]
+        cp1252 = {"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        utf8_json = "\ufeff" + json.dumps({"note": "🚀 数据集", "accent": "café"}, ensure_ascii=False)
+        result = run(
+            "cloud",
+            "models",
+            "update",
+            "owner=jane",
+            "project=p",
+            "model=m",
+            "metadata=@-",
+            input=utf8_json,
+            extra_env=cp1252,
+        )
+        assert result.returncode == 0 and json.loads(result.stdout) == {"label": "🚀 数据集"}
+        assert json.loads(requests[-1][3].decode()) == {"metadata": {"note": "🚀 数据集", "accent": "café"}}
+        failed = run(
+            "cloud", "models", "update", "owner=jane", "project=p", "model=m", "description=bad", extra_env=cp1252
+        )
+        assert failed.returncode == 1 and "HTTP 422): invalid 🚀 数据集" in failed.stderr
         count = len(requests)
+        failed = run("cloud", "models", "predict", "project=p", "model=m", f"body=@{image}")
+        assert failed.returncode == 2 and "binary image" not in failed.stderr
+        assert run("cloud", "models", "predict", "project=p", "model=m", "body=@-", input=b"\xff\xfe").returncode == 2
         result = run("cloud", "models", "update", "project=p", "model=m", "metadata=@-", "train_args=@-", input="{}")
         assert result.returncode == 2 and len(requests) == count
         wakes = []
