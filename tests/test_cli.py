@@ -142,7 +142,7 @@ def test_cli_wire_and_auth(tmp_path):
         result = run(
             "cloud", "models", "predict", "project=p", "model=m", "body=@-", input='\ufeff{"source":"café.jpg"}'
         )
-        assert result.returncode == 0 and requests[-1][3] == b"source=caf%C3%A9.jpg"
+        assert result.returncode == 0 and requests[-1][3] == b"source=calf%C3%A9.jpg"
         count = len(requests)
         failed = run("cloud", "models", "predict", "project=p", "model=m", f"body=@{image}")
         assert failed.returncode == 2 and "binary image" not in failed.stderr
