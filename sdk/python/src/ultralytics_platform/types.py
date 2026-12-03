@@ -933,6 +933,7 @@ DatasetsBatchResponseActiveJob = TypedDict(
     {
         "id": str,
         "operation": NotRequired[Literal["blur"]],
+        "model": NotRequired[str],
         "preview": NotRequired[bool],
         "confidence": float,
         "boxScale": float,
@@ -969,6 +970,7 @@ DatasetsBatchResponseLastRun = TypedDict(
     {
         "id": str,
         "operation": NotRequired[Literal["blur"]],
+        "model": NotRequired[str],
         "preview": NotRequired[bool],
         "confidence": float,
         "boxScale": float,
