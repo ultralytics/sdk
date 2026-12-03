@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.127",
+    "version": "0.1.129",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -3052,6 +3052,10 @@
                     "type": "string",
                     "const": "blur"
                   },
+                  "model": {
+                    "description": "Model the run uses",
+                    "type": "string"
+                  },
                   "preview": {
                     "type": "boolean"
                   },
@@ -3144,6 +3148,10 @@
                   "operation": {
                     "type": "string",
                     "const": "blur"
+                  },
+                  "model": {
+                    "description": "Model the run uses",
+                    "type": "string"
                   },
                   "preview": {
                     "type": "boolean"
@@ -19158,6 +19166,8 @@
                           {
                             "type": "string",
                             "enum": [
+                              "vlm-2b",
+                              "vlm-4b",
                               "gemma",
                               "nemotron",
                               "moondream",
@@ -19179,6 +19189,7 @@
                               "gemini-4-argon",
                               "gemini-4-neon",
                               "grok-4.7",
+                              "glm-5.4",
                               "kimi-k3",
                               "kimi-k3.1-pro",
                               "muse-wonder-1.0",
@@ -22946,6 +22957,8 @@
                       {
                         "type": "string",
                         "enum": [
+                          "vlm-2b",
+                          "vlm-4b",
                           "gemma",
                           "nemotron",
                           "moondream",
@@ -22967,6 +22980,7 @@
                           "gemini-4-argon",
                           "gemini-4-neon",
                           "grok-4.7",
+                          "glm-5.4",
                           "kimi-k3",
                           "kimi-k3.1-pro",
                           "muse-wonder-1.0",
@@ -28296,6 +28310,8 @@
                   "model": {
                     "type": "string",
                     "enum": [
+                      "vlm-2b",
+                      "vlm-4b",
                       "gemma",
                       "nemotron",
                       "moondream",
@@ -28307,8 +28323,6 @@
                       "sam3",
                       "sam3.1",
                       "groundingdino",
-                      "vlm-2b",
-                      "vlm-4b",
                       "gpt-6.2-astra",
                       "gpt-6.2-sol",
                       "gpt-6.1-terra",
@@ -28319,6 +28333,7 @@
                       "gemini-4-argon",
                       "gemini-4-neon",
                       "grok-4.7",
+                      "glm-5.4",
                       "kimi-k3",
                       "kimi-k3.1-pro",
                       "muse-wonder-1.0",
@@ -28460,7 +28475,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"gemma\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"example-classes\"],\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"example-classes\"],\n)\nprint(response)"
           }
         ]
       }
