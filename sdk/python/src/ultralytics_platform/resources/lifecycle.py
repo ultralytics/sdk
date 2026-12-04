@@ -44,7 +44,7 @@ class Lifecycle:
             id (str, optional): Preview resources affected by deleting this model or project
             type (Literal["all", "project", "dataset", "model"], optional): type query parameter.
             page (int, optional): page query parameter.
-            limit (int, optional): limit query parameter.
+            limit (int, optional): Items per page; 0 returns all
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -167,7 +167,7 @@ class AsyncLifecycle:
             id (str, optional): Preview resources affected by deleting this model or project
             type (Literal["all", "project", "dataset", "model"], optional): type query parameter.
             page (int, optional): page query parameter.
-            limit (int, optional): limit query parameter.
+            limit (int, optional): Items per page; 0 returns all
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
