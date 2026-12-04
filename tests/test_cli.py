@@ -59,12 +59,16 @@ def test_cli_wire_and_auth(tmp_path):
         if handler.headers.get("Authorization") == "Bearer invalid":
             return 401, b"sensitive upstream response"
         if handler.path == f"{API}/training/start" and json.loads(body)["trainArgs"] == {"epochs": 100}:
-            return 422, {"error": "model and data are required"}
-        return 200, {"username": "jane"} if handler.path == f"{API}/account/summary" else {"ok": True}
+            return 422, {"error": "model and data are required 🚀"}
+        return 200, {"username": "jane"} if handler.path == f"{API}/account/summary" else {"ok": "🚀"}
 
     with loopback(reply) as url:
         env = {
             **os.environ,
+            "PYTHONIOENCODING": "cp1252",
+            "PYTHONUTF8": "0",
+            "HOME": str(tmp_path),
+            "USERPROFILE": str(tmp_path),
             "YOLO_CONFIG_DIR": str(tmp_path),
             "ULTRALYTICS_API_KEY": "",
             "ULTRALYTICS_PLATFORM_URL": url,
@@ -75,7 +79,7 @@ def test_cli_wire_and_auth(tmp_path):
                 [sys.executable, "-m", "ultralytics_platform.cli", *args],
                 env=env,
                 input=input,
-                text=True,
+                encoding="utf-8",
                 capture_output=True,
                 timeout=20,
                 check=False,
@@ -105,8 +109,8 @@ def test_cli_wire_and_auth(tmp_path):
         assert run("cloud", "datasets", "dataset=coco8", "limit=1").returncode == 2
         failed = run("cloud", "datasets", "images", "dataset=d", "limit=private-value")
         assert failed.returncode == 2 and "private-value" not in failed.stderr
-        for number in ("NaN", "Infinity", "-Infinity", "1e999"):
-            failed = run("cloud", "models", "predict", "project=p", "model=m", f'body={{"nested":[{number}]}}')
+        for invalid in ("NaN", "Infinity", "-Infinity", "1e999", '"\\ud800"'):
+            failed = run("cloud", "models", "predict", "project=p", "model=m", f'body={{"nested":[{invalid}]}}')
             assert failed.returncode == 2
         assert len(requests) == count
         assert run("cloud", "projects", "create", "project=p", "name=--help").returncode == 0
@@ -123,21 +127,23 @@ def test_cli_wire_and_auth(tmp_path):
             "color=null",
             "license=None",
         )
-        assert result.returncode == 0 and json.loads(result.stdout) == {"ok": True}
+        assert result.returncode == 0 and json.loads(result.stdout) == {"ok": "🚀"}
         assert json.loads(requests[-1][3]) == {"starred": False, "epochs": 0, "color": None, "license": "None"}
         for name in (["name="], ["name", "="]):
             result = run("cloud", "models", "update", "owner=jane", "project=p", "model=m", *name, "starred")
             assert result.returncode == 0 and json.loads(requests[-1][3]) == {"name": "", "starred": True}
         image = tmp_path / "image with spaces.jpg"
-        image.write_bytes(b"binary image contents")
+        image.write_bytes(b"\xff\xd8binary image contents")
         request = tmp_path / "request.json"
-        request.write_text(json.dumps({"file": "@" + str(image), "normalize": False}))
-        result = run("cloud", "deployments", "predict", "deployment=production", f"body=@{request}")
+        request.write_text("\ufeff" + json.dumps({"file": "@~/image with spaces.jpg", "normalize": False}), "utf-8")
+        result = run("cloud", "deployments", "predict", "deployment=production", "body=@~/request.json")
         assert result.returncode == 0 and requests[-1][1] == f"{API}/deployments/jane/production/predict"
         assert b"binary image contents" in requests[-1][3] and b"false" in requests[-1][3]
-        result = run("cloud", "models", "predict", "project=p", "model=m", "body=@-", input='{"source":"image.jpg"}')
-        assert result.returncode == 0 and b"image.jpg" in requests[-1][3]
+        result = run("cloud", "models", "predict", "project=p", "model=m", "body=@-", input='\ufeff{"source":"猫.jpg"}')
+        assert result.returncode == 0 and requests[-1][3] == b"source=%E7%8C%AB.jpg"
         count = len(requests)
+        failed = run("cloud", "models", "predict", "project=p", "model=m", f"body=@{image}")
+        assert failed.returncode == 2 and "binary image" not in failed.stderr
         result = run("cloud", "models", "update", "project=p", "model=m", "metadata=@-", "train_args=@-", input="{}")
         assert result.returncode == 2 and len(requests) == count
         wakes = []
@@ -148,13 +154,13 @@ def test_cli_wire_and_auth(tmp_path):
 
         with loopback(wake, 8765):  # the On Premise worker's fixed local port
             failed = run("cloud", "training", "start", "model_id=m", 'train_args={"epochs":100}')
-            assert failed.returncode == 1 and "HTTP 422): model and data are required" in failed.stderr
+            assert failed.returncode == 1 and "HTTP 422): model and data are required 🚀" in failed.stderr
             for arguments in (
                 ["training", "start", "model_id=m", "train_args={}"],
                 ["datasets", "ingest", "dataset=d", "body={}"],
             ):
                 result = run("cloud", *arguments)
-                assert result.returncode == 0 and json.loads(result.stdout) == {"ok": True}
+                assert result.returncode == 0 and json.loads(result.stdout) == {"ok": "🚀"}
         assert wakes == [("/wake", url)] * 2  # only successful job creations wake, not failures or the owner lookup
         env["ULTRALYTICS_API_KEY"] = "invalid"
         failed = run("cloud", "account", "summary")
