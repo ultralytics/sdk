@@ -1407,6 +1407,69 @@ DatasetsCreateResponse = TypedDict(
 )
 
 
+DatasetsImportCvatResponseImportedItem = TypedDict(
+    "DatasetsImportCvatResponseImportedItem", {"projectId": str, "projectName": str, "datasetId": str, "slug": str}
+)
+
+
+DatasetsImportCvatResponseFailedItem = TypedDict(
+    "DatasetsImportCvatResponseFailedItem", {"projectId": str, "projectName": str, "error": str}
+)
+
+
+DatasetsImportCvatResponseSkippedItem = TypedDict(
+    "DatasetsImportCvatResponseSkippedItem", {"projectId": str, "projectName": str}
+)
+
+
+DatasetsImportCvatResponse = TypedDict(
+    "DatasetsImportCvatResponse",
+    {
+        "imported": list[DatasetsImportCvatResponseImportedItem],
+        "failed": list[DatasetsImportCvatResponseFailedItem],
+        "skipped": list[DatasetsImportCvatResponseSkippedItem],
+    },
+)
+
+
+DatasetsPreviewCvatResponseNewDatasetsItem = TypedDict(
+    "DatasetsPreviewCvatResponseNewDatasetsItem",
+    {
+        "projectId": str,
+        "projectName": str,
+        "task": Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"],
+        "imageCount": int,
+    },
+)
+
+
+DatasetsPreviewCvatResponseImportedDatasetsItem = TypedDict(
+    "DatasetsPreviewCvatResponseImportedDatasetsItem",
+    {
+        "projectId": str,
+        "projectName": str,
+        "task": Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"],
+        "imageCount": int,
+    },
+)
+
+
+DatasetsPreviewCvatResponseStorage = TypedDict(
+    "DatasetsPreviewCvatResponseStorage", {"usedBytes": float, "limitBytes": float, "hasEnoughStorage": bool}
+)
+
+
+DatasetsPreviewCvatResponse = TypedDict(
+    "DatasetsPreviewCvatResponse",
+    {
+        "newDatasets": list[DatasetsPreviewCvatResponseNewDatasetsItem],
+        "importedDatasets": list[DatasetsPreviewCvatResponseImportedDatasetsItem],
+        "unsupportedCount": int,
+        "storage": DatasetsPreviewCvatResponseStorage,
+    },
+)
+
+
 DatasetsImportLabelStudioResponseImportedItem = TypedDict(
     "DatasetsImportLabelStudioResponseImportedItem",
     {"projectId": int, "projectName": str, "datasetId": str, "slug": str},

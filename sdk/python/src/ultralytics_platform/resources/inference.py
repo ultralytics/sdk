@@ -69,6 +69,7 @@ class Inference:
             "deepseek-flash",
             "mimo-v2.6-flash",
             "minimax-m3.1-flash",
+            "minimax-m4",
             "hy4",
             "hy4-flash",
         ],
@@ -83,7 +84,7 @@ class Inference:
         Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image of up to 4.5 MB. Each detection has a name, class and box, with no confidence. Each successful image is billed to the API key's wallet, unless the model is free.
 
         Args:
-            model (Literal["vlm-2b", "vlm-4b", "gemma", "nemotron", "moondream", "wevisone", "lens", "florence2", "owlv2", "yoloe26x", "sam3", "sam3.1", "groundingdino", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "grok-4.7", "glm-5.4", "kimi-k3", "kimi-k3.1-pro", "muse-wonder-1.0", "muse-spark-1.3", "muse-ember-1.0", "mimo-v2.6-pro", "qwen4-max", "gpt-6-luna", "claude-haiku-5-5", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite", "glm-5.3-flash", "deepseek-flash", "mimo-v2.6-flash", "minimax-m3.1-flash", "hy4", "hy4-flash"]): Annotation model
+            model (Literal["vlm-2b", "vlm-4b", "gemma", "nemotron", "moondream", "wevisone", "lens", "florence2", "owlv2", "yoloe26x", "sam3", "sam3.1", "groundingdino", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "grok-4.7", "glm-5.4", "kimi-k3", "kimi-k3.1-pro", "muse-wonder-1.0", "muse-spark-1.3", "muse-ember-1.0", "mimo-v2.6-pro", "qwen4-max", "gpt-6-luna", "claude-haiku-5-5", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite", "glm-5.3-flash", "deepseek-flash", "mimo-v2.6-flash", "minimax-m3.1-flash", "minimax-m4", "hy4", "hy4-flash"]): Annotation model
             file (BinaryIO): Image file
             classes (Sequence[str]): Class names to detect
             normalize (bool, optional): Return normalized coordinates
@@ -160,6 +161,7 @@ class AsyncInference:
             "deepseek-flash",
             "mimo-v2.6-flash",
             "minimax-m3.1-flash",
+            "minimax-m4",
             "hy4",
             "hy4-flash",
         ],
@@ -174,7 +176,7 @@ class AsyncInference:
         Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image of up to 4.5 MB. Each detection has a name, class and box, with no confidence. Each successful image is billed to the API key's wallet, unless the model is free.
 
         Args:
-            model (Literal["vlm-2b", "vlm-4b", "gemma", "nemotron", "moondream", "wevisone", "lens", "florence2", "owlv2", "yoloe26x", "sam3", "sam3.1", "groundingdino", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "grok-4.7", "glm-5.4", "kimi-k3", "kimi-k3.1-pro", "muse-wonder-1.0", "muse-spark-1.3", "muse-ember-1.0", "mimo-v2.6-pro", "qwen4-max", "gpt-6-luna", "claude-haiku-5-5", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite", "glm-5.3-flash", "deepseek-flash", "mimo-v2.6-flash", "minimax-m3.1-flash", "hy4", "hy4-flash"]): Annotation model
+            model (Literal["vlm-2b", "vlm-4b", "gemma", "nemotron", "moondream", "wevisone", "lens", "florence2", "owlv2", "yoloe26x", "sam3", "sam3.1", "groundingdino", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "gemini-4-carbon", "gemini-4-argon", "gemini-4-neon", "grok-4.7", "glm-5.4", "kimi-k3", "kimi-k3.1-pro", "muse-wonder-1.0", "muse-spark-1.3", "muse-ember-1.0", "mimo-v2.6-pro", "qwen4-max", "gpt-6-luna", "claude-haiku-5-5", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite", "glm-5.3-flash", "deepseek-flash", "mimo-v2.6-flash", "minimax-m3.1-flash", "minimax-m4", "hy4", "hy4-flash"]): Annotation model
             file (BinaryIO): Image file
             classes (Sequence[str]): Class names to detect
             normalize (bool, optional): Return normalized coordinates

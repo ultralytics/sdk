@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.132",
+    "version": "0.1.134",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -9160,6 +9160,226 @@
         ],
         "additionalProperties": false
       },
+      "CvatImportResponse": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^(project|task):[1-9]\\d*$",
+                  "description": "A CVAT project or standalone task, as `project:<id>` or `task:<id>`"
+                },
+                "projectName": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "datasetId": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "slug": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "projectId",
+                "projectName",
+                "datasetId",
+                "slug"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^(project|task):[1-9]\\d*$",
+                  "description": "A CVAT project or standalone task, as `project:<id>` or `task:<id>`"
+                },
+                "projectName": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "error": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "projectId",
+                "projectName",
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^(project|task):[1-9]\\d*$",
+                  "description": "A CVAT project or standalone task, as `project:<id>` or `task:<id>`"
+                },
+                "projectName": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "projectId",
+                "projectName"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "imported",
+          "failed",
+          "skipped"
+        ],
+        "additionalProperties": false,
+        "description": "CVAT import results"
+      },
+      "CvatImportPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "newDatasets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^(project|task):[1-9]\\d*$",
+                  "description": "A CVAT project or standalone task, as `project:<id>` or `task:<id>`"
+                },
+                "projectName": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "task": {
+                  "type": "string",
+                  "enum": [
+                    "detect",
+                    "segment",
+                    "semantic",
+                    "depth",
+                    "classify",
+                    "pose",
+                    "obb"
+                  ],
+                  "description": "Task forecast from the label types; the import becomes OBB once any box is rotated"
+                },
+                "imageCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Frames in the task, or across the project's tasks"
+                }
+              },
+              "required": [
+                "projectId",
+                "projectName",
+                "task",
+                "imageCount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "importedDatasets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "projectId": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^(project|task):[1-9]\\d*$",
+                  "description": "A CVAT project or standalone task, as `project:<id>` or `task:<id>`"
+                },
+                "projectName": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "task": {
+                  "type": "string",
+                  "enum": [
+                    "detect",
+                    "segment",
+                    "semantic",
+                    "depth",
+                    "classify",
+                    "pose",
+                    "obb"
+                  ],
+                  "description": "Task forecast from the label types; the import becomes OBB once any box is rotated"
+                },
+                "imageCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Frames in the task, or across the project's tasks"
+                }
+              },
+              "required": [
+                "projectId",
+                "projectName",
+                "task",
+                "imageCount"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Already imported, trashed copies included"
+          },
+          "unsupportedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "storage": {
+            "type": "object",
+            "properties": {
+              "usedBytes": {
+                "type": "number"
+              },
+              "limitBytes": {
+                "type": "number"
+              },
+              "hasEnoughStorage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "usedBytes",
+              "limitBytes",
+              "hasEnoughStorage"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "newDatasets",
+          "importedDatasets",
+          "unsupportedCount",
+          "storage"
+        ],
+        "additionalProperties": false,
+        "description": "CVAT import plan"
+      },
       "LabelStudioImportResponse": {
         "type": "object",
         "properties": {
@@ -9334,7 +9554,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "Projects already imported"
+            "description": "Already imported, trashed copies included"
           },
           "unsupportedCount": {
             "type": "integer",
@@ -19211,6 +19431,7 @@
                               "deepseek-flash",
                               "mimo-v2.6-flash",
                               "minimax-m3.1-flash",
+                              "minimax-m4",
                               "hy4",
                               "hy4-flash"
                             ]
@@ -23003,6 +23224,7 @@
                           "deepseek-flash",
                           "mimo-v2.6-flash",
                           "minimax-m3.1-flash",
+                          "minimax-m4",
                           "hy4",
                           "hy4-flash"
                         ]
@@ -24571,6 +24793,242 @@
             "label": "Python SDK",
             "lang": "Python",
             "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.storage_integrations.discover(\n    body={\"provider\": \"gcs\", \"credentials\": {\"client_email\": \"service-account@my-gcp-project.iam.gserviceaccount.com\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nYOUR_GCP_PRIVATE_KEY\\n-----END PRIVATE KEY-----\", \"project_id\": \"my-gcp-project\"}},\n)\nprint(response)"
+          }
+        ]
+      }
+    },
+    "/v1/integrations/cvat/import": {
+      "post": {
+        "summary": "Import projects and tasks from CVAT",
+        "tags": [
+          "Datasets"
+        ],
+        "operationId": "post_api_integrations_cvat_import",
+        "description": "Imports selected projects and standalone tasks from the connected CVAT account into the API key's workspace.",
+        "x-sdk-method": "import_cvat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectIds": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 128,
+                      "pattern": "^(project|task):[1-9]\\d*$",
+                      "description": "A CVAT project or standalone task, as `project:<id>` or `task:<id>`"
+                    }
+                  }
+                },
+                "required": [
+                  "projectIds"
+                ],
+                "description": "POST /api/integrations/cvat/import request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "CVAT import results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CvatImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or CVAT token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace access or storage quota denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No CVAT token saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "CVAT rate limit reached; try again shortly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "CVAT request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Workspace storage region unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "label": "Python SDK",
+            "lang": "Python",
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.datasets.import_cvat(\n    project_ids=[\"<pattern value>\"],\n)\nprint(response)"
+          }
+        ]
+      }
+    },
+    "/v1/integrations/cvat/preview": {
+      "post": {
+        "summary": "Preview a CVAT import",
+        "tags": [
+          "Datasets"
+        ],
+        "operationId": "post_api_integrations_cvat_preview",
+        "description": "Validates a CVAT access token, or uses the saved one, and lists importable projects and standalone tasks with each one's forecast task.",
+        "x-sdk-method": "preview_cvat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "description": "CVAT access token",
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$"
+                  }
+                },
+                "description": "POST /api/integrations/cvat/preview request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CVAT import plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CvatImportPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or CVAT token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Workspace access denied, or a token sent by someone other than the owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No CVAT token saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "CVAT rate limit reached; try again shortly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "CVAT request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "label": "Python SDK",
+            "lang": "Python",
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.datasets.preview_cvat()\nprint(response)"
           }
         ]
       }
@@ -28366,6 +28824,7 @@
                       "deepseek-flash",
                       "mimo-v2.6-flash",
                       "minimax-m3.1-flash",
+                      "minimax-m4",
                       "hy4",
                       "hy4-flash"
                     ],
