@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.129",
+    "version": "0.1.132",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -17,7 +17,7 @@
     }
   },
   "externalDocs": {
-    "description": "Full documentation with guides and examples",
+    "description": "Platform guides",
     "url": "https://docs.ultralytics.com/platform/api"
   },
   "servers": [
@@ -295,7 +295,7 @@
         "required": [
           "error"
         ],
-        "additionalProperties": false,
+        "additionalProperties": {},
         "description": "Standard error response"
       },
       "ListApiKeysResponse": {
@@ -5905,6 +5905,10 @@
                     "description": "Single prediction result from inference"
                   },
                   "description": "Detection results"
+                },
+                "partial": {
+                  "description": "Output limit reached or suspected; returned annotations may omit objects",
+                  "type": "boolean"
                 },
                 "semantic_mask": {
                   "description": "Semantic segmentation class-map (pixel value = class id)",
@@ -14791,7 +14795,8 @@
           },
           "limit": {
             "type": "integer",
-            "exclusiveMinimum": 0
+            "minimum": 0,
+            "description": "Items per page; 0 means all items"
           },
           "totalPages": {
             "type": "integer",
@@ -19350,7 +19355,8 @@
                     },
                     "required": [
                       "modelId"
-                    ]
+                    ],
+                    "additionalProperties": false
                   },
                   {
                     "type": "object",
@@ -22922,7 +22928,7 @@
           "Images"
         ],
         "operationId": "post_api_images_imageId_predict",
-        "description": "Generates label predictions using a YOLO model (ul:// URI) or an offered annotation model. Without visualPrompts, hosted models detect the dataset classes (1–200) using model-specific thresholds and return no confidence scores. With visualPrompts, yoloe26x uses up to 200 labels on this image, or on `referenceImageId` in the same dataset, (bbox, segments, or obb) as seeds for detection, segmentation or mask-derived oriented boxes, preserves polygon shape as a visual mask, uses confidence and applies class-aware IoU suppression to the capped model output, and returns scores with the seed dataset class IDs. Reaching the detection cap returns partial=true; more objects may exist. Truncated generative output returns only complete boxes with partial=true; objects or classes may be missing. Depth datasets are rejected because dense maps cannot be converted to annotations.",
+        "description": "Generates label predictions using a YOLO model (ul:// URI) or an offered annotation model. Without visualPrompts, hosted models detect the dataset classes (1–200) using model-specific thresholds and return no confidence scores. With visualPrompts, yoloe26x uses up to 200 labels on this image, or on `referenceImageId` in the same dataset, (bbox, segments, or obb) as seeds for detection, segmentation or mask-derived oriented boxes, preserves polygon shape as a visual mask, uses confidence and applies class-aware IoU suppression to the capped model output, and returns scores with the seed dataset class IDs. Reaching the detection cap returns partial=true; more objects may exist. Truncated generative output returns only complete boxes with partial=true; objects or classes may be missing. Depth datasets are rejected because dense maps cannot be converted to annotations. With an API key, each successful image from an annotation model is billed to the wallet of the dataset's workspace, as Batch Annotation is, unless the model is free.",
         "parameters": [
           {
             "name": "imageId",
@@ -23156,6 +23162,16 @@
           },
           "401": {
             "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The wallet has no credit and the annotation model is not free",
             "content": {
               "application/json": {
                 "schema": {
@@ -28298,7 +28314,7 @@
           "Inference"
         ],
         "operationId": "post_api_predict",
-        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Each successful image is billed to the API key's wallet.",
+        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image of up to 4.5 MB. Each detection has a name, class and box, with no confidence. Each successful image is billed to the API key's wallet, unless the model is free.",
         "x-sdk-method": "predict",
         "requestBody": {
           "required": true,
@@ -28372,7 +28388,11 @@
                       "maxLength": 100,
                       "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f]+$"
                     },
-                    "description": "Class names to detect"
+                    "description": "Class names to detect",
+                    "example": [
+                      "person",
+                      "bus"
+                    ]
                   },
                   "normalize": {
                     "description": "Return normalized coordinates",
@@ -28421,7 +28441,7 @@
             }
           },
           "402": {
-            "description": "The wallet has no credit",
+            "description": "The wallet has no credit and the model is not free",
             "content": {
               "application/json": {
                 "schema": {
@@ -28431,7 +28451,7 @@
             }
           },
           "413": {
-            "description": "Image too large",
+            "description": "Image larger than 4.5 MB",
             "content": {
               "application/json": {
                 "schema": {
@@ -28441,7 +28461,7 @@
             }
           },
           "422": {
-            "description": "The model's vendor API key is missing from your workspace, or the vendor refused it",
+            "description": "The image can't be read, the model's vendor API key is missing from your workspace, or the vendor refused it",
             "content": {
               "application/json": {
                 "schema": {
@@ -28475,7 +28495,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"example-classes\"],\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"person\", \"bus\"],\n)\nprint(response)"
           }
         ]
       }
@@ -30501,10 +30521,11 @@
             "name": "limit",
             "in": "query",
             "required": false,
+            "description": "Items per page; 0 returns all",
             "schema": {
               "default": 50,
               "type": "integer",
-              "exclusiveMinimum": 0,
+              "minimum": 0,
               "maximum": 200
             }
           }
