@@ -33,12 +33,14 @@ from ..types import (
     DatasetsEmbeddingsResponse,
     DatasetsExportResponse,
     DatasetsImagesResponse,
+    DatasetsImportCvatResponse,
     DatasetsImportLabelStudioResponse,
     DatasetsImportRoboflowResponse,
     DatasetsIngestResponse,
     DatasetsListResponse,
     DatasetsMergeClassesResponse,
     DatasetsModelsResponse,
+    DatasetsPreviewCvatResponse,
     DatasetsPreviewLabelStudioResponse,
     DatasetsPreviewRoboflowResponse,
     DatasetsRedistributeSplitsResponse,
@@ -1388,6 +1390,74 @@ class Datasets:
                     "license": license,
                     "owner": owner,
                 },
+            ),
+        )
+
+    def import_cvat(
+        self,
+        *,
+        project_ids: Sequence[str],
+        timeout: float | httpx.Timeout | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> DatasetsImportCvatResponse:
+        """Import projects and tasks from CVAT.
+
+        Imports selected projects and standalone tasks from the connected CVAT account into the API key's workspace.
+
+        Args:
+            project_ids (Sequence[str]): projectIds request value.
+            timeout (float | httpx.Timeout, optional): Request timeout override.
+            extra_headers (dict[str, str], optional): Additional request headers.
+
+        Returns:
+            (DatasetsImportCvatResponse): The API response.
+
+        Raises:
+            (APIError): If the API returns an unsuccessful response.
+        """
+        return cast(
+            DatasetsImportCvatResponse,
+            self._client.request(
+                "POST",
+                "/v1/integrations/cvat/import",
+                timeout=timeout,
+                extra_headers=extra_headers,
+                auth=("Authorization", "Bearer "),
+                json={"projectIds": project_ids},
+            ),
+        )
+
+    def preview_cvat(
+        self,
+        *,
+        api_key: str | NotGiven = NOT_GIVEN,
+        timeout: float | httpx.Timeout | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> DatasetsPreviewCvatResponse:
+        """Preview a CVAT import.
+
+        Validates a CVAT access token, or uses the saved one, and lists importable projects and standalone tasks with each one's forecast task.
+
+        Args:
+            api_key (str, optional): CVAT access token
+            timeout (float | httpx.Timeout, optional): Request timeout override.
+            extra_headers (dict[str, str], optional): Additional request headers.
+
+        Returns:
+            (DatasetsPreviewCvatResponse): The API response.
+
+        Raises:
+            (APIError): If the API returns an unsuccessful response.
+        """
+        return cast(
+            DatasetsPreviewCvatResponse,
+            self._client.request(
+                "POST",
+                "/v1/integrations/cvat/preview",
+                timeout=timeout,
+                extra_headers=extra_headers,
+                auth=("Authorization", "Bearer "),
+                json={"apiKey": api_key},
             ),
         )
 
@@ -2868,6 +2938,74 @@ class AsyncDatasets:
                     "license": license,
                     "owner": owner,
                 },
+            ),
+        )
+
+    async def import_cvat(
+        self,
+        *,
+        project_ids: Sequence[str],
+        timeout: float | httpx.Timeout | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> DatasetsImportCvatResponse:
+        """Import projects and tasks from CVAT.
+
+        Imports selected projects and standalone tasks from the connected CVAT account into the API key's workspace.
+
+        Args:
+            project_ids (Sequence[str]): projectIds request value.
+            timeout (float | httpx.Timeout, optional): Request timeout override.
+            extra_headers (dict[str, str], optional): Additional request headers.
+
+        Returns:
+            (DatasetsImportCvatResponse): The API response.
+
+        Raises:
+            (APIError): If the API returns an unsuccessful response.
+        """
+        return cast(
+            DatasetsImportCvatResponse,
+            await self._client.request(
+                "POST",
+                "/v1/integrations/cvat/import",
+                timeout=timeout,
+                extra_headers=extra_headers,
+                auth=("Authorization", "Bearer "),
+                json={"projectIds": project_ids},
+            ),
+        )
+
+    async def preview_cvat(
+        self,
+        *,
+        api_key: str | NotGiven = NOT_GIVEN,
+        timeout: float | httpx.Timeout | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> DatasetsPreviewCvatResponse:
+        """Preview a CVAT import.
+
+        Validates a CVAT access token, or uses the saved one, and lists importable projects and standalone tasks with each one's forecast task.
+
+        Args:
+            api_key (str, optional): CVAT access token
+            timeout (float | httpx.Timeout, optional): Request timeout override.
+            extra_headers (dict[str, str], optional): Additional request headers.
+
+        Returns:
+            (DatasetsPreviewCvatResponse): The API response.
+
+        Raises:
+            (APIError): If the API returns an unsuccessful response.
+        """
+        return cast(
+            DatasetsPreviewCvatResponse,
+            await self._client.request(
+                "POST",
+                "/v1/integrations/cvat/preview",
+                timeout=timeout,
+                extra_headers=extra_headers,
+                auth=("Authorization", "Bearer "),
+                json={"apiKey": api_key},
             ),
         )
 
