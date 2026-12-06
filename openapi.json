@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.135",
+    "version": "0.1.136",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -19341,7 +19341,7 @@
           "Datasets"
         ],
         "operationId": "post_api_datasets_owner_dataset_predict_batch",
-        "description": "For auto-annotation, saves a dataset version (cloud storage datasets have none), then queues a run that labels the dataset's unlabeled images with the given model, or every image when `includeAnnotated` is set; `maxImages` limits the run to its oldest N target images. With `yoloe26x`, `visualPrompts` drawn on `referenceImageId` are encoded once and find similar objects in every image, on detect, segment and OBB datasets. Set `operation: blur` to blur faces using the platform detector, optionally limited to `imageId`. Blurring requires hosted storage and creates no version. `confidence` defaults to 0.25; `boxScale` defaults to 1 and scales face boxes around their centers. Set `preview: true` to prepare up to six full-resolution images and their thumbnails without changing the dataset. Pass the returned `jobId` as `previewJobId` with the same settings to apply those exact assets; only remaining dataset images require processing. Existing labels are never changed, and the run is billed for the images it actually processes.",
+        "description": "For auto-annotation, set `captureDatasetVersion: true` to save a Platform-hosted dataset version before the run. By default, the run starts without a version. It labels the dataset's unlabeled images with the given model, or every image when `includeAnnotated` is set; `maxImages` limits the run to its oldest N target images. With `yoloe26x`, `visualPrompts` drawn on `referenceImageId` are encoded once and find similar objects in every image, on detect, segment and OBB datasets. Set `operation: blur` to blur faces using the platform detector, optionally limited to `imageId`. Blurring requires hosted storage and creates no version. `confidence` defaults to 0.25; `boxScale` defaults to 1 and scales face boxes around their centers. Set `preview: true` to prepare up to six full-resolution images and their thumbnails without changing the dataset. Pass the returned `jobId` as `previewJobId` with the same settings to apply those exact assets; only remaining dataset images require processing. Existing labels are never changed, and the run is billed for the images it actually processes.",
         "parameters": [
           {
             "name": "owner",
@@ -19562,6 +19562,11 @@
                       "operation": {
                         "type": "string",
                         "const": "annotate"
+                      },
+                      "captureDatasetVersion": {
+                        "default": false,
+                        "description": "Save a hosted dataset version before annotating",
+                        "type": "boolean"
                       },
                       "includeAnnotated": {
                         "default": false,
@@ -28838,6 +28843,11 @@
                     "description": "Image file"
                   },
                   "classes": {
+                    "description": "Class names to detect, one `classes` field per name; a single field may hold a list (`person, bus` or `[\"person\", \"bus\"]`)",
+                    "example": [
+                      "person",
+                      "bus"
+                    ],
                     "minItems": 1,
                     "maxItems": 200,
                     "type": "array",
@@ -28846,12 +28856,7 @@
                       "minLength": 1,
                       "maxLength": 100,
                       "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f]+$"
-                    },
-                    "description": "Class names to detect",
-                    "example": [
-                      "person",
-                      "bus"
-                    ]
+                    }
                   },
                   "normalize": {
                     "description": "Return normalized coordinates",
