@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.141",
+    "version": "0.1.142",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -18100,8 +18100,9 @@
             "name": "limit",
             "in": "query",
             "required": false,
+            "description": "Maximum points to return",
             "schema": {
-              "default": 50000,
+              "default": 100,
               "type": "integer",
               "minimum": 1,
               "maximum": 50000
@@ -19209,7 +19210,7 @@
           "Datasets"
         ],
         "operationId": "get_api_datasets_owner_dataset_models",
-        "description": "Returns accessible models whose training data references this dataset.",
+        "description": "Returns the newest accessible models whose training data references this dataset, with the count of all.",
         "security": [
           {},
           {
@@ -19242,6 +19243,29 @@
               "example": "coco8"
             },
             "description": "Dataset name"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Models to skip",
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum models to return",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 10000
+            }
           }
         ],
         "responses": {
@@ -20424,7 +20448,7 @@
             "required": false,
             "description": "Maximum datasets to return",
             "schema": {
-              "default": 1000,
+              "default": 20,
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 1000
@@ -20436,7 +20460,7 @@
             "required": false,
             "description": "Include sample image previews",
             "schema": {
-              "default": "true",
+              "default": "false",
               "type": "string",
               "enum": [
                 "true",
@@ -32393,7 +32417,7 @@
           "Upload"
         ],
         "operationId": "post_api_upload_signed_url",
-        "description": "Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with /api/upload/complete. Dataset uploads can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.",
+        "description": "Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. Dataset uploads can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.",
         "requestBody": {
           "required": true,
           "content": {
