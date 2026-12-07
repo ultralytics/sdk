@@ -731,7 +731,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             offset (int, optional): offset query parameter.
-            limit (int, optional): limit query parameter.
+            limit (int, optional): Maximum points to return
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -978,16 +978,21 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
+        *,
+        offset: int | NotGiven = NOT_GIVEN,
+        limit: int | NotGiven = NOT_GIVEN,
         timeout: float | httpx.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsModelsResponse:
         """List models trained on a dataset.
 
-        Returns accessible models whose training data references this dataset.
+        Returns the newest accessible models whose training data references this dataset, with the count of all.
 
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
+            offset (int, optional): Models to skip
+            limit (int, optional): Maximum models to return
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -1005,6 +1010,10 @@ class Datasets:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
+                params=[
+                    *_query_parameter("offset", offset, style="form", explode=True),
+                    *_query_parameter("limit", limit, style="form", explode=True),
+                ],
             ),
         )
 
@@ -2279,7 +2288,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             offset (int, optional): offset query parameter.
-            limit (int, optional): limit query parameter.
+            limit (int, optional): Maximum points to return
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -2526,16 +2535,21 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
+        *,
+        offset: int | NotGiven = NOT_GIVEN,
+        limit: int | NotGiven = NOT_GIVEN,
         timeout: float | httpx.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsModelsResponse:
         """List models trained on a dataset.
 
-        Returns accessible models whose training data references this dataset.
+        Returns the newest accessible models whose training data references this dataset, with the count of all.
 
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
+            offset (int, optional): Models to skip
+            limit (int, optional): Maximum models to return
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -2553,6 +2567,10 @@ class AsyncDatasets:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
+                params=[
+                    *_query_parameter("offset", offset, style="form", explode=True),
+                    *_query_parameter("limit", limit, style="form", explode=True),
+                ],
             ),
         )
 
