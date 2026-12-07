@@ -99,6 +99,7 @@ class Models:
         model: str,
         *,
         analysis: Literal["1"] | NotGiven = NOT_GIVEN,
+        run_id: int | NotGiven = NOT_GIVEN,
         timeout: float | httpx.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsRetrieveResponse:
@@ -111,6 +112,7 @@ class Models:
             project (str): Project name
             model (str): Model name
             analysis (Literal["1"], optional): Return per-image validation analysis instead of model details
+            run_id (int, optional): With analysis=1, require this run start time in Unix milliseconds
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -128,7 +130,10 @@ class Models:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                params=[*_query_parameter("analysis", analysis, style="form", explode=True)],
+                params=[
+                    *_query_parameter("analysis", analysis, style="form", explode=True),
+                    *_query_parameter("runId", run_id, style="form", explode=True),
+                ],
             ),
         )
 
@@ -661,6 +666,7 @@ class AsyncModels:
         model: str,
         *,
         analysis: Literal["1"] | NotGiven = NOT_GIVEN,
+        run_id: int | NotGiven = NOT_GIVEN,
         timeout: float | httpx.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsRetrieveResponse:
@@ -673,6 +679,7 @@ class AsyncModels:
             project (str): Project name
             model (str): Model name
             analysis (Literal["1"], optional): Return per-image validation analysis instead of model details
+            run_id (int, optional): With analysis=1, require this run start time in Unix milliseconds
             timeout (float | httpx.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -690,7 +697,10 @@ class AsyncModels:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                params=[*_query_parameter("analysis", analysis, style="form", explode=True)],
+                params=[
+                    *_query_parameter("analysis", analysis, style="form", explode=True),
+                    *_query_parameter("runId", run_id, style="form", explode=True),
+                ],
             ),
         )
 

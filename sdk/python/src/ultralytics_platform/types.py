@@ -3460,6 +3460,7 @@ ModelsRetrieveResponseVariant2Analysis = TypedDict(
         "scatterSample": ModelsRetrieveResponseVariant2AnalysisScatterSample,
         "cohorts": ModelsRetrieveResponseVariant2AnalysisCohorts,
         "comparisons": ModelsRetrieveResponseVariant2AnalysisComparisons | None,
+        "confusion": None,
     },
 )
 
