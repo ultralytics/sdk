@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.136",
+    "version": "0.1.138",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -14931,6 +14931,77 @@
         ],
         "additionalProperties": false
       },
+      "TrainingEstimateResponse": {
+        "type": "object",
+        "properties": {
+          "gpuType": {
+            "type": "string",
+            "description": "GPU type used"
+          },
+          "estimatedCost": {
+            "type": "object",
+            "properties": {
+              "pricePerHour": {
+                "type": "number",
+                "description": "GPU price per hour in USD"
+              },
+              "gpuMemoryGb": {
+                "type": "number",
+                "description": "GPU memory in GB"
+              }
+            },
+            "required": [
+              "pricePerHour",
+              "gpuMemoryGb"
+            ],
+            "additionalProperties": false
+          },
+          "billing": {
+            "type": "object",
+            "properties": {
+              "estimatedCostCents": {
+                "type": "number",
+                "description": "Estimated total cost in cents"
+              },
+              "estimatedCostDisplay": {
+                "type": "string",
+                "description": "Formatted cost"
+              },
+              "balanceCents": {
+                "type": "number",
+                "description": "Current balance in cents"
+              }
+            },
+            "required": [
+              "estimatedCostCents",
+              "estimatedCostDisplay",
+              "balanceCents"
+            ],
+            "additionalProperties": false
+          },
+          "payer": {
+            "type": "string",
+            "description": "Workspace whose credits pay for the run"
+          },
+          "gpuDisplayName": {
+            "type": "string",
+            "description": "GPU or On Premise host that runs it"
+          },
+          "replacesResults": {
+            "type": "boolean",
+            "description": "Whether starting replaces the model's earlier training results"
+          }
+        },
+        "required": [
+          "gpuType",
+          "estimatedCost",
+          "billing",
+          "payer",
+          "gpuDisplayName",
+          "replacesResults"
+        ],
+        "additionalProperties": false
+      },
       "ListTrashResponse": {
         "type": "object",
         "properties": {
@@ -15644,7 +15715,7 @@
           "Account"
         ],
         "operationId": "get_api_account_summary",
-        "description": "Returns your plan, credit balance, and resource counts. Browser sessions also include team workspaces.",
+        "description": "Returns your plan, credit balance, and resource counts, and for a personal account its team workspaces.",
         "responses": {
           "200": {
             "description": "Account and workspace summary",
@@ -19422,6 +19493,7 @@
                               "muse-ember-1.0",
                               "mimo-v2.6-pro",
                               "qwen4-max",
+                              "qwen4-35b-a3b",
                               "gpt-6-luna",
                               "claude-haiku-5-5",
                               "gemini-4-hydrogen",
@@ -22316,7 +22388,7 @@
           "Explore"
         ],
         "operationId": "get_api_explore_search",
-        "description": "Browse public content. `type=images` searches images by what they show, across public datasets. Without `q` or a photo, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.",
+        "description": "Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.",
         "security": [
           {},
           {
@@ -23220,6 +23292,7 @@
                           "muse-ember-1.0",
                           "mimo-v2.6-pro",
                           "qwen4-max",
+                          "qwen4-35b-a3b",
                           "gpt-6-luna",
                           "claude-haiku-5-5",
                           "gemini-4-hydrogen",
@@ -28820,6 +28893,7 @@
                       "muse-ember-1.0",
                       "mimo-v2.6-pro",
                       "qwen4-max",
+                      "qwen4-35b-a3b",
                       "gpt-6-luna",
                       "claude-haiku-5-5",
                       "gemini-4-hydrogen",
@@ -30924,6 +30998,826 @@
             "label": "Python SDK",
             "lang": "Python",
             "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.training.start(\n    model_id=\"507f1f77bcf86cd799439011\",\n    train_args={\"model\": \"yolo26n.pt\", \"data\": \"ul://jane-doe/datasets/coco8\", \"task\": \"detect\", \"classes\": [1], \"project\": \"example-project\", \"name\": \"example-name\", \"lr0\": 0.01, \"lrf\": 0.01, \"momentum\": 0.937, \"weight_decay\": 0.0005, \"warmup_epochs\": 3, \"warmup_momentum\": 0.8, \"warmup_bias_lr\": 0.1, \"optimizer\": \"auto\", \"box\": 7.5, \"cls\": 0.5, \"cls_pw\": 0, \"dfl\": 1.5, \"pose\": 12, \"kobj\": 1, \"rle\": 1, \"angle\": 1, \"dlog\": 1, \"dgrad\": 0.5, \"dlam\": 1, \"hsv_h\": 0.015, \"hsv_s\": 0.7, \"hsv_v\": 0.4, \"degrees\": 0, \"translate\": 0.1, \"scale\": 0.5, \"shear\": 0, \"perspective\": 0, \"flipud\": 0, \"fliplr\": 0.5, \"mosaic\": 1, \"mixup\": 0, \"bgr\": 0, \"cutmix\": 0, \"copy_paste\": 0, \"copy_paste_mode\": \"flip\", \"auto_augment\": \"randaugment\", \"erasing\": 0.4, \"epochs\": 1, \"batch\": -1, \"imgsz\": 640, \"pretrained\": True, \"cls_remap\": True, \"patience\": 100, \"time\": 1, \"seed\": 0, \"deterministic\": True, \"amp\": True, \"cos_lr\": False, \"compile\": False, \"channels_last\": False, \"profile\": False, \"close_mosaic\": 10, \"overlap_mask\": True, \"mask_ratio\": 4, \"save_period\": -1, \"nbs\": 64, \"fraction\": 1, \"freeze\": None, \"single_cls\": False, \"rect\": False, \"multi_scale\": 0, \"val\": True, \"resume\": False, \"device\": \"auto\", \"cache\": \"false\", \"workers\": 8, \"dropout\": 0, \"iou\": 0.7, \"max_det\": 300},\n)\nprint(response)"
+          }
+        ]
+      }
+    },
+    "/v1/training/start/estimate": {
+      "post": {
+        "summary": "Estimate cloud training",
+        "tags": [
+          "Training"
+        ],
+        "operationId": "post_api_training_start_estimate",
+        "description": "Runs every check of Start cloud training on the same request and returns what starting it would cost, without starting it: the paying workspace, GPU, price per hour, estimated cost and balance, and whether it replaces the model's earlier results. Usage is billed by duration, so a run can cost more than its estimate. The estimate is the epoch-based one the start checks the balance against: it ignores `trainArgs.time`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "modelId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Model ID to train",
+                    "example": "507f1f77bcf86cd799439011"
+                  },
+                  "gpuType": {
+                    "default": "rtx-4090",
+                    "description": "Cloud GPU to use",
+                    "type": "string",
+                    "enum": [
+                      "rtx-2000-ada",
+                      "rtx-a4500",
+                      "rtx-a5000",
+                      "rtx-4000-ada",
+                      "rtx-3090",
+                      "rtx-pro-4000",
+                      "l4",
+                      "a40",
+                      "rtx-a6000",
+                      "rtx-pro-4500",
+                      "l40",
+                      "rtx-4090",
+                      "rtx-pro-5000",
+                      "rtx-6000-ada",
+                      "l40s",
+                      "rtx-5090",
+                      "a100-80gb-pcie",
+                      "a100-80gb-sxm",
+                      "rtx-pro-6000",
+                      "h100-pcie",
+                      "h100-nvl",
+                      "h200-nvl",
+                      "h100-sxm",
+                      "h200-sxm",
+                      "b200",
+                      "b300"
+                    ]
+                  },
+                  "captureDatasetVersion": {
+                    "default": false,
+                    "description": "Save an immutable dataset version for this run",
+                    "type": "boolean"
+                  },
+                  "trainArgs": {
+                    "type": "object",
+                    "properties": {
+                      "model": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "description": "Base model path or ul:// URI",
+                        "example": "yolo26n.pt"
+                      },
+                      "data": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "description": "Dataset path or ul:// URI",
+                        "example": "ul://jane-doe/datasets/coco8"
+                      },
+                      "task": {
+                        "description": "YOLO task type",
+                        "type": "string",
+                        "enum": [
+                          "detect",
+                          "segment",
+                          "semantic",
+                          "depth",
+                          "classify",
+                          "pose",
+                          "obb"
+                        ]
+                      },
+                      "classes": {
+                        "description": "Filter by class indices",
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "project": {
+                        "description": "Project name for callbacks",
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "name": {
+                        "description": "Run name for callbacks",
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "lr0": {
+                        "description": "Sets the optimizer step size after warmup. Optimizer=auto ignores it; otherwise lower it for unstable loss or raise it if learning barely moves. Adam-family rates are usually about 10× lower than SGD.",
+                        "default": 0.01,
+                        "type": "number",
+                        "minimum": 0.00001,
+                        "maximum": 0.1
+                      },
+                      "lrf": {
+                        "description": "Multiplies lr0 to set the learning rate at the final epoch. Leave it alone for standard fine-tuning; lower values make final updates gentler, while 1 keeps a constant rate.",
+                        "default": 0.01,
+                        "type": "number",
+                        "minimum": 0.01,
+                        "maximum": 1
+                      },
+                      "momentum": {
+                        "description": "Carries past gradients into each update as SGD momentum or Adam beta1. Optimizer=auto ignores it; otherwise raise it to smooth noisy updates or lower it if optimization overshoots.",
+                        "default": 0.937,
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 0.98
+                      },
+                      "weight_decay": {
+                        "description": "Penalizes large weights to reduce overfitting. Leave it near the default; increase it when train quality greatly exceeds validation quality, or decrease it if both underfit.",
+                        "default": 0.0005,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.001
+                      },
+                      "warmup_epochs": {
+                        "description": "Ramps learning rate and momentum into their configured values over the first N epochs. Keep 3 for most runs; use longer warmup only when early loss is unstable.",
+                        "default": 3,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 5
+                      },
+                      "warmup_momentum": {
+                        "description": "Sets momentum at the start of warmup before it rises to momentum. Leave it near the default; lower it only when the first batches produce unstable updates.",
+                        "default": 0.8,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.95
+                      },
+                      "warmup_bias_lr": {
+                        "description": "Sets the bias learning rate during warmup. Leave it alone unless tuning early optimization; optimizer=auto overrides it to 0, so select an optimizer first.",
+                        "default": 0.1,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.2
+                      },
+                      "optimizer": {
+                        "description": "Selects the algorithm that updates model weights. Keep the displayed default for most runs; choose another only to reproduce an experiment or tune its learning-rate and momentum settings.",
+                        "default": "auto",
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "SGD",
+                          "MuSGD",
+                          "Adam",
+                          "AdamW",
+                          "NAdam",
+                          "RAdam",
+                          "RMSProp",
+                          "Adamax"
+                        ]
+                      },
+                      "box": {
+                        "description": "Balances box localization against the other loss terms. Keep it near the default; raise it only when validation boxes are imprecise and class predictions are already strong.",
+                        "default": 7.5,
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 50
+                      },
+                      "cls": {
+                        "description": "Balances class prediction against localization losses. Keep it near the default; raise it when validation boxes are good but classes are often confused.",
+                        "default": 0.5,
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 4
+                      },
+                      "cls_pw": {
+                        "description": "Controls frequency-based class weighting: 0 disables it and 1 applies full weighting. Leave it at 0 unless validation shows minority classes are consistently ignored.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "dfl": {
+                        "description": "Balances box-distance regression against other losses: DFL for reg_max > 1, otherwise normalized L1. Keep it near the default; tune only when box edges lag on validation.",
+                        "default": 1.5,
+                        "type": "number",
+                        "minimum": 0.4,
+                        "maximum": 12
+                      },
+                      "pose": {
+                        "description": "Balances keypoint location against box and class losses. Keep it near the default; raise it only when validation keypoints lag behind otherwise good detections.",
+                        "default": 12,
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 50
+                      },
+                      "kobj": {
+                        "description": "Balances keypoint visibility/objectness against the other pose losses. Keep it near the default; raise it when visible and occluded keypoints are poorly distinguished.",
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0.5,
+                        "maximum": 10
+                      },
+                      "rle": {
+                        "description": "Controls the uncertainty-aware RLE keypoint loss on YOLO26/RLE-capable pose heads; other pose heads ignore it. Leave it at the default unless validation supports changing it.",
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "angle": {
+                        "description": "Balances OBB rotation accuracy against box and class losses. Keep it near the default; raise it only when validation boxes are well placed but poorly angled.",
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "dlog": {
+                        "description": "Weights SILog, the primary relative-depth loss. Keep it near the default; change it only when validation shows depth accuracy needs rebalancing against edge quality.",
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "dgrad": {
+                        "description": "Weights errors in depth gradients and surface boundaries. Keep it near the default; raise it for blurry validation edges, watching for noisier depth surfaces.",
+                        "default": 0.5,
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "dlam": {
+                        "description": "Sets SILog's variance focus: 1 is fully scale-invariant and 0 becomes log-RMSE. Leave it at 1 unless absolute depth scale matters to the dataset.",
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "hsv_h": {
+                        "description": "Randomly shifts hue by up to this fraction of the color wheel. Keep it small when color identifies a class; for classification it applies only when auto_augment is null.",
+                        "default": 0.015,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "hsv_s": {
+                        "description": "Randomly changes color saturation by up to this fraction. Reduce it when saturation is meaningful; for classification it applies only when auto_augment is null.",
+                        "default": 0.7,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "hsv_v": {
+                        "description": "Randomly changes image brightness by up to this fraction. Reduce it for fixed-exposure imagery; for classification it applies only when auto_augment is null.",
+                        "default": 0.4,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "degrees": {
+                        "description": "Rotates images randomly from -degrees to +degrees. Leave 0 when orientation matters; otherwise match the largest realistic rotation in deployment.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 180
+                      },
+                      "translate": {
+                        "description": "Shifts images horizontally and vertically by up to this fraction. Keep it modest; larger values improve position tolerance but crop more objects at image edges.",
+                        "default": 0.1,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "scale": {
+                        "description": "Varies object scale: non-classification tasks use 1±scale or [min, max], while classification crops from 1-scale to full area. Keep the default unless deployment scales differ substantially.",
+                        "default": 0.5,
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              },
+                              {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        ]
+                      },
+                      "shear": {
+                        "description": "Shears images randomly from -shear to +shear degrees. Leave 0 unless slanted viewpoints are realistic; large values visibly distort object geometry.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      },
+                      "perspective": {
+                        "description": "Applies perspective warping to simulate viewpoint changes. Leave 0 unless deployment includes perspective variation; even 0.001 is strong enough for most datasets.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.001
+                      },
+                      "flipud": {
+                        "description": "Sets the chance of an upside-down training image. Leave 0 when orientation matters; raise it only when vertical flips are plausible in deployment.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "fliplr": {
+                        "description": "Sets the chance of a left-right flip. Keep 0.5 for direction-neutral objects; use 0 when handedness, text, traffic direction, or left/right labels matter.",
+                        "default": 0.5,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "mosaic": {
+                        "description": "Sets the chance of combining four images into one training sample. Keep it high for varied scenes and small objects; reduce it when synthetic layouts hurt realism.",
+                        "default": 1,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "mixup": {
+                        "description": "Sets the chance of blending two images and their labels. Leave 0 unless validation benefits from stronger regularization; start low because blended scenes can be unrealistic.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "bgr": {
+                        "description": "Sets the chance of reversing RGB and BGR channels. Leave 0 for normal pipelines; enable only when deployment data may genuinely use either channel order.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "cutmix": {
+                        "description": "Sets the chance of replacing a region with a patch from another image. Leave 0 unless occlusion robustness is needed; start low and verify validation quality.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "copy_paste": {
+                        "description": "Controls how many eligible objects are pasted in flip mode, and also the apply probability in mixup mode. Leave 0 unless rare-object or occlusion coverage needs help.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "copy_paste_mode": {
+                        "description": "Chooses the copy-paste source: flip mirrors objects within the same image, while mixup draws objects from another image. This matters only when copy_paste is above 0.",
+                        "default": "flip",
+                        "type": "string",
+                        "enum": [
+                          "flip",
+                          "mixup"
+                        ]
+                      },
+                      "auto_augment": {
+                        "description": "Chooses a classification augmentation policy. Keep randaugment for a strong general baseline; use null to disable it and activate the hsv color-jitter settings instead.",
+                        "anyOf": [
+                          {
+                            "default": "randaugment",
+                            "type": "string",
+                            "enum": [
+                              "randaugment",
+                              "autoaugment",
+                              "augmix"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "erasing": {
+                        "description": "Sets the chance of erasing a random region in classification images. Reduce it when small details define the class; raise it cautiously for occlusion robustness.",
+                        "default": 0.4,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "epochs": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000,
+                        "description": "Sets the maximum full passes over the training set. Keep 100 as a baseline; increase it if validation is still improving, while patience can stop a plateau early."
+                      },
+                      "batch": {
+                        "description": "Sets images per batch: -1 targets about 60% GPU memory, a value between 0 and 1 sets a memory fraction, and a positive integer fixes the image count. Keep -1 unless reproducing runs.",
+                        "default": -1,
+                        "type": "number"
+                      },
+                      "imgsz": {
+                        "description": "Sets the target input size: square batches normally, or the long-side size with rect=true. Keep the model default; increase it for small details or decrease it to save memory and time.",
+                        "default": 640,
+                        "type": "integer",
+                        "minimum": 32,
+                        "maximum": 4096
+                      },
+                      "pretrained": {
+                        "description": "Loads the selected model's learned weights instead of random initialization. Keep it enabled for almost all training; disable only for a deliberate from-scratch experiment.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "cls_remap": {
+                        "description": "Matches pretrained head rows to the new dataset by class name. Keep it enabled for fine-tuning; disable only to use ordinary shape-based checkpoint loading instead.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "patience": {
+                        "description": "Stops after this many epochs without validation improvement. Keep 100 for long runs, lower it to save compute, or use 0 to disable early stopping.",
+                        "default": 100,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "time": {
+                        "description": "Stops training after this many hours and overrides epochs. Leave null unless the run has a fixed time budget; validation still runs at normal epoch boundaries.",
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 720
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "seed": {
+                        "description": "Seeds data order, initialization, and other random operations. Leave it fixed when comparing settings; change it only to measure variation across repeated runs.",
+                        "default": 0,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "deterministic": {
+                        "description": "Requests deterministic algorithms for more reproducible runs. Keep it enabled for comparisons; disable only when throughput matters more than repeatability.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "amp": {
+                        "description": "Controls training precision: true/fp16 uses checked FP16 AMP, bf16 uses BF16, and false/fp32 uses full precision. Keep true unless hardware support or numerical stability requires a change.",
+                        "default": true,
+                        "type": [
+                          "boolean",
+                          "string"
+                        ]
+                      },
+                      "cos_lr": {
+                        "description": "Decays learning rate on a cosine curve from lr0 toward lr0 × lrf. Leave it off for the standard schedule; enable it when a smoother late-training decay validates better.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "compile": {
+                        "description": "Uses torch.compile with the Inductor backend. Leave it off for quickest startup and widest compatibility; enable it for longer runs where compile cost may repay in throughput.",
+                        "default": false,
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "default",
+                              "reduce-overhead",
+                              "max-autotune",
+                              "max-autotune-no-cudagraphs"
+                            ]
+                          }
+                        ]
+                      },
+                      "channels_last": {
+                        "description": "Uses NHWC memory layout on CUDA when true; null/false keeps standard NCHW, and CPU or MPS ignores true. Leave null unless a CUDA benchmark shows a speedup.",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "profile": {
+                        "description": "Benchmarks ONNX and TensorRT inference for supported training loggers. Leave it off unless those deployment-speed measurements are needed because profiling adds time.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "close_mosaic": {
+                        "description": "Turns off mosaic, MixUp, CutMix, and copy-paste for the final N epochs. Keep 10 for a natural-image finish; use 0 to keep them active throughout.",
+                        "default": 10,
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "overlap_mask": {
+                        "description": "Merges all instances into one training mask, drawing smaller objects over larger overlaps. Keep it enabled for lower memory use; disable only when separate masks are required.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "mask_ratio": {
+                        "description": "Downsamples training masks by this factor. Keep 4 for most datasets; lower it for finer boundaries at higher memory cost, or raise it to save memory.",
+                        "default": 4,
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "save_period": {
+                        "description": "Saves an extra checkpoint every N epochs. Leave -1 unless intermediate recovery points are needed; best.pt and last.pt are still saved.",
+                        "default": -1,
+                        "type": "integer",
+                        "minimum": -1
+                      },
+                      "nbs": {
+                        "description": "Normalizes loss, weight decay, and gradient accumulation independently of the actual batch size. Leave 64 unless intentionally retuning optimization scaling.",
+                        "default": 64,
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "fraction": {
+                        "description": "Limits dataset size. Test images download only when used for validation. Leave 1 for all selected images; use a 0–1 ratio or integer above 1 for a count. A [train, val, test] list controls each split, and only test accepts 0 for none.",
+                        "default": 1,
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 3,
+                            "maxItems": 3
+                          }
+                        ]
+                      },
+                      "freeze": {
+                        "description": "Freezes the first N layers, or a list of layer indices/module names, so their weights do not update. Leave null for full fine-tuning; freeze early layers for small datasets.",
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "single_cls": {
+                        "description": "Maps every dataset category to one class. Leave it off when class identity matters; enable it only for class-agnostic object detection.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "rect": {
+                        "description": "Groups similar aspect ratios to reduce padding. Leave it off for normal randomized training; enable it for unusually wide/tall datasets when efficiency matters more than shape mixing.",
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "multi_scale": {
+                        "description": "Varies each batch from imgsz × (1-range) to imgsz × (1+range). Leave 0 for stable speed; use a modest value when deployment object scales vary widely.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.9
+                      },
+                      "val": {
+                        "description": "Runs validation each epoch for metrics, best.pt selection, and early stopping. Keep it enabled; false skips routine validation but still validates at the final or stopping epoch.",
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "resume": {
+                        "description": "Restores model, optimizer, scheduler, and epoch state from the last checkpoint or a supplied checkpoint path. Leave false for a new run; use it only to continue an interrupted run.",
+                        "default": false,
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "string",
+                            "maxLength": 256
+                          }
+                        ]
+                      },
+                      "device": {
+                        "description": "Selects training hardware. Leave auto to use the assigned accelerator; choose a specific device only when running locally and controlling placement yourself.",
+                        "default": "auto",
+                        "type": "string",
+                        "enum": [
+                          "0",
+                          "auto",
+                          "cpu",
+                          "mps"
+                        ]
+                      },
+                      "cache": {
+                        "description": "Controls decoded-image caching. Leave false when memory is limited; use ram for fastest repeated reads or disk when storage is fast and RAM is insufficient.",
+                        "default": "false",
+                        "type": "string",
+                        "enum": [
+                          "ram",
+                          "disk",
+                          "false"
+                        ]
+                      },
+                      "workers": {
+                        "description": "Sets data-loader processes per distributed rank. Keep 8 unless loading starves the GPU; raise it gradually, or lower it for limited CPU/RAM and Windows stability.",
+                        "default": 8,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 64
+                      },
+                      "dropout": {
+                        "description": "Drops this fraction of classification-head activations during training. Leave 0 unless validation overfits; then try a small value before stronger regularization.",
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "iou": {
+                        "description": "Sets the IoU threshold for non-maximum suppression during validation. Keep 0.7 for normal evaluation; lower it when duplicate overlapping detections dominate.",
+                        "default": 0.7,
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 0.9
+                      },
+                      "max_det": {
+                        "description": "Caps detections retained per image during training validation. Keep 300 unless images legitimately contain more objects; raising it increases NMS, memory, and metric work.",
+                        "default": 300,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                      }
+                    },
+                    "required": [
+                      "model",
+                      "data",
+                      "epochs"
+                    ],
+                    "additionalProperties": {},
+                    "description": "YOLO training arguments"
+                  }
+                },
+                "required": [
+                  "modelId",
+                  "trainArgs"
+                ],
+                "description": "Start a cloud training job"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Training estimate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingEstimateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid training configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Model editor access required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Model, project, or dataset not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Training already active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Concurrent cloud training limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No GPU capacity available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "label": "Python SDK",
+            "lang": "Python",
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.training.estimate(\n    model_id=\"507f1f77bcf86cd799439011\",\n    train_args={\"model\": \"yolo26n.pt\", \"data\": \"ul://jane-doe/datasets/coco8\", \"task\": \"detect\", \"classes\": [1], \"project\": \"example-project\", \"name\": \"example-name\", \"lr0\": 0.01, \"lrf\": 0.01, \"momentum\": 0.937, \"weight_decay\": 0.0005, \"warmup_epochs\": 3, \"warmup_momentum\": 0.8, \"warmup_bias_lr\": 0.1, \"optimizer\": \"auto\", \"box\": 7.5, \"cls\": 0.5, \"cls_pw\": 0, \"dfl\": 1.5, \"pose\": 12, \"kobj\": 1, \"rle\": 1, \"angle\": 1, \"dlog\": 1, \"dgrad\": 0.5, \"dlam\": 1, \"hsv_h\": 0.015, \"hsv_s\": 0.7, \"hsv_v\": 0.4, \"degrees\": 0, \"translate\": 0.1, \"scale\": 0.5, \"shear\": 0, \"perspective\": 0, \"flipud\": 0, \"fliplr\": 0.5, \"mosaic\": 1, \"mixup\": 0, \"bgr\": 0, \"cutmix\": 0, \"copy_paste\": 0, \"copy_paste_mode\": \"flip\", \"auto_augment\": \"randaugment\", \"erasing\": 0.4, \"epochs\": 1, \"batch\": -1, \"imgsz\": 640, \"pretrained\": True, \"cls_remap\": True, \"patience\": 100, \"time\": 1, \"seed\": 0, \"deterministic\": True, \"amp\": True, \"cos_lr\": False, \"compile\": False, \"channels_last\": False, \"profile\": False, \"close_mosaic\": 10, \"overlap_mask\": True, \"mask_ratio\": 4, \"save_period\": -1, \"nbs\": 64, \"fraction\": 1, \"freeze\": None, \"single_cls\": False, \"rect\": False, \"multi_scale\": 0, \"val\": True, \"resume\": False, \"device\": \"auto\", \"cache\": \"false\", \"workers\": 8, \"dropout\": 0, \"iou\": 0.7, \"max_det\": 300},\n)\nprint(response)"
           }
         ]
       }

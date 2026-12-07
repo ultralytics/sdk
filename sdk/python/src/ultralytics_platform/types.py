@@ -4166,6 +4166,29 @@ TrainingStartResponse = TypedDict(
 )
 
 
+TrainingEstimateResponseEstimatedCost = TypedDict(
+    "TrainingEstimateResponseEstimatedCost", {"pricePerHour": float, "gpuMemoryGb": float}
+)
+
+
+TrainingEstimateResponseBilling = TypedDict(
+    "TrainingEstimateResponseBilling", {"estimatedCostCents": float, "estimatedCostDisplay": str, "balanceCents": float}
+)
+
+
+TrainingEstimateResponse = TypedDict(
+    "TrainingEstimateResponse",
+    {
+        "gpuType": str,
+        "estimatedCost": TrainingEstimateResponseEstimatedCost,
+        "billing": TrainingEstimateResponseBilling,
+        "payer": str,
+        "gpuDisplayName": str,
+        "replacesResults": bool,
+    },
+)
+
+
 TrainingMetricsResponse = TypedDict(
     "TrainingMetricsResponse",
     {
