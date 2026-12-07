@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.138",
+    "version": "0.1.139",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -21834,9 +21834,9 @@
                         "description": "Image or video file"
                       },
                       "source": {
-                        "description": "Image URL or base64-encoded image",
                         "type": "string",
-                        "maxLength": 4096
+                        "maxLength": 10485760,
+                        "description": "Image URL or base64-encoded image, plain or as a data URL"
                       }
                     },
                     "required": [
@@ -21910,8 +21910,8 @@
                       "source": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 4096,
-                        "description": "Image URL or base64-encoded image"
+                        "maxLength": 10485760,
+                        "description": "Image URL or base64-encoded image, plain or as a data URL"
                       }
                     },
                     "required": [
@@ -27651,9 +27651,9 @@
                         "description": "Image or video file"
                       },
                       "source": {
-                        "description": "Image URL or base64-encoded image",
                         "type": "string",
-                        "maxLength": 4096
+                        "maxLength": 10485760,
+                        "description": "Image URL or base64-encoded image, plain or as a data URL"
                       }
                     },
                     "required": [
@@ -27727,8 +27727,8 @@
                       "source": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 4096,
-                        "description": "Image URL or base64-encoded image"
+                        "maxLength": 10485760,
+                        "description": "Image URL or base64-encoded image, plain or as a data URL"
                       }
                     },
                     "required": [
@@ -28850,7 +28850,7 @@
           "Inference"
         ],
         "operationId": "post_api_predict",
-        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image of up to 4.5 MB. Each detection has a name, class and box, with no confidence. Each successful image is billed to the API key's wallet, unless the model is free.",
+        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image as a `file` of up to 4.5 MB, or as a `source`: its URL or base64. Each detection has a name, class and box, with no confidence. Each successful image is billed to the API key's wallet, unless the model is free.",
         "x-sdk-method": "predict",
         "requestBody": {
           "required": true,
@@ -28910,11 +28910,16 @@
                     "description": "Annotation model"
                   },
                   "file": {
+                    "description": "Image file; send this or `source`",
                     "type": "string",
                     "format": "binary",
                     "contentEncoding": "binary",
-                    "minLength": 1,
-                    "description": "Image file"
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 10485760,
+                    "description": "Image URL or base64-encoded image, plain or as a data URL"
                   },
                   "classes": {
                     "description": "Class names to detect, one `classes` field per name; a single field may hold a list (`person, bus` or `[\"person\", \"bus\"]`)",
@@ -28939,7 +28944,6 @@
                 },
                 "required": [
                   "model",
-                  "file",
                   "classes"
                 ],
                 "additionalProperties": false
@@ -29033,7 +29037,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    file=open(\"path/to/file\", \"rb\"),\n    classes=[\"person\", \"bus\"],\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.inference.predict(\n    model=\"vlm-2b\",\n    classes=[\"person\", \"bus\"],\n)\nprint(response)"
           }
         ]
       }
