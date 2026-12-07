@@ -33,7 +33,7 @@ class Account:
     ) -> AccountSummaryResponse:
         """Summarize your Platform account.
 
-        Returns your plan, credit balance, and resource counts. Browser sessions also include team workspaces.
+        Returns your plan, credit balance, and resource counts, and for a personal account its team workspaces.
 
         Args:
             timeout (float | httpx.Timeout, optional): Request timeout override.
@@ -196,7 +196,7 @@ class AsyncAccount:
     ) -> AccountSummaryResponse:
         """Summarize your Platform account.
 
-        Returns your plan, credit balance, and resource counts. Browser sessions also include team workspaces.
+        Returns your plan, credit balance, and resource counts, and for a personal account its team workspaces.
 
         Args:
             timeout (float | httpx.Timeout, optional): Request timeout override.

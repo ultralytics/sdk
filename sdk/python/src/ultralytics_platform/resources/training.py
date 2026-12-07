@@ -14,6 +14,7 @@ from .._client import (
     _query_parameter,
 )
 from ..types import (
+    TrainingEstimateResponse,
     TrainingGpuAvailabilityResponse,
     TrainingMetricsResponse,
     TrainingStartResponse,
@@ -121,6 +122,79 @@ class Training:
             self._client.request(
                 "POST",
                 "/v1/training/start",
+                timeout=timeout,
+                extra_headers=extra_headers,
+                auth=("Authorization", "Bearer "),
+                json={
+                    "modelId": model_id,
+                    "gpuType": gpu_type,
+                    "captureDatasetVersion": capture_dataset_version,
+                    "trainArgs": train_args,
+                },
+            ),
+        )
+
+    def estimate(
+        self,
+        *,
+        model_id: str,
+        train_args: dict[str, Any],
+        gpu_type: Literal[
+            "rtx-2000-ada",
+            "rtx-a4500",
+            "rtx-a5000",
+            "rtx-4000-ada",
+            "rtx-3090",
+            "rtx-pro-4000",
+            "l4",
+            "a40",
+            "rtx-a6000",
+            "rtx-pro-4500",
+            "l40",
+            "rtx-4090",
+            "rtx-pro-5000",
+            "rtx-6000-ada",
+            "l40s",
+            "rtx-5090",
+            "a100-80gb-pcie",
+            "a100-80gb-sxm",
+            "rtx-pro-6000",
+            "h100-pcie",
+            "h100-nvl",
+            "h200-nvl",
+            "h100-sxm",
+            "h200-sxm",
+            "b200",
+            "b300",
+        ]
+        | NotGiven = NOT_GIVEN,
+        capture_dataset_version: bool | NotGiven = NOT_GIVEN,
+        timeout: float | httpx.Timeout | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> TrainingEstimateResponse:
+        """Estimate cloud training.
+
+        Runs every check of Start cloud training on the same request and returns what starting it would cost, without starting it: the paying workspace, GPU, price per hour, estimated cost and balance, and whether it replaces the model's earlier results. Usage is billed by duration, so a run can cost more than its estimate. The estimate is the epoch-based one the start checks the balance against: it ignores `trainArgs.time`.
+
+        Args:
+            model_id (str): Model ID to train
+            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "l4", "a40", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
+            capture_dataset_version (bool, optional): Save an immutable dataset version for this run
+            train_args (dict[str, Any]): YOLO training arguments
+            timeout (float | httpx.Timeout, optional): Request timeout override.
+            extra_headers (dict[str, str], optional): Additional request headers.
+
+        Returns:
+            (TrainingEstimateResponse): The API response.
+
+        Raises:
+            (APIError): If the API returns an unsuccessful response.
+        """
+        return cast(
+            TrainingEstimateResponse,
+            self._client.request(
+                "POST",
+                "/v1/training/start/estimate",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
@@ -286,6 +360,79 @@ class AsyncTraining:
             await self._client.request(
                 "POST",
                 "/v1/training/start",
+                timeout=timeout,
+                extra_headers=extra_headers,
+                auth=("Authorization", "Bearer "),
+                json={
+                    "modelId": model_id,
+                    "gpuType": gpu_type,
+                    "captureDatasetVersion": capture_dataset_version,
+                    "trainArgs": train_args,
+                },
+            ),
+        )
+
+    async def estimate(
+        self,
+        *,
+        model_id: str,
+        train_args: dict[str, Any],
+        gpu_type: Literal[
+            "rtx-2000-ada",
+            "rtx-a4500",
+            "rtx-a5000",
+            "rtx-4000-ada",
+            "rtx-3090",
+            "rtx-pro-4000",
+            "l4",
+            "a40",
+            "rtx-a6000",
+            "rtx-pro-4500",
+            "l40",
+            "rtx-4090",
+            "rtx-pro-5000",
+            "rtx-6000-ada",
+            "l40s",
+            "rtx-5090",
+            "a100-80gb-pcie",
+            "a100-80gb-sxm",
+            "rtx-pro-6000",
+            "h100-pcie",
+            "h100-nvl",
+            "h200-nvl",
+            "h100-sxm",
+            "h200-sxm",
+            "b200",
+            "b300",
+        ]
+        | NotGiven = NOT_GIVEN,
+        capture_dataset_version: bool | NotGiven = NOT_GIVEN,
+        timeout: float | httpx.Timeout | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> TrainingEstimateResponse:
+        """Estimate cloud training.
+
+        Runs every check of Start cloud training on the same request and returns what starting it would cost, without starting it: the paying workspace, GPU, price per hour, estimated cost and balance, and whether it replaces the model's earlier results. Usage is billed by duration, so a run can cost more than its estimate. The estimate is the epoch-based one the start checks the balance against: it ignores `trainArgs.time`.
+
+        Args:
+            model_id (str): Model ID to train
+            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "l4", "a40", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
+            capture_dataset_version (bool, optional): Save an immutable dataset version for this run
+            train_args (dict[str, Any]): YOLO training arguments
+            timeout (float | httpx.Timeout, optional): Request timeout override.
+            extra_headers (dict[str, str], optional): Additional request headers.
+
+        Returns:
+            (TrainingEstimateResponse): The API response.
+
+        Raises:
+            (APIError): If the API returns an unsuccessful response.
+        """
+        return cast(
+            TrainingEstimateResponse,
+            await self._client.request(
+                "POST",
+                "/v1/training/start/estimate",
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),

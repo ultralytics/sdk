@@ -45,7 +45,7 @@ class Explore:
     ) -> ExploreSearchResponse:
         """Search public projects, datasets, models and images.
 
-        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q` or a photo, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.
+        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.
 
         Args:
             q (str, optional): Search term
@@ -189,7 +189,7 @@ class AsyncExplore:
     ) -> ExploreSearchResponse:
         """Search public projects, datasets, models and images.
 
-        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q` or a photo, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.
+        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.
 
         Args:
             q (str, optional): Search term
