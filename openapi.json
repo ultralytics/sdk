@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.139",
+    "version": "0.1.141",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -12558,6 +12558,10 @@
                       }
                     ],
                     "description": "Trait-vs-F1 comparisons; null when no traits were read — unreadable dataset, missing manifest, a manifest whose header is neither `detect` nor `segment`, or no matching row"
+                  },
+                  "confusion": {
+                    "type": "null",
+                    "description": "Retired field; always null."
                   }
                 },
                 "required": [
@@ -12570,7 +12574,8 @@
                   "coverage",
                   "scatterSample",
                   "cohorts",
-                  "comparisons"
+                  "comparisons",
+                  "confusion"
                 ],
                 "additionalProperties": false,
                 "description": "Per-image validation analysis from GET /api/models/{owner}/{project}/{model}?analysis=1. A row's \"traits\" are the image dimensions, instance count, and labels read from the dataset version manifest"
@@ -25947,6 +25952,16 @@
                 "1"
               ]
             }
+          },
+          {
+            "name": "runId",
+            "in": "query",
+            "required": false,
+            "description": "With analysis=1, require this run start time in Unix milliseconds",
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            }
           }
         ],
         "responses": {
@@ -25989,6 +26004,16 @@
           },
           "404": {
             "description": "Model not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Requested validation run is no longer current",
             "content": {
               "application/json": {
                 "schema": {
