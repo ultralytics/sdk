@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.1.142",
+    "version": "0.1.143",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -20895,7 +20895,7 @@
           "Deployments"
         ],
         "operationId": "patch_api_deployments_owner_deployment",
-        "description": "Renames the deployment and its Platform URL slug, updates custom metadata, starts, stops, resizes, or rolls out another model. The Cloud Run service URL is preserved. Renaming invalidates existing Platform URL references, including calls from active workflows. The camera action saves an RTSP/RTSPS URL for always-on inference on a paid endpoint, or removes it with url null.",
+        "description": "Renames the deployment and its Platform URL slug, updates custom metadata, starts, stops, resizes, or rolls out another model. The Cloud Run service URL is preserved. Renaming invalidates existing Platform URL references, including calls from active workflows.",
         "parameters": [
           {
             "name": "owner",
@@ -21012,7 +21012,8 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "RTSP or RTSPS camera URL, including any credentials, or null to remove the camera"
+                            "format": "password",
+                            "description": "RTSP or RTSPS camera URL, including any credentials, for always-on inference on a paid endpoint, or null to remove the camera"
                           }
                         },
                         "required": [
@@ -24525,6 +24526,7 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
                             "example": "-----BEGIN PRIVATE KEY-----\nYOUR_GCP_PRIVATE_KEY\n-----END PRIVATE KEY-----"
                           },
                           "project_id": {
@@ -24578,6 +24580,7 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
                             "example": "YOUR_AWS_SECRET_ACCESS_KEY"
                           },
                           "region": {
@@ -24625,6 +24628,7 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
                             "example": "DefaultEndpointsProtocol=https;AccountName=myaccount;AccountKey=YOUR_AZURE_ACCOUNT_KEY;EndpointSuffix=core.windows.net"
                           }
                         },
@@ -24749,6 +24753,7 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
                             "example": "-----BEGIN PRIVATE KEY-----\nYOUR_GCP_PRIVATE_KEY\n-----END PRIVATE KEY-----"
                           },
                           "project_id": {
@@ -24790,6 +24795,7 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
                             "example": "YOUR_AWS_SECRET_ACCESS_KEY"
                           },
                           "region": {
@@ -24825,6 +24831,7 @@
                             "type": "string",
                             "maxLength": 4096,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
                             "example": "DefaultEndpointsProtocol=https;AccountName=myaccount;AccountKey=YOUR_AZURE_ACCOUNT_KEY;EndpointSuffix=core.windows.net"
                           }
                         },
@@ -25038,7 +25045,7 @@
           "Datasets"
         ],
         "operationId": "post_api_integrations_cvat_preview",
-        "description": "Validates a CVAT access token, or uses the saved one, and lists importable projects and standalone tasks with each one's forecast task.",
+        "description": "Lists importable projects and standalone tasks with each one's forecast task, for the CVAT account saved in Settings → API Keys.",
         "x-sdk-method": "preview_cvat",
         "requestBody": {
           "required": true,
@@ -25051,7 +25058,8 @@
                     "description": "CVAT access token",
                     "type": "string",
                     "maxLength": 4096,
-                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$"
+                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                    "format": "password"
                   }
                 },
                 "description": "POST /api/integrations/cvat/preview request"
@@ -25272,7 +25280,7 @@
           "Datasets"
         ],
         "operationId": "post_api_integrations_label_studio_preview",
-        "description": "Validates a Label Studio access token, or uses the saved one, and lists importable projects with each project's forecast task.",
+        "description": "Lists importable projects with each project's forecast task, for the Label Studio account saved in Settings → API Keys.",
         "x-sdk-method": "preview_label_studio",
         "requestBody": {
           "required": true,
@@ -25285,7 +25293,8 @@
                     "description": "Label Studio access token",
                     "type": "string",
                     "maxLength": 4096,
-                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$"
+                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                    "format": "password"
                   }
                 },
                 "description": "POST /api/integrations/label-studio/preview request"
@@ -25395,7 +25404,8 @@
                     "example": "rf_your_api_key",
                     "type": "string",
                     "maxLength": 4096,
-                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$"
+                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                    "format": "password"
                   },
                   "items": {
                     "minItems": 1,
@@ -25537,7 +25547,7 @@
           "Datasets"
         ],
         "operationId": "post_api_integrations_roboflow_preview",
-        "description": "Validates a Roboflow API key and lists datasets available for import.",
+        "description": "Lists the datasets available for import with the Roboflow API key saved in Settings → API Keys.",
         "x-sdk-method": "preview_roboflow",
         "requestBody": {
           "required": true,
@@ -25551,7 +25561,8 @@
                     "example": "rf_your_api_key",
                     "type": "string",
                     "maxLength": 4096,
-                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$"
+                    "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                    "format": "password"
                   }
                 },
                 "description": "POST /api/integrations/roboflow/preview request"
