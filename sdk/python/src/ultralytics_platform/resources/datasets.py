@@ -1445,7 +1445,7 @@ class Datasets:
     ) -> DatasetsPreviewCvatResponse:
         """Preview a CVAT import.
 
-        Validates a CVAT access token, or uses the saved one, and lists importable projects and standalone tasks with each one's forecast task.
+        Lists importable projects and standalone tasks with each one's forecast task, for the CVAT account saved in Settings → API Keys.
 
         Args:
             api_key (str, optional): CVAT access token
@@ -1513,7 +1513,7 @@ class Datasets:
     ) -> DatasetsPreviewLabelStudioResponse:
         """Preview a Label Studio import.
 
-        Validates a Label Studio access token, or uses the saved one, and lists importable projects with each project's forecast task.
+        Lists importable projects with each project's forecast task, for the Label Studio account saved in Settings → API Keys.
 
         Args:
             api_key (str, optional): Label Studio access token
@@ -1583,7 +1583,7 @@ class Datasets:
     ) -> DatasetsPreviewRoboflowResponse:
         """Preview a Roboflow import.
 
-        Validates a Roboflow API key and lists datasets available for import.
+        Lists the datasets available for import with the Roboflow API key saved in Settings → API Keys.
 
         Args:
             api_key (str, optional): Roboflow API key
@@ -3002,7 +3002,7 @@ class AsyncDatasets:
     ) -> DatasetsPreviewCvatResponse:
         """Preview a CVAT import.
 
-        Validates a CVAT access token, or uses the saved one, and lists importable projects and standalone tasks with each one's forecast task.
+        Lists importable projects and standalone tasks with each one's forecast task, for the CVAT account saved in Settings → API Keys.
 
         Args:
             api_key (str, optional): CVAT access token
@@ -3070,7 +3070,7 @@ class AsyncDatasets:
     ) -> DatasetsPreviewLabelStudioResponse:
         """Preview a Label Studio import.
 
-        Validates a Label Studio access token, or uses the saved one, and lists importable projects with each project's forecast task.
+        Lists importable projects with each project's forecast task, for the Label Studio account saved in Settings → API Keys.
 
         Args:
             api_key (str, optional): Label Studio access token
@@ -3140,7 +3140,7 @@ class AsyncDatasets:
     ) -> DatasetsPreviewRoboflowResponse:
         """Preview a Roboflow import.
 
-        Validates a Roboflow API key and lists datasets available for import.
+        Lists the datasets available for import with the Roboflow API key saved in Settings → API Keys.
 
         Args:
             api_key (str, optional): Roboflow API key
