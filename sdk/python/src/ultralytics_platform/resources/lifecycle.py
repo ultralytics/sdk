@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -33,7 +33,7 @@ class Lifecycle:
         type: Literal["all", "project", "dataset", "model"] | NotGiven = NOT_GIVEN,
         page: int | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> LifecycleTrashResponse:
         """View trash.
@@ -45,7 +45,7 @@ class Lifecycle:
             type (Literal["all", "project", "dataset", "model"], optional): type query parameter.
             page (int, optional): page query parameter.
             limit (int, optional): Items per page; 0 returns all
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -76,7 +76,7 @@ class Lifecycle:
         *,
         id: str,
         type: Literal["project", "dataset", "model"],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> LifecycleRestoreResponse:
         """Restore a trashed item.
@@ -86,7 +86,7 @@ class Lifecycle:
         Args:
             id (str): Trashed resource ID
             type (Literal["project", "dataset", "model"]): type request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -111,7 +111,7 @@ class Lifecycle:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> LifecycleDeleteTrashResponse:
         """Permanently delete trash.
@@ -121,7 +121,7 @@ class Lifecycle:
         Args:
             body (dict[str, Any]): Permanently delete one trashable resource or all workspace trash
                 Valid body objects (? marks an optional key): {id, type: "project"|"dataset"|"model"} or {all: true}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -156,7 +156,7 @@ class AsyncLifecycle:
         type: Literal["all", "project", "dataset", "model"] | NotGiven = NOT_GIVEN,
         page: int | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> LifecycleTrashResponse:
         """View trash.
@@ -168,7 +168,7 @@ class AsyncLifecycle:
             type (Literal["all", "project", "dataset", "model"], optional): type query parameter.
             page (int, optional): page query parameter.
             limit (int, optional): Items per page; 0 returns all
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -199,7 +199,7 @@ class AsyncLifecycle:
         *,
         id: str,
         type: Literal["project", "dataset", "model"],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> LifecycleRestoreResponse:
         """Restore a trashed item.
@@ -209,7 +209,7 @@ class AsyncLifecycle:
         Args:
             id (str): Trashed resource ID
             type (Literal["project", "dataset", "model"]): type request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -234,7 +234,7 @@ class AsyncLifecycle:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> LifecycleDeleteTrashResponse:
         """Permanently delete trash.
@@ -244,7 +244,7 @@ class AsyncLifecycle:
         Args:
             body (dict[str, Any]): Permanently delete one trashable resource or all workspace trash
                 Valid body objects (? marks an optional key): {id, type: "project"|"dataset"|"model"} or {all: true}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

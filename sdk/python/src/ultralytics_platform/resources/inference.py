@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import BinaryIO, Literal, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -78,7 +78,7 @@ class Inference:
         file: BinaryIO | NotGiven = NOT_GIVEN,
         source: str | NotGiven = NOT_GIVEN,
         normalize: bool | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> InferencePredictResponse:
         """Predict with an annotation model.
@@ -91,7 +91,7 @@ class Inference:
             source (str, optional): Image URL or base64-encoded image, plain or as a data URL
             classes (Sequence[str]): Class names to detect, one `classes` field per name; a single field may hold a list (`person, bus` or `["person", "bus"]`)
             normalize (bool, optional): Return normalized coordinates
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -175,7 +175,7 @@ class AsyncInference:
         file: BinaryIO | NotGiven = NOT_GIVEN,
         source: str | NotGiven = NOT_GIVEN,
         normalize: bool | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> InferencePredictResponse:
         """Predict with an annotation model.
@@ -188,7 +188,7 @@ class AsyncInference:
             source (str, optional): Image URL or base64-encoded image, plain or as a data URL
             classes (Sequence[str]): Class names to detect, one `classes` field per name; a single field may hold a list (`person, bus` or `["person", "bus"]`)
             normalize (bool, optional): Return normalized coordinates
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

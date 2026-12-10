@@ -10,7 +10,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any, BinaryIO, Literal, get_args, get_origin, get_type_hints
 
-import httpx
+import httpx2
 import pytest
 from ultralytics_platform import APIError, AsyncPlatform, Platform
 
@@ -64,18 +64,18 @@ def expected_requests() -> list[tuple[str, str]]:
     )
 
 
-def response(request: httpx.Request) -> httpx.Response:
-    return httpx.Response(200, json={"ok": True}, request=request)
+def response(request: httpx2.Request) -> httpx2.Response:
+    return httpx2.Response(200, json={"ok": True}, request=request)
 
 
 def test_priority_resource_requests() -> None:
-    requests: list[httpx.Request] = []
+    requests: list[httpx2.Request] = []
 
-    def handle(request: httpx.Request) -> httpx.Response:
+    def handle(request: httpx2.Request) -> httpx2.Response:
         requests.append(request)
         return response(request)
 
-    http_client = httpx.Client(transport=httpx.MockTransport(handle))
+    http_client = httpx2.Client(transport=httpx2.MockTransport(handle))
     with Platform(api_key="ul_test", http_client=http_client) as client:
         datasets = client.datasets.list("user", limit=2)
         client.models.retrieve("user", "project", "model")
@@ -103,13 +103,13 @@ def test_priority_resource_requests() -> None:
 
 def test_async_resource_tree() -> None:
     async def run() -> None:
-        requests: list[httpx.Request] = []
+        requests: list[httpx2.Request] = []
 
-        async def handle(request: httpx.Request) -> httpx.Response:
+        async def handle(request: httpx2.Request) -> httpx2.Response:
             requests.append(request)
             return response(request)
 
-        http_client = httpx.AsyncClient(transport=httpx.MockTransport(handle))
+        http_client = httpx2.AsyncClient(transport=httpx2.MockTransport(handle))
         async with AsyncPlatform(api_key="ul_test", http_client=http_client) as client:
             datasets = await client.datasets.list("user", limit=1)
 
@@ -120,25 +120,25 @@ def test_async_resource_tree() -> None:
 
 
 def test_all_operations_serialize() -> None:
-    sync_requests: list[httpx.Request] = []
+    sync_requests: list[httpx2.Request] = []
 
-    def handle_sync(request: httpx.Request) -> httpx.Response:
+    def handle_sync(request: httpx2.Request) -> httpx2.Response:
         sync_requests.append(request)
         return response(request)
 
-    sync_http = httpx.Client(transport=httpx.MockTransport(handle_sync))
+    sync_http = httpx2.Client(transport=httpx2.MockTransport(handle_sync))
     with Platform(api_key="ul_test", http_client=sync_http) as client:
         for method in operations(client):
             method(**required_arguments(method))
 
-    async def run() -> list[httpx.Request]:
-        async_requests: list[httpx.Request] = []
+    async def run() -> list[httpx2.Request]:
+        async_requests: list[httpx2.Request] = []
 
-        async def handle(request: httpx.Request) -> httpx.Response:
+        async def handle(request: httpx2.Request) -> httpx2.Response:
             async_requests.append(request)
             return response(request)
 
-        async_http = httpx.AsyncClient(transport=httpx.MockTransport(handle))
+        async_http = httpx2.AsyncClient(transport=httpx2.MockTransport(handle))
         async with AsyncPlatform(api_key="ul_test", http_client=async_http) as client:
             for method in operations(client):
                 await method(**required_arguments(method))
@@ -150,10 +150,10 @@ def test_all_operations_serialize() -> None:
 
 
 def test_api_error_details() -> None:
-    def handle(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(422, json={"detail": "invalid"}, headers={"x-request-id": "request-1"}, request=request)
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(422, json={"detail": "invalid"}, headers={"x-request-id": "request-1"}, request=request)
 
-    http_client = httpx.Client(transport=httpx.MockTransport(handle))
+    http_client = httpx2.Client(transport=httpx2.MockTransport(handle))
     with Platform(api_key="ul_test", http_client=http_client) as client, pytest.raises(APIError) as raised:
         client.datasets.list("user")
 
@@ -165,20 +165,20 @@ def test_api_error_details() -> None:
 def test_retries_and_response_bodies() -> None:
     replies = iter(
         [
-            httpx.Response(503, headers={"retry-after": "0"}),
-            httpx.Response(200, text="plain"),
-            httpx.Response(200, content=b"\x00bytes", headers={"content-type": "application/octet-stream"}),
-            httpx.Response(204),
-            httpx.Response(503),
+            httpx2.Response(503, headers={"retry-after": "0"}),
+            httpx2.Response(200, text="plain"),
+            httpx2.Response(200, content=b"\x00bytes", headers={"content-type": "application/octet-stream"}),
+            httpx2.Response(204),
+            httpx2.Response(503),
         ]
     )
-    requests: list[httpx.Request] = []
+    requests: list[httpx2.Request] = []
 
-    def handle(request: httpx.Request) -> httpx.Response:
+    def handle(request: httpx2.Request) -> httpx2.Response:
         requests.append(request)
         return next(replies)
 
-    http_client = httpx.Client(transport=httpx.MockTransport(handle))
+    http_client = httpx2.Client(transport=httpx2.MockTransport(handle))
     with Platform(api_key="ul_test", max_retries=1, http_client=http_client) as client:
         assert client.datasets.list("user") == "plain"  # GET retried the 503
         assert client.datasets.list("user") == b"\x00bytes"
