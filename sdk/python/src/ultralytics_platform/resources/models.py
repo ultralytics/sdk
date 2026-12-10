@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -49,7 +49,7 @@ class Models:
         model_body: str | NotGiven = NOT_GIVEN,
         name: str | NotGiven = NOT_GIVEN,
         description: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsCloneResponse:
         """Clone a model.
@@ -65,7 +65,7 @@ class Models:
             model_body (str, optional): Destination model name
             name (str, optional): Destination display name
             description (str, optional): description request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -100,7 +100,7 @@ class Models:
         *,
         analysis: Literal["1"] | NotGiven = NOT_GIVEN,
         run_id: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsRetrieveResponse:
         """Get model details.
@@ -113,7 +113,7 @@ class Models:
             model (str): Model name
             analysis (Literal["1"], optional): Return per-image validation analysis instead of model details
             run_id (int, optional): With analysis=1, require this run start time in Unix milliseconds
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -175,7 +175,7 @@ class Models:
         best_fitness: float | NotGiven = NOT_GIVEN,
         version: str | NotGiven = NOT_GIVEN,
         training_error: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsUpdateResponse:
         """Update a model.
@@ -202,7 +202,7 @@ class Models:
             best_fitness (float, optional): bestFitness request value.
             version (str, optional): version request value.
             training_error (dict[str, Any], optional): trainingError request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -245,7 +245,7 @@ class Models:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsDeleteResponse:
         """Delete a model.
@@ -256,7 +256,7 @@ class Models:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -281,7 +281,7 @@ class Models:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsFilesResponse:
         """Download model files.
@@ -292,7 +292,7 @@ class Models:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -319,7 +319,7 @@ class Models:
         model: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsPredictResponse:
         """Run model inference.
@@ -332,7 +332,7 @@ class Models:
             model (str): Model name
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file, source?} or {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file?, source}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -363,7 +363,7 @@ class Models:
         license: str | NotGiven = NOT_GIVEN,
         public_only: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         hashes: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsFindSimilarTrainingImagesResponse:
         """Find images similar to a run's worst validation images.
@@ -377,7 +377,7 @@ class Models:
             license (str, optional): Comma-separated dataset licenses to match; None matches datasets without a license
             public_only (Literal["true", "false"], optional): Search public datasets alone; by default your own and your teams' private datasets are searched too
             hashes (str, optional): Comma-separated subset of the run's captured worst image hashes; defaults to the whole cohort
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -407,7 +407,7 @@ class Models:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsTrainingResponse:
         """Check training progress.
@@ -418,7 +418,7 @@ class Models:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -443,7 +443,7 @@ class Models:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsDeleteTrainingResponse:
         """Cancel training.
@@ -454,7 +454,7 @@ class Models:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -480,7 +480,7 @@ class Models:
         project: str,
         *,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsListResponse:
         """List models in a project.
@@ -491,7 +491,7 @@ class Models:
             owner (str): Project owner
             project (str): Project name
             limit (int, optional): Maximum models to return
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -516,7 +516,7 @@ class Models:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsCreateResponse:
         """Create a model.
@@ -526,7 +526,7 @@ class Models:
         Args:
             body (dict[str, Any]): API request for creating a new model
                 Valid body objects (? marks an optional key): {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?, model, name?} or {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -556,7 +556,7 @@ class Models:
         model_id: str | NotGiven = NOT_GIVEN,
         run_id: int | NotGiven = NOT_GIVEN,
         size: float | None | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsUploadCheckpointResponse:
         """Get a training checkpoint upload URL.
@@ -570,7 +570,7 @@ class Models:
             model_id (str, optional): modelId request value.
             run_id (int, optional): runId request value.
             size (float | None, optional): size request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -616,7 +616,7 @@ class AsyncModels:
         model_body: str | NotGiven = NOT_GIVEN,
         name: str | NotGiven = NOT_GIVEN,
         description: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsCloneResponse:
         """Clone a model.
@@ -632,7 +632,7 @@ class AsyncModels:
             model_body (str, optional): Destination model name
             name (str, optional): Destination display name
             description (str, optional): description request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -667,7 +667,7 @@ class AsyncModels:
         *,
         analysis: Literal["1"] | NotGiven = NOT_GIVEN,
         run_id: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsRetrieveResponse:
         """Get model details.
@@ -680,7 +680,7 @@ class AsyncModels:
             model (str): Model name
             analysis (Literal["1"], optional): Return per-image validation analysis instead of model details
             run_id (int, optional): With analysis=1, require this run start time in Unix milliseconds
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -742,7 +742,7 @@ class AsyncModels:
         best_fitness: float | NotGiven = NOT_GIVEN,
         version: str | NotGiven = NOT_GIVEN,
         training_error: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsUpdateResponse:
         """Update a model.
@@ -769,7 +769,7 @@ class AsyncModels:
             best_fitness (float, optional): bestFitness request value.
             version (str, optional): version request value.
             training_error (dict[str, Any], optional): trainingError request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -812,7 +812,7 @@ class AsyncModels:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsDeleteResponse:
         """Delete a model.
@@ -823,7 +823,7 @@ class AsyncModels:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -848,7 +848,7 @@ class AsyncModels:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsFilesResponse:
         """Download model files.
@@ -859,7 +859,7 @@ class AsyncModels:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -886,7 +886,7 @@ class AsyncModels:
         model: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsPredictResponse:
         """Run model inference.
@@ -899,7 +899,7 @@ class AsyncModels:
             model (str): Model name
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file, source?} or {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file?, source}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -930,7 +930,7 @@ class AsyncModels:
         license: str | NotGiven = NOT_GIVEN,
         public_only: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         hashes: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsFindSimilarTrainingImagesResponse:
         """Find images similar to a run's worst validation images.
@@ -944,7 +944,7 @@ class AsyncModels:
             license (str, optional): Comma-separated dataset licenses to match; None matches datasets without a license
             public_only (Literal["true", "false"], optional): Search public datasets alone; by default your own and your teams' private datasets are searched too
             hashes (str, optional): Comma-separated subset of the run's captured worst image hashes; defaults to the whole cohort
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -974,7 +974,7 @@ class AsyncModels:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsTrainingResponse:
         """Check training progress.
@@ -985,7 +985,7 @@ class AsyncModels:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1010,7 +1010,7 @@ class AsyncModels:
         owner: str,
         project: str,
         model: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsDeleteTrainingResponse:
         """Cancel training.
@@ -1021,7 +1021,7 @@ class AsyncModels:
             owner (str): Project owner
             project (str): Project name
             model (str): Model name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1047,7 +1047,7 @@ class AsyncModels:
         project: str,
         *,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsListResponse:
         """List models in a project.
@@ -1058,7 +1058,7 @@ class AsyncModels:
             owner (str): Project owner
             project (str): Project name
             limit (int, optional): Maximum models to return
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1083,7 +1083,7 @@ class AsyncModels:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsCreateResponse:
         """Create a model.
@@ -1093,7 +1093,7 @@ class AsyncModels:
         Args:
             body (dict[str, Any]): API request for creating a new model
                 Valid body objects (? marks an optional key): {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?, model, name?} or {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1123,7 +1123,7 @@ class AsyncModels:
         model_id: str | NotGiven = NOT_GIVEN,
         run_id: int | NotGiven = NOT_GIVEN,
         size: float | None | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ModelsUploadCheckpointResponse:
         """Get a training checkpoint upload URL.
@@ -1137,7 +1137,7 @@ class AsyncModels:
             model_id (str, optional): modelId request value.
             run_id (int, optional): runId request value.
             size (float | None, optional): size request value.
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

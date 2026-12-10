@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -58,7 +58,7 @@ class Projects:
         | NotGiven = NOT_GIVEN,
         owner_body: str | NotGiven = NOT_GIVEN,
         models: Sequence[str] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsCloneResponse:
         """Clone a project.
@@ -75,7 +75,7 @@ class Projects:
             license (Literal["None", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-3.0", "LGPL-3.0", "MPL-2.0", "EUPL-1.1", "Unlicense", "CC0-1.0", "Ultralytics-Enterprise", "Other"], optional): Project/model license identifier
             owner_body (str, optional): Destination owner
             models (Sequence[str], optional): Models to clone; defaults to every completed model
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -110,7 +110,7 @@ class Projects:
         project: str,
         *,
         search: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsRetrieveResponse:
         """Get a project.
@@ -121,7 +121,7 @@ class Projects:
             owner (str): Project owner
             project (str): Project name
             search (str, optional): Model name or metadata search
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -173,7 +173,7 @@ class Projects:
         icon_color: str | NotGiven = NOT_GIVEN,
         icon_letter: str | Literal[""] | None | NotGiven = NOT_GIVEN,
         view_preferences: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsUpdateResponse:
         """Update a project.
@@ -194,7 +194,7 @@ class Projects:
             icon_color (str, optional): iconColor request value.
             icon_letter (str | Literal[""] | None, optional): iconLetter request value.
             view_preferences (dict[str, Any], optional): Shared project-level model view defaults
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -231,7 +231,7 @@ class Projects:
         self,
         owner: str,
         project: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsDeleteResponse:
         """Delete a project.
@@ -241,7 +241,7 @@ class Projects:
         Args:
             owner (str): Project owner
             project (str): Project name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -266,7 +266,7 @@ class Projects:
         owner: str,
         *,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsListResponse:
         """List an owner's projects.
@@ -276,7 +276,7 @@ class Projects:
         Args:
             owner (str): Project owner
             limit (int, optional): Maximum projects to return
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -323,7 +323,7 @@ class Projects:
         ]
         | NotGiven = NOT_GIVEN,
         owner: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsCreateResponse:
         """Create a project.
@@ -339,7 +339,7 @@ class Projects:
             tags (Sequence[str], optional): tags request value.
             license (Literal["None", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-3.0", "LGPL-3.0", "MPL-2.0", "EUPL-1.1", "Unlicense", "CC0-1.0", "Ultralytics-Enterprise", "Other"], optional): Project/model license identifier
             owner (str, optional): Workspace owner
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -403,7 +403,7 @@ class AsyncProjects:
         | NotGiven = NOT_GIVEN,
         owner_body: str | NotGiven = NOT_GIVEN,
         models: Sequence[str] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsCloneResponse:
         """Clone a project.
@@ -420,7 +420,7 @@ class AsyncProjects:
             license (Literal["None", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-3.0", "LGPL-3.0", "MPL-2.0", "EUPL-1.1", "Unlicense", "CC0-1.0", "Ultralytics-Enterprise", "Other"], optional): Project/model license identifier
             owner_body (str, optional): Destination owner
             models (Sequence[str], optional): Models to clone; defaults to every completed model
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -455,7 +455,7 @@ class AsyncProjects:
         project: str,
         *,
         search: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsRetrieveResponse:
         """Get a project.
@@ -466,7 +466,7 @@ class AsyncProjects:
             owner (str): Project owner
             project (str): Project name
             search (str, optional): Model name or metadata search
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -518,7 +518,7 @@ class AsyncProjects:
         icon_color: str | NotGiven = NOT_GIVEN,
         icon_letter: str | Literal[""] | None | NotGiven = NOT_GIVEN,
         view_preferences: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsUpdateResponse:
         """Update a project.
@@ -539,7 +539,7 @@ class AsyncProjects:
             icon_color (str, optional): iconColor request value.
             icon_letter (str | Literal[""] | None, optional): iconLetter request value.
             view_preferences (dict[str, Any], optional): Shared project-level model view defaults
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -576,7 +576,7 @@ class AsyncProjects:
         self,
         owner: str,
         project: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsDeleteResponse:
         """Delete a project.
@@ -586,7 +586,7 @@ class AsyncProjects:
         Args:
             owner (str): Project owner
             project (str): Project name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -611,7 +611,7 @@ class AsyncProjects:
         owner: str,
         *,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsListResponse:
         """List an owner's projects.
@@ -621,7 +621,7 @@ class AsyncProjects:
         Args:
             owner (str): Project owner
             limit (int, optional): Maximum projects to return
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -668,7 +668,7 @@ class AsyncProjects:
         ]
         | NotGiven = NOT_GIVEN,
         owner: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ProjectsCreateResponse:
         """Create a project.
@@ -684,7 +684,7 @@ class AsyncProjects:
             tags (Sequence[str], optional): tags request value.
             license (Literal["None", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-3.0", "LGPL-3.0", "MPL-2.0", "EUPL-1.1", "Unlicense", "CC0-1.0", "Ultralytics-Enterprise", "Other"], optional): Project/model license identifier
             owner (str, optional): Workspace owner
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

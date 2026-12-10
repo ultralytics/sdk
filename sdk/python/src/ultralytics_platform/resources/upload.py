@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -30,7 +30,7 @@ class Upload:
         session_id: str,
         checksum: str | NotGiven = NOT_GIVEN,
         md5: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadCompleteResponse:
         """Confirm file upload.
@@ -41,7 +41,7 @@ class Upload:
             session_id (str): Upload session ID from signed-url response
             checksum (str, optional): checksum request value.
             md5 (str, optional): Expected uploaded object MD5 digest in hexadecimal
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -66,7 +66,7 @@ class Upload:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadSignedUrlResponse:
         """Get a file upload URL.
@@ -76,7 +76,7 @@ class Upload:
         Args:
             body (dict[str, Any]): Request body for generating a signed upload URL
                 Valid body objects (? marks an optional key): {assetId, contentType, totalBytes, assetType: "datasets", filename} or {assetId, contentType, totalBytes, assetType: "models", filename}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -110,7 +110,7 @@ class AsyncUpload:
         session_id: str,
         checksum: str | NotGiven = NOT_GIVEN,
         md5: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadCompleteResponse:
         """Confirm file upload.
@@ -121,7 +121,7 @@ class AsyncUpload:
             session_id (str): Upload session ID from signed-url response
             checksum (str, optional): checksum request value.
             md5 (str, optional): Expected uploaded object MD5 digest in hexadecimal
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -146,7 +146,7 @@ class AsyncUpload:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadSignedUrlResponse:
         """Get a file upload URL.
@@ -156,7 +156,7 @@ class AsyncUpload:
         Args:
             body (dict[str, Any]): Request body for generating a signed upload URL
                 Valid body objects (? marks an optional key): {assetId, contentType, totalBytes, assetType: "datasets", filename} or {assetId, contentType, totalBytes, assetType: "models", filename}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

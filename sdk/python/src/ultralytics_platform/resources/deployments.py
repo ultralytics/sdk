@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -38,7 +38,7 @@ class Deployments:
         self,
         owner: str,
         deployment: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsRetrieveResponse:
         """Get deployment details.
@@ -48,7 +48,7 @@ class Deployments:
         Args:
             owner (str): Deployment owner
             deployment (str): Deployment name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -74,7 +74,7 @@ class Deployments:
         deployment: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsUpdateResponse:
         """Update a deployment.
@@ -86,7 +86,7 @@ class Deployments:
             deployment (str): Deployment name
             body (dict[str, Any]): API request for updating a deployment
                 Valid body objects (? marks an optional key): {metadata} or {name} or {action: "start"|"stop"|"camera"|"replace"|"resize", url?, project?, model?, name?, cpu?: 1|2|4|6|8, memoryGi?: 2|4|8|16|24|32}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -111,7 +111,7 @@ class Deployments:
         self,
         owner: str,
         deployment: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsDeleteResponse:
         """Permanently delete a deployment.
@@ -121,7 +121,7 @@ class Deployments:
         Args:
             owner (str): Deployment owner
             deployment (str): Deployment name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -145,7 +145,7 @@ class Deployments:
         self,
         owner: str,
         deployment: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsHealthResponse:
         """Check deployment health.
@@ -155,7 +155,7 @@ class Deployments:
         Args:
             owner (str): Deployment owner
             deployment (str): Deployment name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -183,7 +183,7 @@ class Deployments:
         severity: str | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
         page_token: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsLogsResponse:
         """Get deployment logs.
@@ -196,7 +196,7 @@ class Deployments:
             severity (str, optional): Comma-separated log severity levels
             limit (int, optional): Maximum log entries to return
             page_token (str, optional): Pagination token
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -229,7 +229,7 @@ class Deployments:
         range: Literal["1h", "6h", "24h", "7d", "30d"] | NotGiven = NOT_GIVEN,
         sparkline: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         view: Literal["overview"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsMetricsResponse:
         """Get deployment metrics.
@@ -242,7 +242,7 @@ class Deployments:
             range (Literal["1h", "6h", "24h", "7d", "30d"], optional): Metrics time range
             sparkline (Literal["true", "false"], optional): Return the compact dashboard summary
             view (Literal["overview"], optional): Fetch only request, error, and P95 latency metrics
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -273,7 +273,7 @@ class Deployments:
         deployment: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsPredictResponse:
         """Run deployment inference.
@@ -285,7 +285,7 @@ class Deployments:
             deployment (str): Deployment name
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file, source?} or {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file?, source}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -314,7 +314,7 @@ class Deployments:
         status: Literal["creating", "deploying", "ready", "stopping", "stopped", "failed"] | NotGiven = NOT_GIVEN,
         model: str | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsListResponse:
         """List deployments.
@@ -326,7 +326,7 @@ class Deployments:
             status (Literal["creating", "deploying", "ready", "stopping", "stopped", "failed"], optional): Deployment status filter
             model (str, optional): Project and model names separated by a slash
             limit (int, optional): Maximum deployments to return
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -405,7 +405,7 @@ class Deployments:
         ],
         cpu: Literal[1, 2, 4, 6, 8] | NotGiven = NOT_GIVEN,
         memory_gi: Literal[2, 4, 8, 16, 24, 32] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsCreateResponse:
         """Deploy a model.
@@ -421,7 +421,7 @@ class Deployments:
             region (Literal["asia-east1", "asia-northeast1", "asia-northeast2", "asia-south1", "asia-southeast3", "europe-north1", "europe-north2", "europe-southwest1", "europe-west1", "europe-west4", "europe-west8", "europe-west9", "me-west1", "northamerica-south1", "us-central1", "us-east1", "us-east4", "us-east5", "us-south1", "us-west1", "africa-south1", "asia-east2", "asia-northeast3", "asia-southeast1", "asia-southeast2", "asia-south2", "australia-southeast1", "australia-southeast2", "europe-central2", "europe-west10", "europe-west12", "europe-west2", "europe-west3", "europe-west6", "me-central1", "northamerica-northeast1", "northamerica-northeast2", "southamerica-east1", "southamerica-west1", "us-west2", "us-west3", "us-west4"]): region request value.
             cpu (Literal[1, 2, 4, 6, 8], optional): vCPU cores
             memory_gi (Literal[2, 4, 8, 16, 24, 32], optional): Memory in GiB
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -461,7 +461,7 @@ class AsyncDeployments:
         self,
         owner: str,
         deployment: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsRetrieveResponse:
         """Get deployment details.
@@ -471,7 +471,7 @@ class AsyncDeployments:
         Args:
             owner (str): Deployment owner
             deployment (str): Deployment name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -497,7 +497,7 @@ class AsyncDeployments:
         deployment: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsUpdateResponse:
         """Update a deployment.
@@ -509,7 +509,7 @@ class AsyncDeployments:
             deployment (str): Deployment name
             body (dict[str, Any]): API request for updating a deployment
                 Valid body objects (? marks an optional key): {metadata} or {name} or {action: "start"|"stop"|"camera"|"replace"|"resize", url?, project?, model?, name?, cpu?: 1|2|4|6|8, memoryGi?: 2|4|8|16|24|32}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -534,7 +534,7 @@ class AsyncDeployments:
         self,
         owner: str,
         deployment: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsDeleteResponse:
         """Permanently delete a deployment.
@@ -544,7 +544,7 @@ class AsyncDeployments:
         Args:
             owner (str): Deployment owner
             deployment (str): Deployment name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -568,7 +568,7 @@ class AsyncDeployments:
         self,
         owner: str,
         deployment: str,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsHealthResponse:
         """Check deployment health.
@@ -578,7 +578,7 @@ class AsyncDeployments:
         Args:
             owner (str): Deployment owner
             deployment (str): Deployment name
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -606,7 +606,7 @@ class AsyncDeployments:
         severity: str | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
         page_token: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsLogsResponse:
         """Get deployment logs.
@@ -619,7 +619,7 @@ class AsyncDeployments:
             severity (str, optional): Comma-separated log severity levels
             limit (int, optional): Maximum log entries to return
             page_token (str, optional): Pagination token
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -652,7 +652,7 @@ class AsyncDeployments:
         range: Literal["1h", "6h", "24h", "7d", "30d"] | NotGiven = NOT_GIVEN,
         sparkline: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         view: Literal["overview"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsMetricsResponse:
         """Get deployment metrics.
@@ -665,7 +665,7 @@ class AsyncDeployments:
             range (Literal["1h", "6h", "24h", "7d", "30d"], optional): Metrics time range
             sparkline (Literal["true", "false"], optional): Return the compact dashboard summary
             view (Literal["overview"], optional): Fetch only request, error, and P95 latency metrics
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -696,7 +696,7 @@ class AsyncDeployments:
         deployment: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsPredictResponse:
         """Run deployment inference.
@@ -708,7 +708,7 @@ class AsyncDeployments:
             deployment (str): Deployment name
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file, source?} or {conf?, iou?, imgsz?, normalize?, decimals?, vid_stride?, bits?: 8|12|16, file?, source}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -737,7 +737,7 @@ class AsyncDeployments:
         status: Literal["creating", "deploying", "ready", "stopping", "stopped", "failed"] | NotGiven = NOT_GIVEN,
         model: str | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsListResponse:
         """List deployments.
@@ -749,7 +749,7 @@ class AsyncDeployments:
             status (Literal["creating", "deploying", "ready", "stopping", "stopped", "failed"], optional): Deployment status filter
             model (str, optional): Project and model names separated by a slash
             limit (int, optional): Maximum deployments to return
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -828,7 +828,7 @@ class AsyncDeployments:
         ],
         cpu: Literal[1, 2, 4, 6, 8] | NotGiven = NOT_GIVEN,
         memory_gi: Literal[2, 4, 8, 16, 24, 32] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DeploymentsCreateResponse:
         """Deploy a model.
@@ -844,7 +844,7 @@ class AsyncDeployments:
             region (Literal["asia-east1", "asia-northeast1", "asia-northeast2", "asia-south1", "asia-southeast3", "europe-north1", "europe-north2", "europe-southwest1", "europe-west1", "europe-west4", "europe-west8", "europe-west9", "me-west1", "northamerica-south1", "us-central1", "us-east1", "us-east4", "us-east5", "us-south1", "us-west1", "africa-south1", "asia-east2", "asia-northeast3", "asia-southeast1", "asia-southeast2", "asia-south2", "australia-southeast1", "australia-southeast2", "europe-central2", "europe-west10", "europe-west12", "europe-west2", "europe-west3", "europe-west6", "me-central1", "northamerica-northeast1", "northamerica-northeast2", "southamerica-east1", "southamerica-west1", "us-west2", "us-west3", "us-west4"]): region request value.
             cpu (Literal[1, 2, 4, 6, 8], optional): vCPU cores
             memory_gi (Literal[2, 4, 8, 16, 24, 32], optional): Memory in GiB
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

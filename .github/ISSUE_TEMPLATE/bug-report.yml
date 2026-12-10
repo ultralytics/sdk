@@ -58,7 +58,7 @@ body:
         - OS (e.g., Ubuntu 20.04, macOS 13.5, Windows 11)
         - Python version (e.g., 3.11.2)
         - Package version (e.g., pip list | grep ultralytics-platform)
-        - httpx version (e.g., pip list | grep httpx)
+        - httpx2 version (e.g., pip list | grep httpx2)
         - Any relevant environment details
 
         Example:
@@ -66,7 +66,7 @@ body:
         OS: macOS-13.5.2
         Python: 3.11.2
         Package: ultralytics-platform==0.1.4
-        httpx: 0.28.1
+        httpx2: 2.18.1
         Environment: Terminal
         ```
     validations:

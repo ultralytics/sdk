@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from typing import Any
 from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ._auth import get_api_key
 from ._exceptions import APIConnectionError, APIError
@@ -107,7 +107,7 @@ def _form_data(values: dict[str, Any], *, multipart: bool) -> dict[str, Any]:
     return fields
 
 
-def _retry_delay(response: httpx.Response | None, attempt: int) -> float:
+def _retry_delay(response: httpx2.Response | None, attempt: int) -> float:
     if response is not None:
         try:
             return min(max(float(response.headers.get("retry-after", "")), 0.0), 60.0)
@@ -122,13 +122,13 @@ class SyncAPIClient:
         *,
         api_key: str | None,
         base_url: str,
-        timeout: float | httpx.Timeout,
+        timeout: float | httpx2.Timeout,
         max_retries: int,
         retry_methods: Sequence[str],
-        http_client: httpx.Client | None,
+        http_client: httpx2.Client | None,
     ) -> None:
-        self._client = http_client or httpx.Client(timeout=timeout, event_hooks={"response": [response_hook]})
-        self._base_url = httpx.URL(f"{base_url.rstrip('/')}/")
+        self._client = http_client or httpx2.Client(timeout=timeout, event_hooks={"response": [response_hook]})
+        self._base_url = httpx2.URL(f"{base_url.rstrip('/')}/")
         self._api_key = api_key
         self._max_retries = max_retries
         self._retry_methods = {method.upper() for method in retry_methods}
@@ -154,7 +154,7 @@ class SyncAPIClient:
                     content=_without_not_given(kwargs.get("content")),
                     **({"timeout": timeout} if (timeout := kwargs.get("timeout")) is not None else {}),
                 )
-            except httpx.HTTPError as error:
+            except httpx2.HTTPError as error:
                 if not retryable or attempt == self._max_retries:
                     raise APIConnectionError(str(error) or type(error).__name__) from error  # async timeouts lack one
                 time.sleep(_retry_delay(None, attempt))
@@ -188,15 +188,15 @@ class AsyncAPIClient:
         *,
         api_key: str | None,
         base_url: str,
-        timeout: float | httpx.Timeout,
+        timeout: float | httpx2.Timeout,
         max_retries: int,
         retry_methods: Sequence[str],
-        http_client: httpx.AsyncClient | None,
+        http_client: httpx2.AsyncClient | None,
     ) -> None:
-        self._client = http_client or httpx.AsyncClient(
+        self._client = http_client or httpx2.AsyncClient(
             timeout=timeout, event_hooks={"response": [async_response_hook]}
         )
-        self._base_url = httpx.URL(f"{base_url.rstrip('/')}/")
+        self._base_url = httpx2.URL(f"{base_url.rstrip('/')}/")
         self._api_key = api_key
         self._max_retries = max_retries
         self._retry_methods = {method.upper() for method in retry_methods}
@@ -222,7 +222,7 @@ class AsyncAPIClient:
                     content=_without_not_given(kwargs.get("content")),
                     **({"timeout": timeout} if (timeout := kwargs.get("timeout")) is not None else {}),
                 )
-            except httpx.HTTPError as error:
+            except httpx2.HTTPError as error:
                 if not retryable or attempt == self._max_retries:
                     raise APIConnectionError(str(error) or type(error).__name__) from error  # async timeouts lack one
                 await asyncio.sleep(_retry_delay(None, attempt))

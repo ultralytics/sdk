@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -30,7 +30,7 @@ class Billing:
         *,
         from_: str | NotGiven = NOT_GIVEN,
         to: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> BillingTransactionsResponse:
         """View transaction history.
@@ -40,7 +40,7 @@ class Billing:
         Args:
             from_ (str, optional): Earliest transaction timestamp
             to (str, optional): Latest transaction timestamp
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -65,14 +65,14 @@ class Billing:
         )
 
     def usage_summary(
-        self, timeout: float | httpx.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
     ) -> BillingUsageSummaryResponse:
         """View plan and usage.
 
         Returns plan status, storage usage, training credit, feature access, seats, and billing totals.
 
         Args:
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -104,7 +104,7 @@ class AsyncBilling:
         *,
         from_: str | NotGiven = NOT_GIVEN,
         to: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> BillingTransactionsResponse:
         """View transaction history.
@@ -114,7 +114,7 @@ class AsyncBilling:
         Args:
             from_ (str, optional): Earliest transaction timestamp
             to (str, optional): Latest transaction timestamp
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -139,14 +139,14 @@ class AsyncBilling:
         )
 
     async def usage_summary(
-        self, timeout: float | httpx.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
     ) -> BillingUsageSummaryResponse:
         """View plan and usage.
 
         Returns plan status, storage usage, training credit, feature access, seats, and billing totals.
 
         Args:
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-import httpx
+import httpx2
 
 from ._client import AsyncAPIClient, _resolve_api_key
 from .resources import (
@@ -34,20 +34,20 @@ class AsyncPlatform:
         *,
         api_key: str | None = None,
         base_url: str = "https://api.ultralytics.com",
-        timeout: float | httpx.Timeout = 60.0,
+        timeout: float | httpx2.Timeout = 60.0,
         max_retries: int = 2,
         retry_methods: Sequence[str] = ("GET", "HEAD", "OPTIONS"),
-        http_client: httpx.AsyncClient | None = None,
+        http_client: httpx2.AsyncClient | None = None,
     ) -> None:
         """Initialize the client.
 
         Args:
             api_key (str, optional): API key. Defaults to ULTRALYTICS_API_KEY then the configured credential provider. Pass an empty string to disable authentication.
             base_url (str): API base URL.
-            timeout (float | httpx.Timeout): Request timeout.
+            timeout (float | httpx2.Timeout): Request timeout.
             max_retries (int): Retries for connection errors and retryable responses.
             retry_methods (Sequence[str]): HTTP methods safe to repeat after network errors or HTTP 408, 409, 429, and 5xx responses. Defaults to GET, HEAD, OPTIONS. Opt in only when the operation is safe to repeat and its request body can be resent.
-            http_client (httpx.AsyncClient, optional): Custom HTTP client, used as is without the configured response hooks.
+            http_client (httpx2.AsyncClient, optional): Custom HTTP client, used as is without the configured response hooks.
         """
         resolved_api_key = _resolve_api_key(api_key)
         self._client = AsyncAPIClient(

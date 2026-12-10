@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-import httpx
+import httpx2
 
 from .._client import (
     NOT_GIVEN,
@@ -35,7 +35,7 @@ class StorageIntegrations:
         id: str,
         *,
         processing: bool,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsUpdateResponse:
         """Turn cloud storage AI features on or off.
@@ -45,7 +45,7 @@ class StorageIntegrations:
         Args:
             id (str): Cloud integration ID
             processing (bool): Turn AI features on or off: smart annotation, auto-annotation, similar-image search, dataset analysis, cloud training, and image generation
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -67,7 +67,7 @@ class StorageIntegrations:
         )
 
     def delete(
-        self, id: str, timeout: float | httpx.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, id: str, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
     ) -> StorageIntegrationsDeleteResponse:
         """Disconnect cloud storage.
 
@@ -75,7 +75,7 @@ class StorageIntegrations:
 
         Args:
             id (str): Cloud integration ID
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -102,7 +102,7 @@ class StorageIntegrations:
         target: str,
         prefix: str | NotGiven = NOT_GIVEN,
         cursor: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsObjectsResponse:
         """Browse cloud storage objects.
@@ -114,7 +114,7 @@ class StorageIntegrations:
             target (str): Bucket or container name
             prefix (str, optional): Folder prefix
             cursor (str, optional): Provider pagination cursor
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -140,14 +140,14 @@ class StorageIntegrations:
         )
 
     def list(
-        self, timeout: float | httpx.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
     ) -> StorageIntegrationsListResponse:
         """List cloud storage integrations.
 
         Returns the cloud storage integrations configured for the API key's workspace.
 
         Args:
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -171,7 +171,7 @@ class StorageIntegrations:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsCreateResponse:
         """Connect cloud storage.
@@ -181,7 +181,7 @@ class StorageIntegrations:
         Args:
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {targets, provider: "gcs", credentials} or {targets, provider: "s3", credentials} or {targets, provider: "azure", credentials}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -206,7 +206,7 @@ class StorageIntegrations:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsDiscoverResponse:
         """Discover cloud storage locations.
@@ -216,7 +216,7 @@ class StorageIntegrations:
         Args:
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {provider: "gcs", credentials} or {provider: "s3", credentials} or {provider: "azure", credentials}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -249,7 +249,7 @@ class AsyncStorageIntegrations:
         id: str,
         *,
         processing: bool,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsUpdateResponse:
         """Turn cloud storage AI features on or off.
@@ -259,7 +259,7 @@ class AsyncStorageIntegrations:
         Args:
             id (str): Cloud integration ID
             processing (bool): Turn AI features on or off: smart annotation, auto-annotation, similar-image search, dataset analysis, cloud training, and image generation
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -281,7 +281,7 @@ class AsyncStorageIntegrations:
         )
 
     async def delete(
-        self, id: str, timeout: float | httpx.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, id: str, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
     ) -> StorageIntegrationsDeleteResponse:
         """Disconnect cloud storage.
 
@@ -289,7 +289,7 @@ class AsyncStorageIntegrations:
 
         Args:
             id (str): Cloud integration ID
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -316,7 +316,7 @@ class AsyncStorageIntegrations:
         target: str,
         prefix: str | NotGiven = NOT_GIVEN,
         cursor: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsObjectsResponse:
         """Browse cloud storage objects.
@@ -328,7 +328,7 @@ class AsyncStorageIntegrations:
             target (str): Bucket or container name
             prefix (str, optional): Folder prefix
             cursor (str, optional): Provider pagination cursor
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -354,14 +354,14 @@ class AsyncStorageIntegrations:
         )
 
     async def list(
-        self, timeout: float | httpx.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
     ) -> StorageIntegrationsListResponse:
         """List cloud storage integrations.
 
         Returns the cloud storage integrations configured for the API key's workspace.
 
         Args:
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -385,7 +385,7 @@ class AsyncStorageIntegrations:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsCreateResponse:
         """Connect cloud storage.
@@ -395,7 +395,7 @@ class AsyncStorageIntegrations:
         Args:
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {targets, provider: "gcs", credentials} or {targets, provider: "s3", credentials} or {targets, provider: "azure", credentials}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -420,7 +420,7 @@ class AsyncStorageIntegrations:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx.Timeout | None = None,
+        timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> StorageIntegrationsDiscoverResponse:
         """Discover cloud storage locations.
@@ -430,7 +430,7 @@ class AsyncStorageIntegrations:
         Args:
             body (dict[str, Any]): Request body.
                 Valid body objects (? marks an optional key): {provider: "gcs", credentials} or {provider: "s3", credentials} or {provider: "azure", credentials}
-            timeout (float | httpx.Timeout, optional): Request timeout override.
+            timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

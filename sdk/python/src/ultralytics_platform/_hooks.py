@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from contextlib import suppress
 
-import httpx
+import httpx2
 
 
-def wake_request(response: httpx.Response) -> dict | None:
+def wake_request(response: httpx2.Response) -> dict | None:
     """Return the local wake request for a created ingest or training job; responses don't say where a job runs."""
     url = response.request.url
     if response.is_success and response.request.method == "POST" and url.path.endswith(("/ingest", "/training/start")):
@@ -18,16 +18,16 @@ def wake_request(response: httpx.Response) -> dict | None:
     return None
 
 
-def response_hook(response: httpx.Response) -> None:
+def response_hook(response: httpx2.Response) -> None:
     """Wake the local worker; never raises."""
     if request := wake_request(response):
-        with suppress(httpx.HTTPError), httpx.stream(**request, trust_env=False):
+        with suppress(httpx2.HTTPError), httpx2.stream(**request, trust_env=False):
             pass
 
 
-async def async_response_hook(response: httpx.Response) -> None:
+async def async_response_hook(response: httpx2.Response) -> None:
     """Wake the local worker without blocking the event loop; never raises."""
     if request := wake_request(response):
-        with suppress(httpx.HTTPError):
-            async with httpx.AsyncClient(trust_env=False) as client, client.stream(**request):
+        with suppress(httpx2.HTTPError):
+            async with httpx2.AsyncClient(trust_env=False) as client, client.stream(**request):
                 pass
