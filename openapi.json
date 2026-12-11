@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -28930,7 +28930,7 @@
           "Inference"
         ],
         "operationId": "post_api_predict",
-        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image as a `file` of up to 4.5 MB, or as a `source`: its URL or base64. Each detection has a name, class and box, with no confidence. Each successful image is billed to the API key's wallet, unless the model is free.",
+        "description": "Detects the classes you name in an image with an annotation model: an Ultralytics-hosted one, or a vendor's (OpenAI, Anthropic, Google and others) on the vendor API key saved in your workspace. Send one image as a `file` of up to 4.5 MB, or as a `source`: its URL or base64. Each result has a name, class and box. Ultralytics VLMs also accept task=segment for a polygon and enclosing box, or task=obb for four box corners. Coordinates use original image pixels unless normalize=true. Each successful image is billed to the API key's wallet, unless the model is free.",
         "x-sdk-method": "predict",
         "requestBody": {
           "required": true,
@@ -28988,6 +28988,16 @@
                       "hy4-flash"
                     ],
                     "description": "Annotation model"
+                  },
+                  "task": {
+                    "default": "detect",
+                    "description": "Output geometry. Segment and OBB require an Ultralytics VLM.",
+                    "type": "string",
+                    "enum": [
+                      "detect",
+                      "segment",
+                      "obb"
+                    ]
                   },
                   "file": {
                     "description": "Image file; send this or `source`",
