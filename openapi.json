@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -6622,6 +6622,11 @@
                     "additionalProperties": false
                   }
                 },
+                "matchedByImages": {
+                  "description": "Found by what its images show, not by its name or details; its sample images are the matches",
+                  "type": "boolean",
+                  "const": true
+                },
                 "userImageUrl": {
                   "type": "string"
                 },
@@ -6992,6 +6997,11 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "matchedByImages": {
+                      "description": "Found by what its images show, not by its name or details; its sample images are the matches",
+                      "type": "boolean",
+                      "const": true
                     },
                     "userImageUrl": {
                       "type": "string"
@@ -7518,6 +7528,11 @@
                     "additionalProperties": false
                   }
                 },
+                "matchedByImages": {
+                  "description": "Found by what its images show, not by its name or details; its sample images are the matches",
+                  "type": "boolean",
+                  "const": true
+                },
                 "userImageUrl": {
                   "type": "string"
                 },
@@ -7888,6 +7903,11 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "matchedByImages": {
+                      "description": "Found by what its images show, not by its name or details; its sample images are the matches",
+                      "type": "boolean",
+                      "const": true
                     },
                     "userImageUrl": {
                       "type": "string"
