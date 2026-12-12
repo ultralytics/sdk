@@ -676,7 +676,8 @@ class Datasets:
         owner: str,
         dataset: str,
         *,
-        image_ids: Sequence[str],
+        image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
+        where: dict[str, Any] | NotGiven = NOT_GIVEN,
         release: bool | NotGiven = NOT_GIVEN,
         class_mapping: dict[str, Any] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
@@ -684,12 +685,13 @@ class Datasets:
     ) -> DatasetsAdoptImagesResponse:
         """Copy or move images to a dataset.
 
-        Copies hosted images as content-addressed references without moving bytes. Omit release and classMapping for unlabeled train images. Set release to false (copy) or true (move), or supply classMapping, to preserve annotations, metadata, depth targets, and splits from editable sources; classes match by name. Other readable sources remain unlabeled train images. Moves delete only inserted source rows in the same transaction. Existing images are skipped.
+        Copies hosted images as content-addressed references without moving bytes. Omit release and classMapping for unlabeled train images. Set release to false (copy) or true (move), or supply classMapping, to preserve annotations, metadata, depth targets, and splits from editable sources; classes match by name. Other readable sources remain unlabeled train images. Moves delete only inserted source rows in the same transaction. Existing images are skipped. With where, continue with where.cursor set to nextCursor until absent.
 
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            image_ids (Sequence[str]): imageIds request value.
+            image_ids (Sequence[str], optional): imageIds request value.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -709,7 +711,7 @@ class Datasets:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"imageIds": image_ids, "release": release, "classMapping": class_mapping},
+                json={"imageIds": image_ids, "where": where, "release": release, "classMapping": class_mapping},
             ),
         )
 
@@ -2233,7 +2235,8 @@ class AsyncDatasets:
         owner: str,
         dataset: str,
         *,
-        image_ids: Sequence[str],
+        image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
+        where: dict[str, Any] | NotGiven = NOT_GIVEN,
         release: bool | NotGiven = NOT_GIVEN,
         class_mapping: dict[str, Any] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
@@ -2241,12 +2244,13 @@ class AsyncDatasets:
     ) -> DatasetsAdoptImagesResponse:
         """Copy or move images to a dataset.
 
-        Copies hosted images as content-addressed references without moving bytes. Omit release and classMapping for unlabeled train images. Set release to false (copy) or true (move), or supply classMapping, to preserve annotations, metadata, depth targets, and splits from editable sources; classes match by name. Other readable sources remain unlabeled train images. Moves delete only inserted source rows in the same transaction. Existing images are skipped.
+        Copies hosted images as content-addressed references without moving bytes. Omit release and classMapping for unlabeled train images. Set release to false (copy) or true (move), or supply classMapping, to preserve annotations, metadata, depth targets, and splits from editable sources; classes match by name. Other readable sources remain unlabeled train images. Moves delete only inserted source rows in the same transaction. Existing images are skipped. With where, continue with where.cursor set to nextCursor until absent.
 
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            image_ids (Sequence[str]): imageIds request value.
+            image_ids (Sequence[str], optional): imageIds request value.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -2266,7 +2270,7 @@ class AsyncDatasets:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"imageIds": image_ids, "release": release, "classMapping": class_mapping},
+                json={"imageIds": image_ids, "where": where, "release": release, "classMapping": class_mapping},
             ),
         )
 
