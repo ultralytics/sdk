@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.2",
+    "version": "0.2.4",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -19524,7 +19524,7 @@
                               "sam3",
                               "sam3.1",
                               "groundingdino",
-                              "gpt-6.2-astra",
+                              "gpt-6.3-astra",
                               "gpt-6.2-sol",
                               "gpt-6.1-terra",
                               "claude-fable-5-2",
@@ -23324,7 +23324,7 @@
                           "sam3",
                           "sam3.1",
                           "groundingdino",
-                          "gpt-6.2-astra",
+                          "gpt-6.3-astra",
                           "gpt-6.2-sol",
                           "gpt-6.1-terra",
                           "claude-fable-5-2",
@@ -24554,6 +24554,20 @@
                             "maxLength": 100,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
                             "example": "my-gcp-project"
+                          },
+                          "hmac_access_key": {
+                            "description": "Optional HMAC key of the service account. Signs training image URLs far faster than the private key",
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "example": "GOOG1EXAMPLEACCESSKEY"
+                          },
+                          "hmac_secret": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
+                            "example": "YOUR_GCS_HMAC_SECRET"
                           }
                         },
                         "required": [
@@ -24734,7 +24748,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.storage_integrations.create(\n    body={\"targets\": [\"my-dataset-bucket\"], \"provider\": \"gcs\", \"credentials\": {\"client_email\": \"service-account@my-gcp-project.iam.gserviceaccount.com\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nYOUR_GCP_PRIVATE_KEY\\n-----END PRIVATE KEY-----\", \"project_id\": \"my-gcp-project\"}},\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.storage_integrations.create(\n    body={\"targets\": [\"my-dataset-bucket\"], \"provider\": \"gcs\", \"credentials\": {\"client_email\": \"service-account@my-gcp-project.iam.gserviceaccount.com\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nYOUR_GCP_PRIVATE_KEY\\n-----END PRIVATE KEY-----\", \"project_id\": \"my-gcp-project\", \"hmac_access_key\": \"GOOG1EXAMPLEACCESSKEY\", \"hmac_secret\": \"YOUR_GCS_HMAC_SECRET\"}},\n)\nprint(response)"
           }
         ]
       }
@@ -24781,6 +24795,20 @@
                             "maxLength": 100,
                             "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
                             "example": "my-gcp-project"
+                          },
+                          "hmac_access_key": {
+                            "description": "Optional HMAC key of the service account. Signs training image URLs far faster than the private key",
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "example": "GOOG1EXAMPLEACCESSKEY"
+                          },
+                          "hmac_secret": {
+                            "type": "string",
+                            "maxLength": 4096,
+                            "pattern": "^(?:\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*|\\s*\"\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*\"\\s*|\\s*'\\s*(?:[^\\s\"'](?:[\\s\\S]*\\S)?)\\s*'\\s*)$",
+                            "format": "password",
+                            "example": "YOUR_GCS_HMAC_SECRET"
                           }
                         },
                         "required": [
@@ -24926,7 +24954,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.storage_integrations.discover(\n    body={\"provider\": \"gcs\", \"credentials\": {\"client_email\": \"service-account@my-gcp-project.iam.gserviceaccount.com\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nYOUR_GCP_PRIVATE_KEY\\n-----END PRIVATE KEY-----\", \"project_id\": \"my-gcp-project\"}},\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.storage_integrations.discover(\n    body={\"provider\": \"gcs\", \"credentials\": {\"client_email\": \"service-account@my-gcp-project.iam.gserviceaccount.com\", \"private_key\": \"-----BEGIN PRIVATE KEY-----\\nYOUR_GCP_PRIVATE_KEY\\n-----END PRIVATE KEY-----\", \"project_id\": \"my-gcp-project\", \"hmac_access_key\": \"GOOG1EXAMPLEACCESSKEY\", \"hmac_secret\": \"YOUR_GCS_HMAC_SECRET\"}},\n)\nprint(response)"
           }
         ]
       }
@@ -28955,7 +28983,7 @@
                       "sam3",
                       "sam3.1",
                       "groundingdino",
-                      "gpt-6.2-astra",
+                      "gpt-6.3-astra",
                       "gpt-6.2-sol",
                       "gpt-6.1-terra",
                       "claude-fable-5-2",
