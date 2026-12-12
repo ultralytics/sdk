@@ -720,7 +720,7 @@ DatasetsCreateExportResponse = TypedDict(
 DatasetsUpdateExportResponse = TypedDict("DatasetsUpdateExportResponse", {"ok": Literal[True]})
 
 
-DatasetsAdoptImagesResponse = TypedDict("DatasetsAdoptImagesResponse", {"adopted": int})
+DatasetsAdoptImagesResponse = TypedDict("DatasetsAdoptImagesResponse", {"nextCursor": NotRequired[str], "adopted": int})
 
 
 DatasetsClusteringResponseImagesItem = TypedDict(
@@ -2717,7 +2717,8 @@ ImagesUpdateBulkResponse = TypedDict(
 
 
 ImagesDeleteBulkResponse = TypedDict(
-    "ImagesDeleteBulkResponse", {"success": Literal[True], "deletedCount": int, "deletedImageIds": list[str]}
+    "ImagesDeleteBulkResponse",
+    {"success": Literal[True], "deletedCount": int, "nextCursor": NotRequired[str], "deletedImageIds": list[str]},
 )
 
 

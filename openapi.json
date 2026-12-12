@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.4",
+    "version": "0.2.5",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -2216,6 +2216,14 @@
       "AdoptImagesResponse": {
         "type": "object",
         "properties": {
+          "nextCursor": {
+            "description": "Pass as where.cursor to continue, even when no images changed",
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24,
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "example": "507f1f77bcf86cd799439011"
+          },
           "adopted": {
             "type": "integer",
             "minimum": 0,
@@ -8962,6 +8970,14 @@
             "type": "integer",
             "minimum": 0,
             "description": "Number of images deleted"
+          },
+          "nextCursor": {
+            "description": "Pass as where.cursor to continue, even when no images changed",
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24,
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "example": "507f1f77bcf86cd799439011"
           },
           "deletedImageIds": {
             "type": "array",
@@ -17883,7 +17899,7 @@
           "Datasets"
         ],
         "operationId": "post_api_datasets_owner_dataset_images_adopt",
-        "description": "Copies hosted images as content-addressed references without moving bytes. Omit release and classMapping for unlabeled train images. Set release to false (copy) or true (move), or supply classMapping, to preserve annotations, metadata, depth targets, and splits from editable sources; classes match by name. Other readable sources remain unlabeled train images. Moves delete only inserted source rows in the same transaction. Existing images are skipped.",
+        "description": "Copies hosted images as content-addressed references without moving bytes. Omit release and classMapping for unlabeled train images. Set release to false (copy) or true (move), or supply classMapping, to preserve annotations, metadata, depth targets, and splits from editable sources; classes match by name. Other readable sources remain unlabeled train images. Moves delete only inserted source rows in the same transaction. Existing images are skipped. With where, continue with where.cursor set to nextCursor until absent.",
         "x-sdk-method": "adopt_images",
         "parameters": [
           {
@@ -17933,6 +17949,69 @@
                       "description": "Image ID"
                     }
                   },
+                  "where": {
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.",
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 32,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Dataset owner",
+                        "example": "ultralytics"
+                      },
+                      "dataset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Dataset name",
+                        "example": "coco8"
+                      },
+                      "labels": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "labeled",
+                          "unlabeled"
+                        ],
+                        "description": "Match live, error-free images in this editable source dataset"
+                      },
+                      "split": {
+                        "type": "string",
+                        "enum": [
+                          "train",
+                          "val",
+                          "test"
+                        ],
+                        "description": "Dataset split type"
+                      },
+                      "classId": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "cursor": {
+                        "description": "Resume after this image ID, in ascending ID order",
+                        "type": "string",
+                        "minLength": 24,
+                        "maxLength": 24,
+                        "pattern": "^[0-9a-fA-F]{24}$",
+                        "example": "507f1f77bcf86cd799439011"
+                      },
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "dataset",
+                      "labels"
+                    ],
+                    "additionalProperties": false
+                  },
                   "release": {
                     "description": "Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.",
                     "type": "boolean"
@@ -17966,9 +18045,7 @@
                     "maxProperties": 25000
                   }
                 },
-                "required": [
-                  "imageIds"
-                ],
+                "additionalProperties": false,
                 "description": "Copy or move images into a dataset"
               }
             }
@@ -18060,7 +18137,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.datasets.adopt_images(\n    owner=\"ultralytics\",\n    dataset=\"coco8\",\n    image_ids=[\"507f1f77bcf86cd799439011\"],\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.datasets.adopt_images(\n    owner=\"ultralytics\",\n    dataset=\"coco8\",\n)\nprint(response)"
           }
         ]
       }
@@ -23895,7 +23972,7 @@
           "Images"
         ],
         "operationId": "delete_api_images_bulk",
-        "description": "Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch.",
+        "description": "Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch. With where, continue with where.cursor set to nextCursor until absent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -23915,12 +23992,72 @@
                       "example": "507f1f77bcf86cd799439011",
                       "description": "Image ID"
                     }
+                  },
+                  "where": {
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.",
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 32,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Dataset owner",
+                        "example": "ultralytics"
+                      },
+                      "dataset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Dataset name",
+                        "example": "coco8"
+                      },
+                      "labels": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "labeled",
+                          "unlabeled"
+                        ],
+                        "description": "Match live, error-free images in this editable source dataset"
+                      },
+                      "split": {
+                        "type": "string",
+                        "enum": [
+                          "train",
+                          "val",
+                          "test"
+                        ],
+                        "description": "Dataset split type"
+                      },
+                      "classId": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "cursor": {
+                        "description": "Resume after this image ID, in ascending ID order",
+                        "type": "string",
+                        "minLength": 24,
+                        "maxLength": 24,
+                        "pattern": "^[0-9a-fA-F]{24}$",
+                        "example": "507f1f77bcf86cd799439011"
+                      },
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "dataset",
+                      "labels"
+                    ],
+                    "additionalProperties": false
                   }
                 },
-                "required": [
-                  "imageIds"
-                ],
-                "description": "Request body with image IDs"
+                "additionalProperties": false
               }
             }
           }
@@ -23991,7 +24128,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.images.delete_bulk(\n    image_ids=[\"507f1f77bcf86cd799439011\"],\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.images.delete_bulk()\nprint(response)"
           }
         ]
       }

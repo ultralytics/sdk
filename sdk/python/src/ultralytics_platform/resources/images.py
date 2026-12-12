@@ -312,16 +312,18 @@ class Images:
     def delete_bulk(
         self,
         *,
-        image_ids: Sequence[str],
+        image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
+        where: dict[str, Any] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteBulkResponse:
         """Permanently delete dataset images.
 
-        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch.
+        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch. With where, continue with where.cursor set to nextCursor until absent.
 
         Args:
-            image_ids (Sequence[str]): imageIds request value.
+            image_ids (Sequence[str], optional): imageIds request value.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -339,7 +341,7 @@ class Images:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"imageIds": image_ids},
+                json={"imageIds": image_ids, "where": where},
             ),
         )
 
@@ -663,16 +665,18 @@ class AsyncImages:
     async def delete_bulk(
         self,
         *,
-        image_ids: Sequence[str],
+        image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
+        where: dict[str, Any] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteBulkResponse:
         """Permanently delete dataset images.
 
-        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch.
+        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch. With where, continue with where.cursor set to nextCursor until absent.
 
         Args:
-            image_ids (Sequence[str]): imageIds request value.
+            image_ids (Sequence[str], optional): imageIds request value.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -690,7 +694,7 @@ class AsyncImages:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"imageIds": image_ids},
+                json={"imageIds": image_ids, "where": where},
             ),
         )
 
