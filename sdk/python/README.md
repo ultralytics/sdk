@@ -47,7 +47,7 @@ After a successful ingest or training start, both clients send a best-effort `GE
 
 ## Unified `ul` CLI
 
-This package installs `ul`. API resource commands work without the ML package. Local commands and `ul cloud train/predict/export/download` require `ultralytics` in the same environment. Existing `yolo` behavior, including local training with `ul://` inputs, is unchanged.
+This package installs `ul`. API resource commands work without the ML package. `ul login`/`logout`, local commands, and `ul cloud train/predict/export/download` require `ultralytics` in the same environment. Existing `yolo` behavior, including local training with `ul://` inputs, is unchanged.
 
 ```bash
 ul login API_KEY                # validate and save a Platform API key
