@@ -278,7 +278,7 @@ class Datasets:
     ) -> DatasetsRetrieveResponse:
         """Get a dataset.
 
-        Returns a dataset by owner and dataset name.
+        Returns a dataset by owner and dataset name. A clone includes its immediate source path when you can view the source.
 
         Args:
             owner (str): Dataset owner
@@ -1837,7 +1837,7 @@ class AsyncDatasets:
     ) -> DatasetsRetrieveResponse:
         """Get a dataset.
 
-        Returns a dataset by owner and dataset name.
+        Returns a dataset by owner and dataset name. A clone includes its immediate source path when you can view the source.
 
         Args:
             owner (str): Dataset owner
