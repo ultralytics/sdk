@@ -32,7 +32,7 @@ After opening a PR:
 uv venv --python 3.11 && source .venv/bin/activate
 uv pip install pytest jsonschema referencing ultralytics -e ./sdk/python --torch-backend cpu
 sha256sum --check openapi.sha256
-git clone --branch main https://github.com/ultralytics/openapi.git .generator # or: git -C .generator pull --ff-only
+if [ -d .generator ]; then git -C .generator switch main && git -C .generator pull --ff-only origin main; else git clone --branch main https://github.com/ultralytics/openapi.git .generator; fi
 export OPENAPI_CONFIG="$PWD/openapi.config.json"
 (cd .generator && bun install --frozen-lockfile && bun run generate)
 diff --recursive --unified sdk/python .generator/generated/python # drift check; run before tests/builds
