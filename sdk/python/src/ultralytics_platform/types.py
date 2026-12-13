@@ -551,6 +551,11 @@ DatasetsRetrieveResponseDatasetVersionsItem = TypedDict(
 )
 
 
+DatasetsRetrieveResponseDatasetCloneSource = TypedDict(
+    "DatasetsRetrieveResponseDatasetCloneSource", {"owner": str, "dataset": str}
+)
+
+
 DatasetsRetrieveResponseDatasetProcessingProgress = TypedDict(
     "DatasetsRetrieveResponseDatasetProcessingProgress",
     {
@@ -647,6 +652,7 @@ DatasetsRetrieveResponseDataset = TypedDict(
         "versions": NotRequired[list[DatasetsRetrieveResponseDatasetVersionsItem]],
         "createdAt": str,
         "updatedAt": str,
+        "cloneSource": NotRequired[DatasetsRetrieveResponseDatasetCloneSource],
         "metadata": dict[str, Any],
         "processingProgress": NotRequired[DatasetsRetrieveResponseDatasetProcessingProgress],
     },

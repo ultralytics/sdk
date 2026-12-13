@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -1869,6 +1869,23 @@
                 "format": "date-time",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                 "description": "When it was last updated"
+              },
+              "cloneSource": {
+                "description": "Current owner and slug of the source dataset, if visible to the caller",
+                "type": "object",
+                "properties": {
+                  "owner": {
+                    "type": "string"
+                  },
+                  "dataset": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "owner",
+                  "dataset"
+                ],
+                "additionalProperties": false
               },
               "metadata": {
                 "type": "object",
@@ -16658,7 +16675,7 @@
           "Datasets"
         ],
         "operationId": "get_api_datasets_owner_dataset",
-        "description": "Returns a dataset by owner and dataset name.",
+        "description": "Returns a dataset by owner and dataset name. A clone includes its immediate source path when you can view the source.",
         "security": [
           {},
           {
