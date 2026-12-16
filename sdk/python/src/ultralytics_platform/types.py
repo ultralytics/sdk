@@ -1983,7 +1983,12 @@ DeploymentsListResponseDeploymentsItem = TypedDict(
 
 DeploymentsListResponse = TypedDict(
     "DeploymentsListResponse",
-    {"deployments": list[DeploymentsListResponseDeploymentsItem], "total": float, "region": Literal["us", "eu", "ap"]},
+    {
+        "deployments": list[DeploymentsListResponseDeploymentsItem],
+        "total": float,
+        "statusCounts": dict[str, int],
+        "region": Literal["us", "eu", "ap"],
+    },
 )
 
 
@@ -2873,7 +2878,12 @@ ExportsMobileResponse = TypedDict("ExportsMobileResponse", {"importUrl": str, "e
 
 
 ExportsListResponse = TypedDict(
-    "ExportsListResponse", {"exports": list[ExportsRetrieveResponseExport], "region": Literal["us", "eu", "ap"]}
+    "ExportsListResponse",
+    {
+        "exports": list[ExportsRetrieveResponseExport],
+        "statusCounts": dict[str, int],
+        "region": Literal["us", "eu", "ap"],
+    },
 )
 
 
@@ -4367,7 +4377,8 @@ AgentsListResponseWorkflowsItemGraphNodesItem = TypedDict(
 
 
 AgentsListResponseWorkflowsItemGraphEdgesItem = TypedDict(
-    "AgentsListResponseWorkflowsItemGraphEdgesItem", {"id": str, "source": str, "target": str}
+    "AgentsListResponseWorkflowsItemGraphEdgesItem",
+    {"id": str, "source": str, "target": str, "sourceHandle": NotRequired[str | None]},
 )
 
 
