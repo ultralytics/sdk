@@ -314,16 +314,18 @@ class Images:
         *,
         image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
         where: dict[str, Any] | NotGiven = NOT_GIVEN,
+        sample: dict[str, Any] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteBulkResponse:
         """Permanently delete dataset images.
 
-        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch. With where, continue with where.cursor set to nextCursor until absent.
+        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Use imageIds or an ordered where batch for up to 1000 images, continuing with where.cursor set to nextCursor until absent. For a random subset, pass sample with where for up to 5000 images in one transaction.
 
         Args:
             image_ids (Sequence[str], optional): imageIds request value.
-            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
+            sample (dict[str, Any], optional): With where, delete exactly size images in the same stable shuffle as sort=random, e.g. {"size":25,"total":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the delete. Omit limit and cursor.
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -341,7 +343,7 @@ class Images:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"imageIds": image_ids, "where": where},
+                json={"imageIds": image_ids, "where": where, "sample": sample},
             ),
         )
 
@@ -667,16 +669,18 @@ class AsyncImages:
         *,
         image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
         where: dict[str, Any] | NotGiven = NOT_GIVEN,
+        sample: dict[str, Any] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteBulkResponse:
         """Permanently delete dataset images.
 
-        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch. With where, continue with where.cursor set to nextCursor until absent.
+        Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Use imageIds or an ordered where batch for up to 1000 images, continuing with where.cursor set to nextCursor until absent. For a random subset, pass sample with where for up to 5000 images in one transaction.
 
         Args:
             image_ids (Sequence[str], optional): imageIds request value.
-            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
+            sample (dict[str, Any], optional): With where, delete exactly size images in the same stable shuffle as sort=random, e.g. {"size":25,"total":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the delete. Omit limit and cursor.
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -694,7 +698,7 @@ class AsyncImages:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"imageIds": image_ids, "where": where},
+                json={"imageIds": image_ids, "where": where, "sample": sample},
             ),
         )
 

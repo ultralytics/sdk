@@ -691,7 +691,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             image_ids (Sequence[str], optional): imageIds request value.
-            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -1103,12 +1103,12 @@ class Datasets:
     ) -> DatasetsDeleteBatchResponse:
         """Cancel or dismiss an image-processing run.
 
-        Cancels an in-flight run, or settles billing and dismisses its terminal summary.
+        Omit previewJobId to cancel the dataset's active run or dismiss its finished summary and settle billing. Returns none if no action was taken.
 
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            preview_job_id (str, optional): previewJobId query parameter.
+            preview_job_id (str, optional): Only target this face-blur preview. Omit for a regular run.
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -2250,7 +2250,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             image_ids (Sequence[str], optional): imageIds request value.
-            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -2662,12 +2662,12 @@ class AsyncDatasets:
     ) -> DatasetsDeleteBatchResponse:
         """Cancel or dismiss an image-processing run.
 
-        Cancels an in-flight run, or settles billing and dismisses its terminal summary.
+        Omit previewJobId to cancel the dataset's active run or dismiss its finished summary and settle billing. Returns none if no action was taken.
 
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            preview_job_id (str, optional): previewJobId query parameter.
+            preview_job_id (str, optional): Only target this face-blur preview. Omit for a regular run.
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 

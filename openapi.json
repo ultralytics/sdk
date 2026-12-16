@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.9",
+    "version": "0.2.10",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -18004,7 +18004,7 @@
                     }
                   },
                   "where": {
-                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.",
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.",
                     "type": "object",
                     "properties": {
                       "owner": {
@@ -20004,7 +20004,7 @@
           "Datasets"
         ],
         "operationId": "delete_api_datasets_owner_dataset_predict_batch",
-        "description": "Cancels an in-flight run, or settles billing and dismisses its terminal summary.",
+        "description": "Omit previewJobId to cancel the dataset's active run or dismiss its finished summary and settle billing. Returns none if no action was taken.",
         "parameters": [
           {
             "name": "owner",
@@ -20036,6 +20036,7 @@
             "name": "previewJobId",
             "in": "query",
             "required": false,
+            "description": "Only target this face-blur preview. Omit for a regular run.",
             "schema": {
               "type": "string",
               "minLength": 24,
@@ -20047,7 +20048,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Run cancelled or dismissed",
+            "description": "Action taken and matching job ID, if any",
             "content": {
               "application/json": {
                 "schema": {
@@ -24026,7 +24027,7 @@
           "Images"
         ],
         "operationId": "delete_api_images_bulk",
-        "description": "Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Maximum 1000 images per batch. With where, continue with where.cursor set to nextCursor until absent.",
+        "description": "Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Use imageIds or an ordered where batch for up to 1000 images, continuing with where.cursor set to nextCursor until absent. For a random subset, pass sample with where for up to 5000 images in one transaction.",
         "requestBody": {
           "required": true,
           "content": {
@@ -24048,7 +24049,7 @@
                     }
                   },
                   "where": {
-                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} for up to 1000 live, error-free images. Optional split, classId, cursor and limit. Requires editor access.",
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.",
                     "type": "object",
                     "properties": {
                       "owner": {
@@ -24109,6 +24110,26 @@
                       "labels"
                     ],
                     "additionalProperties": false
+                  },
+                  "sample": {
+                    "description": "With where, delete exactly size images in the same stable shuffle as sort=random, e.g. {\"size\":25,\"total\":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the delete. Omit limit and cursor.",
+                    "type": "object",
+                    "properties": {
+                      "size": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 5000
+                      },
+                      "total": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "size",
+                      "total"
+                    ],
+                    "additionalProperties": false
                   }
                 },
                 "additionalProperties": false
@@ -24128,7 +24149,7 @@
             }
           },
           "400": {
-            "description": "Invalid input or batch exceeds 1000",
+            "description": "Invalid selection or batch size",
             "content": {
               "application/json": {
                 "schema": {
@@ -24159,6 +24180,16 @@
           },
           "404": {
             "description": "Image not found or images belong to different datasets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Matching image count changed or class update in progress",
             "content": {
               "application/json": {
                 "schema": {
