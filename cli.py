@@ -13,7 +13,6 @@ import time
 import types
 import typing
 import zipfile
-from base64 import b64encode
 from collections.abc import Sequence
 from contextlib import ExitStack
 from hashlib import file_digest, md5, sha256
@@ -249,8 +248,53 @@ def resolve_project(client: Platform, project: str | None) -> tuple[str, str]:
     return owner, slug
 
 
+def upload_parts(path: Path, multipart: dict) -> list[dict]:
+    """PUT the multipart parts of a file 4 at a time, retrying each part, and return their numbers and ETags."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from ultralytics.utils import TQDM
+
+    size, step = path.stat().st_size, multipart["partSize"]
+    bar = TQDM(total=size, desc=f"Uploading {path.name}", unit="B", unit_scale=True, unit_divisor=1024)
+
+    def put(part: dict) -> dict:
+        start = (part["partNumber"] - 1) * step
+        length = min(step, size - start)
+        for attempt in range(3):
+            sent = 0
+
+            def chunks():  # streamed, so parts in flight never sit in memory
+                nonlocal sent
+                with path.open("rb") as file:
+                    file.seek(start)
+                    while sent < length and (chunk := file.read(min(1 << 20, length - sent))):
+                        sent += len(chunk)
+                        bar.update(len(chunk))
+                        yield chunk
+
+            request = Request(part["url"], data=chunks(), headers={"Content-Length": str(length)}, method="PUT")
+            try:
+                with urlopen(request, timeout=600) as response:
+                    return {"partNumber": part["partNumber"], "etag": response.headers["ETag"]}
+            except OSError as error:  # HTTP errors, resets, and timeouts
+                bar.update(-sent)
+                if attempt == 2:
+                    raise OSError(f"Upload failed: {path.name} part {part['partNumber']}: {error}") from error
+                time.sleep(2 ** (attempt + 1))
+
+    pool = ThreadPoolExecutor(4)
+    try:
+        return list(pool.map(put, multipart["parts"]))
+    finally:
+        pool.shutdown(cancel_futures=True)  # a failed part stops the parts not yet started
+        bar.close()
+
+
 def upload_file(client: Platform, path: Path, asset_type: str, asset_id: str) -> str:
-    """Upload one dataset archive or checkpoint and return its completed upload session."""
+    """Upload one dataset archive or checkpoint and return its completed upload session.
+
+    Platform signs one PUT up to 5 GiB and S3 multipart parts above it.
+    """
     from ultralytics.utils.uploads import safe_upload
 
     signed = client.upload.signed_url(
@@ -262,6 +306,9 @@ def upload_file(client: Platform, path: Path, asset_type: str, asset_id: str) ->
             "totalBytes": path.stat().st_size,
         }
     )
+    if multipart := signed.get("multipart"):
+        client.upload.complete(session_id=signed["sessionId"], parts=upload_parts(path, multipart))
+        return signed["sessionId"]
     if not safe_upload(path, signed["uploadUrl"], headers=signed.get("headers"), progress=True):
         raise OSError(f"Upload failed: {path.name}")  # reported with its message, like failed downloads
     client.upload.complete(session_id=signed["sessionId"])
@@ -299,13 +346,12 @@ def upload_model(client: Platform, model: Any, owner: str, project: str) -> str:
         )
     slug, size = slugify(path.stem), path.stat().st_size
     with path.open("rb") as file:
-        digest = b64encode(file_digest(file, lambda: md5(usedforsecurity=False)).digest()).decode()
+        digest = file_digest(file, lambda: md5(usedforsecurity=False)).hexdigest()
     for m in client.models.list(owner, project, limit=100)["models"]:
         if re.fullmatch(rf"{slug}(-\d+)?", m["model"]) and (m.get("file") or {}).get("size") == size:
             for remote in client.models.files(owner, project, m["model"])["files"]:
                 with urlopen(Request(remote["downloadUrl"], headers={"Range": "bytes=0-0"}), timeout=30) as response:
-                    hashes = ",".join(response.headers.get_all("x-goog-hash", [])).replace(" ", "").split(",")
-                    if f"md5={digest}" in hashes:
+                    if response.headers.get("ETag", "").strip('"') == digest:  # MD5 of single-PUT S3 and GCS objects
                         uri = f"ul://{owner}/{project}/{m['model']}"
                         print(f"Model: {uri} (reused)")
                         return uri
