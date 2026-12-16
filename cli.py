@@ -15,6 +15,7 @@ import typing
 import zipfile
 from collections.abc import Sequence
 from contextlib import ExitStack
+from functools import cache
 from hashlib import file_digest, md5, sha256
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path, PurePosixPath
@@ -345,13 +346,22 @@ def upload_model(client: Platform, model: Any, owner: str, project: str) -> str:
             f"model= must be a local .pt file, ul://owner/project/model, or official weights hosted on Platform: {model}"
         )
     slug, size = slugify(path.stem), path.stat().st_size
-    with path.open("rb") as file:
-        digest = file_digest(file, lambda: md5(usedforsecurity=False)).hexdigest()
+
+    @cache
+    def digest(multipart: bool) -> str:
+        """Match a single PUT or the 8 MiB parts used for stored multipart checkpoints."""
+        with path.open("rb") as file:
+            if not multipart:
+                return file_digest(file, lambda: md5(usedforsecurity=False)).hexdigest()
+            parts = [md5(part, usedforsecurity=False).digest() for part in iter(lambda: file.read(8 << 20), b"")]
+            return f"{md5(b''.join(parts), usedforsecurity=False).hexdigest()}-{len(parts)}"
+
     for m in client.models.list(owner, project, limit=100)["models"]:
         if re.fullmatch(rf"{slug}(-\d+)?", m["model"]) and (m.get("file") or {}).get("size") == size:
             for remote in client.models.files(owner, project, m["model"])["files"]:
                 with urlopen(Request(remote["downloadUrl"], headers={"Range": "bytes=0-0"}), timeout=30) as response:
-                    if response.headers.get("ETag", "").strip('"') == digest:  # MD5 of single-PUT S3 and GCS objects
+                    etag = response.headers.get("ETag", "").strip('"')
+                    if etag and etag == digest("-" in etag):
                         uri = f"ul://{owner}/{project}/{m['model']}"
                         print(f"Model: {uri} (reused)")
                         return uri
