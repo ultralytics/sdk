@@ -422,7 +422,8 @@ def wait_job(fetch) -> dict:
         if bar:
             bar.close()  # also on Ctrl-C, so the interruption message starts on its own line
     if job["status"] != "completed":
-        raise CloudJobError(f"Cloud job {job['status']}: {(job.get('error') or {}).get('message', '')}")
+        reason = (job.get("error") or {}).get("message", "")
+        raise CloudJobError(f"Cloud job {job['status']}: {reason}" if reason else f"Cloud job {job['status']}")
     return job
 
 
@@ -521,7 +522,10 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
             except APIError as error:
                 if error.status_code != 404:
                     raise
-            if existing and (existing.get("status"), existing["metadata"].get("ul_cloud_sha256")) != ("ready", digest):
+            if existing and (existing.get("status"), (existing.get("metadata") or {}).get("ul_cloud_sha256")) != (
+                "ready",
+                digest,
+            ):
                 raise ValueError(f"{uri} exists but is not a ready upload of this data; pass data={uri} or rename it")
             print(f"Dataset: {uri} ({'reused; Platform edits since its upload are kept' if existing else 'uploading'})")
         if archive and not existing:
@@ -536,7 +540,7 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
                 state = client.datasets.retrieve(dataset["owner"], dataset["dataset"])["dataset"]
             if state.get("status") == "failed":
                 raise CloudJobError(f"Dataset ingestion failed; inspect {args['data']}: {state.get('processingError')}")
-            client.datasets.update(owner, slug, metadata=state["metadata"] | {"ul_cloud_sha256": digest})
+            client.datasets.update(owner, slug, metadata=(state.get("metadata") or {}) | {"ul_cloud_sha256": digest})
         model = args["model"]
         if Path(model).is_file() or not (model.startswith("ul://") or model in GITHUB_ASSETS_NAMES):
             args["model"] = upload_model(client, model, owner, project_slug)
