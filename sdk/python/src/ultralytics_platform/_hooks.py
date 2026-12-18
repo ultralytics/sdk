@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 from contextlib import suppress
+from typing import Any
 
 import httpx2
 
 
-def wake_request(response: httpx2.Response) -> dict | None:
+def wake_request(response: httpx2.Response) -> dict[str, Any] | None:
     """Return the local wake request for a created ingest or training job; responses don't say where a job runs."""
     url = response.request.url
     if response.is_success and response.request.method == "POST" and url.path.endswith(("/ingest", "/training/start")):
