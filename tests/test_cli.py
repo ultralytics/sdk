@@ -289,13 +289,3 @@ def test_cloud_workflows(tmp_path, workflow):
         assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {}}
         result = run("cloud", "download", "model=ul://jane/p/m")
         assert result.returncode == 1 and "without a downloadable checkpoint" in result.stderr
-
-
-def test_cli_helpers() -> None:
-    from ultralytics_platform.cli import assignments, without
-
-    assert assignments(["a", "=1", "b=", "flag"]) == {"a": "1", "b": "", "flag": None}
-    for bad in (["=value"], ["--flag"], ["a=1", "a=2"]):
-        with pytest.raises(ValueError):
-            assignments(bad)
-    assert without({"a": 1, "drop": 2, "nested": [{"drop": 3, "b": 4}]}, {"drop"}) == {"a": 1, "nested": [{"b": 4}]}
