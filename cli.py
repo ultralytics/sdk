@@ -422,7 +422,8 @@ def wait_job(fetch) -> dict:
         if bar:
             bar.close()  # also on Ctrl-C, so the interruption message starts on its own line
     if job["status"] != "completed":
-        raise CloudJobError(f"Cloud job {job['status']}: {(job.get('error') or {}).get('message', '')}")
+        reason = (job.get("error") or {}).get("message")
+        raise CloudJobError(f"Cloud job {job['status']}{f': {reason}' if reason else ''}")
     return job
 
 
