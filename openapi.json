@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.10",
+    "version": "0.2.13",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -12782,6 +12782,7 @@
               "pb",
               "edgetpu",
               "litert",
+              "nxp",
               "paddle",
               "mnn",
               "ncnn",
@@ -12795,8 +12796,8 @@
               "hailo",
               "ascend",
               "xilinx",
-              "nxp",
-              "stedgeai"
+              "stedgeai",
+              "axera"
             ],
             "description": "Model export format"
           },
@@ -12983,6 +12984,7 @@
               "pb",
               "edgetpu",
               "litert",
+              "nxp",
               "paddle",
               "mnn",
               "ncnn",
@@ -12996,8 +12998,8 @@
               "hailo",
               "ascend",
               "xilinx",
-              "nxp",
-              "stedgeai"
+              "stedgeai",
+              "axera"
             ],
             "description": "Model export format"
           },
@@ -17610,7 +17612,7 @@
             }
           },
           "409": {
-            "description": "Dataset source cannot be exported",
+            "description": "Dataset is not ready or its source cannot be exported",
             "content": {
               "application/json": {
                 "schema": {
@@ -17907,7 +17909,7 @@
             }
           },
           "409": {
-            "description": "Dataset is still processing",
+            "description": "Dataset is not ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -19025,7 +19027,7 @@
                             "gemini-3-pro-image",
                             "grok-imagine-image-2.0",
                             "grok-imagine-image",
-                            "muse-image-1.0",
+                            "muse-image-2.0",
                             "glm-image"
                           ]
                         },
@@ -19661,7 +19663,6 @@
                               "claude-opus-5-5",
                               "claude-sonnet-5-5",
                               "gemini-4-carbon",
-                              "gemini-4-argon",
                               "gemini-4-neon",
                               "grok-4.7",
                               "glm-5.4",
@@ -19676,6 +19677,7 @@
                               "gpt-6-luna",
                               "claude-haiku-5-5",
                               "gemini-4-hydrogen",
+                              "gemini-helium",
                               "gemini-3.8-flash",
                               "gemini-3.5-flash-lite",
                               "glm-5.3-flash",
@@ -20537,7 +20539,7 @@
             }
           },
           "409": {
-            "description": "Dataset is still processing",
+            "description": "Dataset is not ready",
             "content": {
               "application/json": {
                 "schema": {
@@ -23462,7 +23464,6 @@
                           "claude-opus-5-5",
                           "claude-sonnet-5-5",
                           "gemini-4-carbon",
-                          "gemini-4-argon",
                           "gemini-4-neon",
                           "grok-4.7",
                           "glm-5.4",
@@ -23477,6 +23478,7 @@
                           "gpt-6-luna",
                           "claude-haiku-5-5",
                           "gemini-4-hydrogen",
+                          "gemini-helium",
                           "gemini-3.8-flash",
                           "gemini-3.5-flash-lite",
                           "glm-5.3-flash",
@@ -27405,6 +27407,7 @@
                       "pb",
                       "edgetpu",
                       "litert",
+                      "nxp",
                       "paddle",
                       "mnn",
                       "ncnn",
@@ -27418,8 +27421,8 @@
                       "hailo",
                       "ascend",
                       "xilinx",
-                      "nxp",
-                      "stedgeai"
+                      "stedgeai",
+                      "axera"
                     ],
                     "description": "Target export format"
                   },
@@ -27476,7 +27479,7 @@
                             "maximum": 4096
                           },
                           "quantize": {
-                            "description": "Export precision: 8/int8 (INT8), 16/fp16 (FP16), 32/fp32 (FP32); unset lets the exporter choose; also w8a8|w16a16|w8a16|w8a32",
+                            "description": "Export precision: 8/int8 (INT8), 16/fp16 (FP16, BF16 on AXERA AX8860), 32/fp32 (FP32); unset lets the exporter choose; also w8a8|w16a16|w8a16|w8a32",
                             "enum": [
                               8,
                               16,
@@ -27544,7 +27547,7 @@
                             "type": "boolean"
                           },
                           "name": {
-                            "description": "RKNN, QNN, Hailo, Ascend, or AMD Xilinx target",
+                            "description": "RKNN, QNN, Hailo, Ascend, AMD Xilinx, or AXERA target",
                             "anyOf": [
                               {
                                 "type": "string",
@@ -27609,6 +27612,14 @@
                                   "ve2-xc2ve3358"
                                 ],
                                 "description": "AMD Xilinx Versal AI Edge Series Gen 2 device (Vitis AI compiler target)"
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "AX650",
+                                  "AX8860"
+                                ],
+                                "description": "AXERA Pulsar2 target chip"
                               }
                             ]
                           }
@@ -29212,7 +29223,6 @@
                       "claude-opus-5-5",
                       "claude-sonnet-5-5",
                       "gemini-4-carbon",
-                      "gemini-4-argon",
                       "gemini-4-neon",
                       "grok-4.7",
                       "glm-5.4",
@@ -29227,6 +29237,7 @@
                       "gpt-6-luna",
                       "claude-haiku-5-5",
                       "gemini-4-hydrogen",
+                      "gemini-helium",
                       "gemini-3.8-flash",
                       "gemini-3.5-flash-lite",
                       "glm-5.3-flash",
