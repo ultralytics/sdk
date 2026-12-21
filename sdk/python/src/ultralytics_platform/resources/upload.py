@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any, cast
 
 import httpx2
@@ -30,17 +31,19 @@ class Upload:
         session_id: str,
         checksum: str | NotGiven = NOT_GIVEN,
         md5: str | NotGiven = NOT_GIVEN,
+        parts: Sequence[dict[str, Any]] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadCompleteResponse:
         """Confirm file upload.
 
-        Call this after uploading a file to the signed URL. Dataset uploads are verified here, then processed by the dataset ingest endpoint.
+        Call this after uploading a file to the signed URL. A multipart upload sends its parts' ETags here to assemble the file. Dataset uploads are verified here, then processed by the dataset ingest endpoint.
 
         Args:
             session_id (str): Upload session ID from signed-url response
             checksum (str, optional): checksum request value.
-            md5 (str, optional): Expected uploaded object MD5 digest in hexadecimal
+            md5 (str, optional): Expected hexadecimal MD5 for a single PUT. Omit for multipart uploads.
+            parts (Sequence[dict[str, Any]], optional): Every uploaded part of a multipart upload
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -58,7 +61,7 @@ class Upload:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"sessionId": session_id, "checksum": checksum, "md5": md5},
+                json={"sessionId": session_id, "checksum": checksum, "md5": md5, "parts": parts},
             ),
         )
 
@@ -71,7 +74,7 @@ class Upload:
     ) -> UploadSignedUrlResponse:
         """Get a file upload URL.
 
-        Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. Dataset uploads can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.
+        Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. A file above 5 GiB returns `multipart` instead: PUT each part's bytes to its URL, then confirm the upload with every part's ETag response header. A dataset uploaded in one PUT can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.
 
         Args:
             body (dict[str, Any]): Request body for generating a signed upload URL
@@ -110,17 +113,19 @@ class AsyncUpload:
         session_id: str,
         checksum: str | NotGiven = NOT_GIVEN,
         md5: str | NotGiven = NOT_GIVEN,
+        parts: Sequence[dict[str, Any]] | NotGiven = NOT_GIVEN,
         timeout: float | httpx2.Timeout | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadCompleteResponse:
         """Confirm file upload.
 
-        Call this after uploading a file to the signed URL. Dataset uploads are verified here, then processed by the dataset ingest endpoint.
+        Call this after uploading a file to the signed URL. A multipart upload sends its parts' ETags here to assemble the file. Dataset uploads are verified here, then processed by the dataset ingest endpoint.
 
         Args:
             session_id (str): Upload session ID from signed-url response
             checksum (str, optional): checksum request value.
-            md5 (str, optional): Expected uploaded object MD5 digest in hexadecimal
+            md5 (str, optional): Expected hexadecimal MD5 for a single PUT. Omit for multipart uploads.
+            parts (Sequence[dict[str, Any]], optional): Every uploaded part of a multipart upload
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -138,7 +143,7 @@ class AsyncUpload:
                 timeout=timeout,
                 extra_headers=extra_headers,
                 auth=("Authorization", "Bearer "),
-                json={"sessionId": session_id, "checksum": checksum, "md5": md5},
+                json={"sessionId": session_id, "checksum": checksum, "md5": md5, "parts": parts},
             ),
         )
 
@@ -151,7 +156,7 @@ class AsyncUpload:
     ) -> UploadSignedUrlResponse:
         """Get a file upload URL.
 
-        Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. Dataset uploads can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.
+        Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. A file above 5 GiB returns `multipart` instead: PUT each part's bytes to its URL, then confirm the upload with every part's ETag response header. A dataset uploaded in one PUT can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.
 
         Args:
             body (dict[str, Any]): Request body for generating a signed upload URL

@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.14",
+    "version": "0.2.15",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -15417,6 +15417,7 @@
             "type": "string"
           },
           "uploadUrl": {
+            "description": "Presigned PUT URL, for files up to 5 GiB",
             "type": "string"
           },
           "expiresAt": {
@@ -15433,11 +15434,50 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "multipart": {
+            "description": "Files above 5 GiB: PUT each part to its URL, then confirm the upload with every part's ETag response header",
+            "type": "object",
+            "properties": {
+              "uploadId": {
+                "type": "string"
+              },
+              "partSize": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "description": "Bytes per part; the last part holds the rest"
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partNumber": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "partNumber",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "uploadId",
+              "partSize",
+              "parts"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "sessionId",
-          "uploadUrl",
           "expiresAt"
         ],
         "additionalProperties": false,
@@ -32588,7 +32628,7 @@
           "Upload"
         ],
         "operationId": "post_api_upload_complete",
-        "description": "Call this after uploading a file to the signed URL. Dataset uploads are verified here, then processed by the dataset ingest endpoint.",
+        "description": "Call this after uploading a file to the signed URL. A multipart upload sends its parts' ETags here to assemble the file. Dataset uploads are verified here, then processed by the dataset ingest endpoint.",
         "requestBody": {
           "required": true,
           "content": {
@@ -32608,10 +32648,34 @@
                     "maxLength": 128
                   },
                   "md5": {
-                    "description": "Expected uploaded object MD5 digest in hexadecimal",
+                    "description": "Expected hexadecimal MD5 for a single PUT. Omit for multipart uploads.",
                     "type": "string",
                     "maxLength": 32,
                     "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "parts": {
+                    "description": "Every uploaded part of a multipart upload",
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "partNumber": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 100
+                        },
+                        "etag": {
+                          "type": "string",
+                          "maxLength": 50,
+                          "description": "The part upload's ETag response header"
+                        }
+                      },
+                      "required": [
+                        "partNumber",
+                        "etag"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -32634,7 +32698,7 @@
             }
           },
           "400": {
-            "description": "Invalid upload session or asset ID",
+            "description": "Invalid upload session, asset ID, or upload parts",
             "content": {
               "application/json": {
                 "schema": {
@@ -32720,7 +32784,7 @@
           "Upload"
         ],
         "operationId": "post_api_upload_signed_url",
-        "description": "Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. Dataset uploads can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.",
+        "description": "Generates a pre-signed URL for uploading a file directly to cloud storage. Upload the file with a PUT request to the returned URL and headers, then confirm it with the Confirm file upload operation. A file above 5 GiB returns `multipart` instead: PUT each part's bytes to its URL, then confirm the upload with every part's ETag response header. A dataset uploaded in one PUT can skip that call: the dataset ingest endpoint completes the upload when given the returned sessionId. Dataset upload URLs remain valid for 12 hours, are create-only, and filenames must end in .zip, .tar, .tar.gz, .tgz, or .ndjson — package loose images into an archive. Model filenames must end in .pt.",
         "requestBody": {
           "required": true,
           "content": {
@@ -32744,7 +32808,7 @@
                         "example": "application/zip"
                       },
                       "totalBytes": {
-                        "type": "number",
+                        "type": "integer",
                         "exclusiveMinimum": 0,
                         "description": "File size in bytes",
                         "example": 1048576
@@ -32786,7 +32850,7 @@
                         "example": "application/zip"
                       },
                       "totalBytes": {
-                        "type": "number",
+                        "type": "integer",
                         "exclusiveMinimum": 0,
                         "description": "File size in bytes",
                         "example": 1048576
