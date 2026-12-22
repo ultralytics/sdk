@@ -37,6 +37,7 @@ class Explore:
         task: str | NotGiven = NOT_GIVEN,
         license: str | NotGiven = NOT_GIVEN,
         author: str | NotGiven = NOT_GIVEN,
+        visibility: Literal["public", "private"] | NotGiven = NOT_GIVEN,
         starred: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         min_images: int | NotGiven = NOT_GIVEN,
         max_images: int | NotGiven = NOT_GIVEN,
@@ -45,7 +46,7 @@ class Explore:
     ) -> ExploreSearchResponse:
         """Search public projects, datasets, models and images.
 
-        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.
+        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter and, with `author`, for the private content of an account they belong to.
 
         Args:
             q (str, optional): Search term
@@ -55,7 +56,8 @@ class Explore:
             limit (int, optional): Maximum results per resource type
             task (str, optional): Comma-separated YOLO task filters
             license (str, optional): Comma-separated license filters for projects and datasets
-            author (str, optional): Owner username filter
+            author (str, optional): Owner username filter; the owner and their workspace members also get its private content
+            visibility (Literal["public", "private"], optional): Resource visibility filter; private content needs `author` and access to that account
             starred (Literal["true", "false"], optional): Only content starred by the authenticated caller
             min_images (int, optional): Minimum dataset image count
             max_images (int, optional): Maximum dataset image count
@@ -85,6 +87,7 @@ class Explore:
                     *_query_parameter("task", task, style="form", explode=True),
                     *_query_parameter("license", license, style="form", explode=True),
                     *_query_parameter("author", author, style="form", explode=True),
+                    *_query_parameter("visibility", visibility, style="form", explode=True),
                     *_query_parameter("starred", starred, style="form", explode=True),
                     *_query_parameter("minImages", min_images, style="form", explode=True),
                     *_query_parameter("maxImages", max_images, style="form", explode=True),
@@ -102,6 +105,7 @@ class Explore:
         task: str | NotGiven = NOT_GIVEN,
         license: str | NotGiven = NOT_GIVEN,
         author: str | NotGiven = NOT_GIVEN,
+        visibility: Literal["public", "private"] | NotGiven = NOT_GIVEN,
         starred: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         min_images: int | NotGiven = NOT_GIVEN,
         max_images: int | NotGiven = NOT_GIVEN,
@@ -121,7 +125,8 @@ class Explore:
             limit (int, optional): Maximum results per resource type
             task (str, optional): Comma-separated YOLO task filters
             license (str, optional): Comma-separated license filters for projects and datasets
-            author (str, optional): Owner username filter
+            author (str, optional): Owner username filter; the owner and their workspace members also get its private content
+            visibility (Literal["public", "private"], optional): Resource visibility filter; private content needs `author` and access to that account
             starred (Literal["true", "false"], optional): Only content starred by the authenticated caller
             min_images (int, optional): Minimum dataset image count
             max_images (int, optional): Maximum dataset image count
@@ -152,6 +157,7 @@ class Explore:
                     "task": task,
                     "license": license,
                     "author": author,
+                    "visibility": visibility,
                     "starred": starred,
                     "minImages": min_images,
                     "maxImages": max_images,
@@ -181,6 +187,7 @@ class AsyncExplore:
         task: str | NotGiven = NOT_GIVEN,
         license: str | NotGiven = NOT_GIVEN,
         author: str | NotGiven = NOT_GIVEN,
+        visibility: Literal["public", "private"] | NotGiven = NOT_GIVEN,
         starred: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         min_images: int | NotGiven = NOT_GIVEN,
         max_images: int | NotGiven = NOT_GIVEN,
@@ -189,7 +196,7 @@ class AsyncExplore:
     ) -> ExploreSearchResponse:
         """Search public projects, datasets, models and images.
 
-        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.
+        Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter and, with `author`, for the private content of an account they belong to.
 
         Args:
             q (str, optional): Search term
@@ -199,7 +206,8 @@ class AsyncExplore:
             limit (int, optional): Maximum results per resource type
             task (str, optional): Comma-separated YOLO task filters
             license (str, optional): Comma-separated license filters for projects and datasets
-            author (str, optional): Owner username filter
+            author (str, optional): Owner username filter; the owner and their workspace members also get its private content
+            visibility (Literal["public", "private"], optional): Resource visibility filter; private content needs `author` and access to that account
             starred (Literal["true", "false"], optional): Only content starred by the authenticated caller
             min_images (int, optional): Minimum dataset image count
             max_images (int, optional): Maximum dataset image count
@@ -229,6 +237,7 @@ class AsyncExplore:
                     *_query_parameter("task", task, style="form", explode=True),
                     *_query_parameter("license", license, style="form", explode=True),
                     *_query_parameter("author", author, style="form", explode=True),
+                    *_query_parameter("visibility", visibility, style="form", explode=True),
                     *_query_parameter("starred", starred, style="form", explode=True),
                     *_query_parameter("minImages", min_images, style="form", explode=True),
                     *_query_parameter("maxImages", max_images, style="form", explode=True),
@@ -246,6 +255,7 @@ class AsyncExplore:
         task: str | NotGiven = NOT_GIVEN,
         license: str | NotGiven = NOT_GIVEN,
         author: str | NotGiven = NOT_GIVEN,
+        visibility: Literal["public", "private"] | NotGiven = NOT_GIVEN,
         starred: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         min_images: int | NotGiven = NOT_GIVEN,
         max_images: int | NotGiven = NOT_GIVEN,
@@ -265,7 +275,8 @@ class AsyncExplore:
             limit (int, optional): Maximum results per resource type
             task (str, optional): Comma-separated YOLO task filters
             license (str, optional): Comma-separated license filters for projects and datasets
-            author (str, optional): Owner username filter
+            author (str, optional): Owner username filter; the owner and their workspace members also get its private content
+            visibility (Literal["public", "private"], optional): Resource visibility filter; private content needs `author` and access to that account
             starred (Literal["true", "false"], optional): Only content starred by the authenticated caller
             min_images (int, optional): Minimum dataset image count
             max_images (int, optional): Maximum dataset image count
@@ -296,6 +307,7 @@ class AsyncExplore:
                     "task": task,
                     "license": license,
                     "author": author,
+                    "visibility": visibility,
                     "starred": starred,
                     "minImages": min_images,
                     "maxImages": max_images,

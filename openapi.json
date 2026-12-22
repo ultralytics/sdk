@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.14",
+    "version": "0.2.19",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -2972,9 +2972,10 @@
                     "depth",
                     "classify",
                     "pose",
-                    "obb"
+                    "obb",
+                    "ocr"
                   ],
-                  "description": "YOLO task type"
+                  "description": "YOLO task type of a model"
                 },
                 "datasetVersion": {
                   "type": "object",
@@ -5050,7 +5051,8 @@
                   "depth",
                   "classify",
                   "pose",
-                  "obb"
+                  "obb",
+                  "ocr"
                 ]
               },
               "deployment": {
@@ -6065,9 +6067,10 @@
                       "depth",
                       "classify",
                       "pose",
-                      "obb"
+                      "obb",
+                      "ocr"
                     ],
-                    "description": "YOLO task type"
+                    "description": "YOLO task type of a model"
                   },
                   {
                     "type": "null"
@@ -6169,7 +6172,8 @@
               "depth",
               "classify",
               "pose",
-              "obb"
+              "obb",
+              "ocr"
             ]
           },
           "deployment": {
@@ -6658,6 +6662,16 @@
                     "additionalProperties": false
                   }
                 },
+                "integrationProvider": {
+                  "description": "Provider of its connected storage",
+                  "type": "string",
+                  "enum": [
+                    "gcs",
+                    "s3",
+                    "azure",
+                    "on-premise"
+                  ]
+                },
                 "matchedByImages": {
                   "description": "Found by what its images show, not by its name or details; its sample images are the matches",
                   "type": "boolean",
@@ -6697,7 +6711,7 @@
             }
           },
           "models": {
-            "description": "Public models (`type=models`), one per training dataset (or per project without one), best match first",
+            "description": "Models (`type=models`), one per training dataset (or per project without one) unless `author` is given, best match first",
             "type": "array",
             "items": {
               "type": "object",
@@ -6740,9 +6754,10 @@
                     "depth",
                     "classify",
                     "pose",
-                    "obb"
+                    "obb",
+                    "ocr"
                   ],
-                  "description": "YOLO task type"
+                  "description": "YOLO task type of a model"
                 },
                 "metrics": {
                   "type": "object",
@@ -6781,7 +6796,7 @@
                   "minimum": 0
                 },
                 "dataset": {
-                  "description": "The public dataset it was trained on",
+                  "description": "The dataset it was trained on, when the caller can see it",
                   "type": "object",
                   "properties": {
                     "id": {
@@ -7033,6 +7048,16 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "integrationProvider": {
+                      "description": "Provider of its connected storage",
+                      "type": "string",
+                      "enum": [
+                        "gcs",
+                        "s3",
+                        "azure",
+                        "on-premise"
+                      ]
                     },
                     "matchedByImages": {
                       "description": "Found by what its images show, not by its name or details; its sample images are the matches",
@@ -7564,6 +7589,16 @@
                     "additionalProperties": false
                   }
                 },
+                "integrationProvider": {
+                  "description": "Provider of its connected storage",
+                  "type": "string",
+                  "enum": [
+                    "gcs",
+                    "s3",
+                    "azure",
+                    "on-premise"
+                  ]
+                },
                 "matchedByImages": {
                   "description": "Found by what its images show, not by its name or details; its sample images are the matches",
                   "type": "boolean",
@@ -7603,7 +7638,7 @@
             }
           },
           "models": {
-            "description": "Public models (`type=models`), one per training dataset (or per project without one), best match first",
+            "description": "Models (`type=models`), one per training dataset (or per project without one) unless `author` is given, best match first",
             "type": "array",
             "items": {
               "type": "object",
@@ -7646,9 +7681,10 @@
                     "depth",
                     "classify",
                     "pose",
-                    "obb"
+                    "obb",
+                    "ocr"
                   ],
-                  "description": "YOLO task type"
+                  "description": "YOLO task type of a model"
                 },
                 "metrics": {
                   "type": "object",
@@ -7687,7 +7723,7 @@
                   "minimum": 0
                 },
                 "dataset": {
-                  "description": "The public dataset it was trained on",
+                  "description": "The dataset it was trained on, when the caller can see it",
                   "type": "object",
                   "properties": {
                     "id": {
@@ -7939,6 +7975,16 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "integrationProvider": {
+                      "description": "Provider of its connected storage",
+                      "type": "string",
+                      "enum": [
+                        "gcs",
+                        "s3",
+                        "azure",
+                        "on-premise"
+                      ]
                     },
                     "matchedByImages": {
                       "description": "Found by what its images show, not by its name or details; its sample images are the matches",
@@ -10023,9 +10069,10 @@
               "depth",
               "classify",
               "pose",
-              "obb"
+              "obb",
+              "ocr"
             ],
-            "description": "YOLO task type"
+            "description": "YOLO task type of a model"
           },
           "format": {
             "type": "string",
@@ -10198,9 +10245,10 @@
                   "depth",
                   "classify",
                   "pose",
-                  "obb"
+                  "obb",
+                  "ocr"
                 ],
-                "description": "YOLO task type"
+                "description": "YOLO task type of a model"
               },
               "depthScaleVerified": {
                 "description": "Depth scale was calibrated against a labeled sample; absent means predictions are relative",
@@ -13267,7 +13315,7 @@
                     "description": "Training error; its real message only for people who can view private fields"
                   },
                   "console": {
-                    "description": "Last 50 console lines of a failed run, for people who can view private fields",
+                    "description": "Last 50 console lines, for people who can view private fields",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -13450,9 +13498,10 @@
               "depth",
               "classify",
               "pose",
-              "obb"
+              "obb",
+              "ocr"
             ],
-            "description": "YOLO task type"
+            "description": "YOLO task type of a model"
           },
           "depthScaleVerified": {
             "description": "Depth scale was calibrated against a labeled sample; absent means predictions are relative",
@@ -14162,9 +14211,10 @@
               "depth",
               "classify",
               "pose",
-              "obb"
+              "obb",
+              "ocr"
             ],
-            "description": "YOLO task type"
+            "description": "YOLO task type of a model"
           },
           "status": {
             "type": "string",
@@ -15630,7 +15680,8 @@
                                   "Deployment",
                                   "Output",
                                   "Slack",
-                                  "Webhook"
+                                  "Webhook",
+                                  "VLM"
                                 ]
                               },
                               "config": {
@@ -19660,8 +19711,8 @@
                               "gpt-6.2-sol",
                               "gpt-6.1-terra",
                               "claude-fable-5-2",
-                              "claude-opus-5-5",
-                              "claude-sonnet-5-5",
+                              "claude-opus-5-6",
+                              "claude-sonnet-5-6",
                               "gemini-4-carbon",
                               "gemini-4-neon",
                               "grok-4.7",
@@ -22572,7 +22623,7 @@
           "Explore"
         ],
         "operationId": "get_api_explore_search",
-        "description": "Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter.",
+        "description": "Browse public content. `type=images` searches images by what they show, across public datasets. Without `q`, it lists one image from each of the newest public datasets, each scored 1. `type=models` lists public models, one per training dataset (or per project without one): named matches first, then models trained on the public datasets whose images best match `q`. Authentication is used for the caller's starred filter and, with `author`, for the private content of an account they belong to.",
         "security": [
           {},
           {
@@ -22676,10 +22727,23 @@
             "name": "author",
             "in": "query",
             "required": false,
-            "description": "Owner username filter",
+            "description": "Owner username filter; the owner and their workspace members also get its private content",
             "schema": {
               "type": "string",
               "maxLength": 32
+            }
+          },
+          {
+            "name": "visibility",
+            "in": "query",
+            "required": false,
+            "description": "Resource visibility filter; private content needs `author` and access to that account",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "private"
+              ]
             }
           },
           {
@@ -22838,9 +22902,17 @@
                     "maxLength": 500
                   },
                   "author": {
-                    "description": "Owner username filter",
+                    "description": "Owner username filter; the owner and their workspace members also get its private content",
                     "type": "string",
                     "maxLength": 32
+                  },
+                  "visibility": {
+                    "description": "Resource visibility filter; private content needs `author` and access to that account",
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "private"
+                    ]
                   },
                   "starred": {
                     "default": "false",
@@ -23461,8 +23533,8 @@
                           "gpt-6.2-sol",
                           "gpt-6.1-terra",
                           "claude-fable-5-2",
-                          "claude-opus-5-5",
-                          "claude-sonnet-5-5",
+                          "claude-opus-5-6",
+                          "claude-sonnet-5-6",
                           "gemini-4-carbon",
                           "gemini-4-neon",
                           "grok-4.7",
@@ -27547,7 +27619,7 @@
                             "type": "boolean"
                           },
                           "name": {
-                            "description": "RKNN, QNN, Hailo, Ascend, AMD Xilinx, or AXERA target",
+                            "description": "RKNN, QNN, Hailo, Ascend, AMD Xilinx, Axelera, or AXERA target",
                             "anyOf": [
                               {
                                 "type": "string",
@@ -27612,6 +27684,14 @@
                                   "ve2-xc2ve3358"
                                 ],
                                 "description": "AMD Xilinx Versal AI Edge Series Gen 2 device (Vitis AI compiler target)"
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "metis",
+                                  "europa"
+                                ],
+                                "description": "Axelera chip (default metis)"
                               },
                               {
                                 "type": "string",
@@ -28316,7 +28396,7 @@
           "Models"
         ],
         "operationId": "get_api_models_owner_project_model_training",
-        "description": "Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields get a failed run's real error message and its last 50 console lines.",
+        "description": "Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields also get the last 50 console lines and a failed run's real error message.",
         "security": [
           {},
           {
@@ -28726,9 +28806,10 @@
                           "depth",
                           "classify",
                           "pose",
-                          "obb"
+                          "obb",
+                          "ocr"
                         ],
-                        "description": "YOLO task type"
+                        "description": "YOLO task type of a model"
                       },
                       "trainArgs": {
                         "type": "object",
@@ -28936,9 +29017,10 @@
                           "depth",
                           "classify",
                           "pose",
-                          "obb"
+                          "obb",
+                          "ocr"
                         ],
-                        "description": "YOLO task type"
+                        "description": "YOLO task type of a model"
                       },
                       "trainArgs": {
                         "type": "object",
@@ -29220,8 +29302,8 @@
                       "gpt-6.2-sol",
                       "gpt-6.1-terra",
                       "claude-fable-5-2",
-                      "claude-opus-5-5",
-                      "claude-sonnet-5-5",
+                      "claude-opus-5-6",
+                      "claude-sonnet-5-6",
                       "gemini-4-carbon",
                       "gemini-4-neon",
                       "grok-4.7",
@@ -33620,7 +33702,8 @@
                                     "Deployment",
                                     "Output",
                                     "Slack",
-                                    "Webhook"
+                                    "Webhook",
+                                    "VLM"
                                   ]
                                 },
                                 "config": {
@@ -33706,7 +33789,7 @@
                       "edges",
                       "templateId"
                     ],
-                    "description": "nodes[] are {id, type: \"agent\", position: {x, y}, data: {label, type, config}} with string or number config values; place each block 220 right of its input and branches 180 apart. edges[] are {id, source, target}; templateId is \"\". Dataset {dataset: slug or \"official:coco8\", split: train|val|test, maxInputs: up to 20 on free shared trials, 0 = all with a deployment, labels?: all|labeled|unlabeled or a numeric class ID with its exact className} filters before the limit. Given an input, {dataset: slug, copy?: images|all|selected} copies images only (default), all annotations, or only the selected source class. Copying annotations requires an editable source and retains the split. Image {dataset, image: image ID, name} is one dataset image; uploads happen on the canvas. YOLO {model: \"ul://ultralytics/yolo26/yolo26n\" (-seg, -pose, -obb, -cls suffixes) or ul://owner/project/model, task, conf?}; official models detect the 80 COCO classes. LLM {model: e.g. gemini-3.5-flash-lite, prompt} reads the image and upstream text. Gate {kind: \"condition\", path: \"<YOLO or Deployment block id>.counts.<class>\" or \".confidence.<class or *>\", op: eq|ne|gt|gte|lt|lte|between, value, upper?} or {kind: \"every\", unit: frames|seconds, value}. Deployment {deployment: slug, conf?}. Export {model, format} stands alone. Output {}. Slack {message}. Webhook {url: HTTPS, body: JSON object as a string}. Messages and bodies insert the upstream result at \"{output}\". Each block has at most one input. Dataset and Image blocks start chains; Export, Output, Slack, and Webhook end them."
+                    "description": "nodes[] are {id, type: \"agent\", position: {x, y}, data: {label, type, config}} with string or number config values; place each block 220 right of its input and branches 180 apart. edges[] are {id, source, target}; templateId is \"\". Dataset {dataset: slug or \"official:coco8\", split: train|val|test, maxInputs: up to 20 on free shared trials, 0 = all with a deployment, labels?: all|labeled|unlabeled or a numeric class ID with its exact className} filters before the limit. Given an input, {dataset: slug, copy?: images|all|selected} copies images only (default), all annotations, or only the selected source class. Copying annotations requires an editable source and retains the split. Image {dataset, image: image ID, name} is one dataset image; uploads happen on the canvas. YOLO {model: \"ul://ultralytics/yolo26/yolo26n\" (-seg, -pose, -obb, -cls suffixes) or ul://owner/project/model, task, conf?}; official models detect the 80 COCO classes. LLM {model: e.g. gemini-3.5-flash-lite, prompt} reads the image and upstream text. VLM {model: vlm-4b or vlm-2b, classes: comma-separated names} detects the named objects, without confidence. Gate {kind: \"condition\", path: \"<YOLO, Deployment or VLM block id>.counts.<class>\" or \"<YOLO or Deployment block id>.confidence.<class or *>\", op: eq|ne|gt|gte|lt|lte|between, value, upper?} or {kind: \"every\", unit: frames|seconds, value}. Deployment {deployment: slug, conf?}. Export {model, format} stands alone. Output {}. Slack {message}. Webhook {url: HTTPS, body: JSON object as a string}. Messages and bodies insert the upstream result at \"{output}\". Each block has at most one input. Dataset and Image blocks start chains; Export, Output, Slack, and Webhook end them."
                   },
                   "version": {
                     "type": "integer",
