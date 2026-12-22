@@ -903,7 +903,7 @@ DatasetsModelsResponseModelsItem = TypedDict(
         "model": str,
         "name": str,
         "status": Literal["pending", "untrained", "starting", "running", "completed", "failed", "cancelled"],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "datasetVersion": NotRequired[DatasetsModelsResponseModelsItemDatasetVersion],
         "epochs": NotRequired[int],
         "bestEpoch": NotRequired[int],
@@ -1639,7 +1639,7 @@ DeploymentsRetrieveResponseDeployment = TypedDict(
         "owner": str,
         "project": NotRequired[str],
         "model": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "deployment": str,
         "name": str,
         "status": Literal["creating", "deploying", "ready", "stopping", "stopped", "failed"],
@@ -1937,7 +1937,7 @@ DeploymentsPredictResponseMetadata = TypedDict(
         "functionTimeAlive": float,
         "functionTimeCall": float,
         "model": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"] | None],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"] | None],
         "version": dict[str, str],
     },
 )
@@ -1962,7 +1962,7 @@ DeploymentsListResponseDeploymentsItem = TypedDict(
         "owner": str,
         "project": NotRequired[str],
         "model": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "deployment": str,
         "name": str,
         "status": Literal["creating", "deploying", "ready", "stopping", "stopped", "failed"],
@@ -2073,6 +2073,7 @@ ExploreSearchResponseDatasetsItem = TypedDict(
         "kptShape": NotRequired[list[Any]],
         "starCount": int,
         "sampleImages": list[ExploreSearchResponseDatasetsItemSampleImagesItem],
+        "integrationProvider": NotRequired[Literal["gcs", "s3", "azure", "on-premise"]],
         "matchedByImages": NotRequired[Literal[True]],
         "userImageUrl": NotRequired[str],
         "userFullName": NotRequired[str],
@@ -2136,6 +2137,7 @@ ExploreSearchResponseModelsItemDataset = TypedDict(
         "kptShape": NotRequired[list[Any]],
         "starCount": int,
         "sampleImages": list[ExploreSearchResponseModelsItemDatasetSampleImagesItem],
+        "integrationProvider": NotRequired[Literal["gcs", "s3", "azure", "on-premise"]],
         "matchedByImages": NotRequired[Literal[True]],
         "userImageUrl": NotRequired[str],
         "userFullName": NotRequired[str],
@@ -2158,7 +2160,7 @@ ExploreSearchResponseModelsItem = TypedDict(
         "projectIconColor": NotRequired[str],
         "projectIconLetter": NotRequired[str],
         "projectIconImage": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "metrics": NotRequired[dict[str, float]],
         "classNames": NotRequired[list[str]],
         "classCount": int,
@@ -2316,6 +2318,7 @@ ExploreSearchByImageResponseDatasetsItem = TypedDict(
         "kptShape": NotRequired[list[Any]],
         "starCount": int,
         "sampleImages": list[ExploreSearchByImageResponseDatasetsItemSampleImagesItem],
+        "integrationProvider": NotRequired[Literal["gcs", "s3", "azure", "on-premise"]],
         "matchedByImages": NotRequired[Literal[True]],
         "userImageUrl": NotRequired[str],
         "userFullName": NotRequired[str],
@@ -2381,6 +2384,7 @@ ExploreSearchByImageResponseModelsItemDataset = TypedDict(
         "kptShape": NotRequired[list[Any]],
         "starCount": int,
         "sampleImages": list[ExploreSearchByImageResponseModelsItemDatasetSampleImagesItem],
+        "integrationProvider": NotRequired[Literal["gcs", "s3", "azure", "on-premise"]],
         "matchedByImages": NotRequired[Literal[True]],
         "userImageUrl": NotRequired[str],
         "userFullName": NotRequired[str],
@@ -2403,7 +2407,7 @@ ExploreSearchByImageResponseModelsItem = TypedDict(
         "projectIconColor": NotRequired[str],
         "projectIconLetter": NotRequired[str],
         "projectIconImage": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "metrics": NotRequired[dict[str, float]],
         "classNames": NotRequired[list[str]],
         "classCount": int,
@@ -2803,7 +2807,7 @@ ExportsResolveMobileResponse = TypedDict(
         "version": Literal[1],
         "exportId": str,
         "name": str,
-        "task": Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"],
+        "task": Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"],
         "format": Literal["coreml", "coreai", "litert"],
         "filename": str,
         "size": float,
@@ -3034,7 +3038,7 @@ ModelsRetrieveResponseVariant1Model = TypedDict(
         "status": NotRequired[
             Literal["pending", "untrained", "starting", "running", "completed", "failed", "cancelled"]
         ],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "depthScaleVerified": NotRequired[bool],
         "color": NotRequired[str],
         "datasetId": NotRequired[str],
@@ -3615,7 +3619,7 @@ ModelsPredictResponseMetadata = TypedDict(
         "functionTimeAlive": float,
         "functionTimeCall": float,
         "model": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"] | None],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"] | None],
         "version": dict[str, str],
     },
 )
@@ -3840,7 +3844,7 @@ ModelsListResponseModelsItem = TypedDict(
         "status": NotRequired[
             Literal["pending", "untrained", "starting", "running", "completed", "failed", "cancelled"]
         ],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "depthScaleVerified": NotRequired[bool],
         "color": NotRequired[str],
         "datasetId": NotRequired[str],
@@ -3976,7 +3980,7 @@ InferencePredictResponseMetadata = TypedDict(
         "functionTimeAlive": float,
         "functionTimeCall": float,
         "model": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"] | None],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"] | None],
         "version": dict[str, str],
     },
 )
@@ -4062,7 +4066,7 @@ ProjectsRetrieveResponseModelsItem = TypedDict(
         "model": str,
         "name": str,
         "color": NotRequired[str],
-        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb"]],
+        "task": NotRequired[Literal["detect", "segment", "semantic", "depth", "classify", "pose", "obb", "ocr"]],
         "status": NotRequired[
             Literal["pending", "untrained", "starting", "running", "completed", "failed", "cancelled"]
         ],
@@ -4360,7 +4364,7 @@ AgentsListResponseWorkflowsItemGraphNodesItemData = TypedDict(
     {
         "label": str,
         "type": Literal[
-            "Dataset", "Image", "YOLO", "LLM", "Gate", "Export", "Deployment", "Output", "Slack", "Webhook"
+            "Dataset", "Image", "YOLO", "LLM", "Gate", "Export", "Deployment", "Output", "Slack", "Webhook", "VLM"
         ],
         "config": dict[str, str | float],
     },
