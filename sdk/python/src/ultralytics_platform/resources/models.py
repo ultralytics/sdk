@@ -412,7 +412,7 @@ class Models:
     ) -> ModelsTrainingResponse:
         """Check training progress.
 
-        Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields get a failed run's real error message and its last 50 console lines.
+        Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields also get the last 50 console lines and a failed run's real error message.
 
         Args:
             owner (str): Project owner
@@ -525,7 +525,7 @@ class Models:
 
         Args:
             body (dict[str, Any]): API request for creating a new model
-                Valid body objects (? marks an optional key): {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?, model, name?} or {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?}
+                Valid body objects (? marks an optional key): {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb"|"ocr", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?, model, name?} or {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb"|"ocr", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?}
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
@@ -979,7 +979,7 @@ class AsyncModels:
     ) -> ModelsTrainingResponse:
         """Check training progress.
 
-        Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields get a failed run's real error message and its last 50 console lines.
+        Returns live status, epoch progress, timing, compute, metrics, and the error. People who can view private fields also get the last 50 console lines and a failed run's real error message.
 
         Args:
             owner (str): Project owner
@@ -1092,7 +1092,7 @@ class AsyncModels:
 
         Args:
             body (dict[str, Any]): API request for creating a new model
-                Valid body objects (? marks an optional key): {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?, model, name?} or {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?}
+                Valid body objects (? marks an optional key): {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb"|"ocr", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?, model, name?} or {owner?, project, description?, metadata?, task?: "detect"|"segment"|"semantic"|"depth"|"classify"|"pose"|"obb"|"ocr", trainArgs?, trainResults?, epochs?, metrics?, version?, docs?, environment?, completedAt?}
             timeout (float | httpx2.Timeout, optional): Request timeout override.
             extra_headers (dict[str, str], optional): Additional request headers.
 
