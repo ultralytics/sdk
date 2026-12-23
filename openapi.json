@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.20",
+    "version": "0.2.21",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -7242,7 +7242,7 @@
           "hasMore"
         ],
         "additionalProperties": false,
-        "description": "Public project, dataset, model and image search results"
+        "description": "Project, dataset, model and image search results"
       },
       "ExploreImageSearchResponse": {
         "type": "object",
@@ -22040,10 +22040,11 @@
                         "maximum": 10
                       },
                       "vid_stride": {
-                        "description": "Predict every Nth video frame",
+                        "description": "Predict every Nth frame",
                         "example": 1,
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 3600
                       },
                       "bits": {
                         "anyOf": [
@@ -22114,10 +22115,11 @@
                         "maximum": 10
                       },
                       "vid_stride": {
-                        "description": "Predict every Nth video frame",
+                        "description": "Predict every Nth frame",
                         "example": 1,
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 3600
                       },
                       "bits": {
                         "anyOf": [
@@ -27782,7 +27784,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded",
+            "description": "TensorRT export limit reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -28044,10 +28046,11 @@
                         "maximum": 10
                       },
                       "vid_stride": {
-                        "description": "Predict every Nth video frame",
+                        "description": "Predict every Nth frame",
                         "example": 1,
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 3600
                       },
                       "bits": {
                         "anyOf": [
@@ -28118,10 +28121,11 @@
                         "maximum": 10
                       },
                       "vid_stride": {
-                        "description": "Predict every Nth video frame",
+                        "description": "Predict every Nth frame",
                         "example": 1,
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 3600
                       },
                       "bits": {
                         "anyOf": [
@@ -30715,6 +30719,23 @@
                           }
                         ]
                       },
+                      "distill_model": {
+                        "description": "Teacher for knowledge distillation: an official model name or a ul:// model URI",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 256
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "dis": {
+                        "description": "Distillation loss weight, used with distill_model",
+                        "type": "number",
+                        "minimum": 0
+                      },
                       "project": {
                         "description": "Project name for callbacks",
                         "type": "string",
@@ -31249,17 +31270,9 @@
                         "type": "boolean"
                       },
                       "resume": {
-                        "description": "Restores model, optimizer, scheduler, and epoch state from the last checkpoint or a supplied checkpoint path. Leave false for a new run; use it only to continue an interrupted run.",
+                        "description": "Continues an interrupted run from the last checkpoint chosen as the model, with its optimizer, scheduler, and epoch state. Leave false for a new run.",
                         "default": false,
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "string",
-                            "maxLength": 256
-                          }
-                        ]
+                        "type": "boolean"
                       },
                       "device": {
                         "description": "Selects training hardware. Leave auto to use the assigned accelerator; choose a specific device only when running locally and controlling placement yourself.",
@@ -31305,10 +31318,17 @@
                       },
                       "max_det": {
                         "description": "Caps detections retained per image during training validation. Keep 300 unless images legitimately contain more objects; raising it increases NMS, memory, and metric work.",
-                        "default": 300,
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 10000
+                        "anyOf": [
+                          {
+                            "default": 300,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -31401,7 +31421,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded",
+            "description": "Concurrent cloud training limit reached",
             "content": {
               "application/json": {
                 "schema": {
@@ -31435,7 +31455,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.training.start(\n    model_id=\"507f1f77bcf86cd799439011\",\n    train_args={\"model\": \"yolo26n.pt\", \"data\": \"ul://jane-doe/datasets/coco8\", \"task\": \"detect\", \"classes\": [1], \"project\": \"example-project\", \"name\": \"example-name\", \"lr0\": 0.01, \"lrf\": 0.01, \"momentum\": 0.937, \"weight_decay\": 0.0005, \"warmup_epochs\": 3, \"warmup_momentum\": 0.8, \"warmup_bias_lr\": 0.1, \"optimizer\": \"auto\", \"box\": 7.5, \"cls\": 0.5, \"cls_pw\": 0, \"dfl\": 1.5, \"pose\": 12, \"kobj\": 1, \"rle\": 1, \"angle\": 1, \"dlog\": 1, \"dgrad\": 0.5, \"dlam\": 1, \"hsv_h\": 0.015, \"hsv_s\": 0.7, \"hsv_v\": 0.4, \"degrees\": 0, \"translate\": 0.1, \"scale\": 0.5, \"shear\": 0, \"perspective\": 0, \"flipud\": 0, \"fliplr\": 0.5, \"mosaic\": 1, \"mixup\": 0, \"bgr\": 0, \"cutmix\": 0, \"copy_paste\": 0, \"copy_paste_mode\": \"flip\", \"auto_augment\": \"randaugment\", \"erasing\": 0.4, \"epochs\": 1, \"batch\": -1, \"imgsz\": 640, \"pretrained\": True, \"cls_remap\": True, \"patience\": 100, \"time\": 1, \"seed\": 0, \"deterministic\": True, \"amp\": True, \"cos_lr\": False, \"compile\": False, \"channels_last\": False, \"profile\": False, \"close_mosaic\": 10, \"overlap_mask\": True, \"mask_ratio\": 4, \"save_period\": -1, \"nbs\": 64, \"fraction\": 1, \"freeze\": None, \"single_cls\": False, \"rect\": False, \"multi_scale\": 0, \"val\": True, \"resume\": False, \"device\": \"auto\", \"cache\": \"false\", \"workers\": 8, \"dropout\": 0, \"iou\": 0.7, \"max_det\": 300},\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.training.start(\n    model_id=\"507f1f77bcf86cd799439011\",\n    train_args={\"model\": \"yolo26n.pt\", \"data\": \"ul://jane-doe/datasets/coco8\", \"task\": \"detect\", \"classes\": [1], \"distill_model\": \"example-distill_model\", \"dis\": 1, \"project\": \"example-project\", \"name\": \"example-name\", \"lr0\": 0.01, \"lrf\": 0.01, \"momentum\": 0.937, \"weight_decay\": 0.0005, \"warmup_epochs\": 3, \"warmup_momentum\": 0.8, \"warmup_bias_lr\": 0.1, \"optimizer\": \"auto\", \"box\": 7.5, \"cls\": 0.5, \"cls_pw\": 0, \"dfl\": 1.5, \"pose\": 12, \"kobj\": 1, \"rle\": 1, \"angle\": 1, \"dlog\": 1, \"dgrad\": 0.5, \"dlam\": 1, \"hsv_h\": 0.015, \"hsv_s\": 0.7, \"hsv_v\": 0.4, \"degrees\": 0, \"translate\": 0.1, \"scale\": 0.5, \"shear\": 0, \"perspective\": 0, \"flipud\": 0, \"fliplr\": 0.5, \"mosaic\": 1, \"mixup\": 0, \"bgr\": 0, \"cutmix\": 0, \"copy_paste\": 0, \"copy_paste_mode\": \"flip\", \"auto_augment\": \"randaugment\", \"erasing\": 0.4, \"epochs\": 1, \"batch\": -1, \"imgsz\": 640, \"pretrained\": True, \"cls_remap\": True, \"patience\": 100, \"time\": 1, \"seed\": 0, \"deterministic\": True, \"amp\": True, \"cos_lr\": False, \"compile\": False, \"channels_last\": False, \"profile\": False, \"close_mosaic\": 10, \"overlap_mask\": True, \"mask_ratio\": 4, \"save_period\": -1, \"nbs\": 64, \"fraction\": 1, \"freeze\": None, \"single_cls\": False, \"rect\": False, \"multi_scale\": 0, \"val\": True, \"resume\": False, \"device\": \"auto\", \"cache\": \"false\", \"workers\": 8, \"dropout\": 0, \"iou\": 0.7, \"max_det\": 300},\n)\nprint(response)"
           }
         ]
       }
@@ -31545,6 +31565,23 @@
                           }
                         ]
                       },
+                      "distill_model": {
+                        "description": "Teacher for knowledge distillation: an official model name or a ul:// model URI",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 256
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "dis": {
+                        "description": "Distillation loss weight, used with distill_model",
+                        "type": "number",
+                        "minimum": 0
+                      },
                       "project": {
                         "description": "Project name for callbacks",
                         "type": "string",
@@ -32079,17 +32116,9 @@
                         "type": "boolean"
                       },
                       "resume": {
-                        "description": "Restores model, optimizer, scheduler, and epoch state from the last checkpoint or a supplied checkpoint path. Leave false for a new run; use it only to continue an interrupted run.",
+                        "description": "Continues an interrupted run from the last checkpoint chosen as the model, with its optimizer, scheduler, and epoch state. Leave false for a new run.",
                         "default": false,
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "string",
-                            "maxLength": 256
-                          }
-                        ]
+                        "type": "boolean"
                       },
                       "device": {
                         "description": "Selects training hardware. Leave auto to use the assigned accelerator; choose a specific device only when running locally and controlling placement yourself.",
@@ -32135,10 +32164,17 @@
                       },
                       "max_det": {
                         "description": "Caps detections retained per image during training validation. Keep 300 unless images legitimately contain more objects; raising it increases NMS, memory, and metric work.",
-                        "default": 300,
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 10000
+                        "anyOf": [
+                          {
+                            "default": 300,
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -32255,7 +32291,7 @@
           {
             "label": "Python SDK",
             "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.training.estimate(\n    model_id=\"507f1f77bcf86cd799439011\",\n    train_args={\"model\": \"yolo26n.pt\", \"data\": \"ul://jane-doe/datasets/coco8\", \"task\": \"detect\", \"classes\": [1], \"project\": \"example-project\", \"name\": \"example-name\", \"lr0\": 0.01, \"lrf\": 0.01, \"momentum\": 0.937, \"weight_decay\": 0.0005, \"warmup_epochs\": 3, \"warmup_momentum\": 0.8, \"warmup_bias_lr\": 0.1, \"optimizer\": \"auto\", \"box\": 7.5, \"cls\": 0.5, \"cls_pw\": 0, \"dfl\": 1.5, \"pose\": 12, \"kobj\": 1, \"rle\": 1, \"angle\": 1, \"dlog\": 1, \"dgrad\": 0.5, \"dlam\": 1, \"hsv_h\": 0.015, \"hsv_s\": 0.7, \"hsv_v\": 0.4, \"degrees\": 0, \"translate\": 0.1, \"scale\": 0.5, \"shear\": 0, \"perspective\": 0, \"flipud\": 0, \"fliplr\": 0.5, \"mosaic\": 1, \"mixup\": 0, \"bgr\": 0, \"cutmix\": 0, \"copy_paste\": 0, \"copy_paste_mode\": \"flip\", \"auto_augment\": \"randaugment\", \"erasing\": 0.4, \"epochs\": 1, \"batch\": -1, \"imgsz\": 640, \"pretrained\": True, \"cls_remap\": True, \"patience\": 100, \"time\": 1, \"seed\": 0, \"deterministic\": True, \"amp\": True, \"cos_lr\": False, \"compile\": False, \"channels_last\": False, \"profile\": False, \"close_mosaic\": 10, \"overlap_mask\": True, \"mask_ratio\": 4, \"save_period\": -1, \"nbs\": 64, \"fraction\": 1, \"freeze\": None, \"single_cls\": False, \"rect\": False, \"multi_scale\": 0, \"val\": True, \"resume\": False, \"device\": \"auto\", \"cache\": \"false\", \"workers\": 8, \"dropout\": 0, \"iou\": 0.7, \"max_det\": 300},\n)\nprint(response)"
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.training.estimate(\n    model_id=\"507f1f77bcf86cd799439011\",\n    train_args={\"model\": \"yolo26n.pt\", \"data\": \"ul://jane-doe/datasets/coco8\", \"task\": \"detect\", \"classes\": [1], \"distill_model\": \"example-distill_model\", \"dis\": 1, \"project\": \"example-project\", \"name\": \"example-name\", \"lr0\": 0.01, \"lrf\": 0.01, \"momentum\": 0.937, \"weight_decay\": 0.0005, \"warmup_epochs\": 3, \"warmup_momentum\": 0.8, \"warmup_bias_lr\": 0.1, \"optimizer\": \"auto\", \"box\": 7.5, \"cls\": 0.5, \"cls_pw\": 0, \"dfl\": 1.5, \"pose\": 12, \"kobj\": 1, \"rle\": 1, \"angle\": 1, \"dlog\": 1, \"dgrad\": 0.5, \"dlam\": 1, \"hsv_h\": 0.015, \"hsv_s\": 0.7, \"hsv_v\": 0.4, \"degrees\": 0, \"translate\": 0.1, \"scale\": 0.5, \"shear\": 0, \"perspective\": 0, \"flipud\": 0, \"fliplr\": 0.5, \"mosaic\": 1, \"mixup\": 0, \"bgr\": 0, \"cutmix\": 0, \"copy_paste\": 0, \"copy_paste_mode\": \"flip\", \"auto_augment\": \"randaugment\", \"erasing\": 0.4, \"epochs\": 1, \"batch\": -1, \"imgsz\": 640, \"pretrained\": True, \"cls_remap\": True, \"patience\": 100, \"time\": 1, \"seed\": 0, \"deterministic\": True, \"amp\": True, \"cos_lr\": False, \"compile\": False, \"channels_last\": False, \"profile\": False, \"close_mosaic\": 10, \"overlap_mask\": True, \"mask_ratio\": 4, \"save_period\": -1, \"nbs\": 64, \"fraction\": 1, \"freeze\": None, \"single_cls\": False, \"rect\": False, \"multi_scale\": 0, \"val\": True, \"resume\": False, \"device\": \"auto\", \"cache\": \"false\", \"workers\": 8, \"dropout\": 0, \"iou\": 0.7, \"max_det\": 300},\n)\nprint(response)"
           }
         ]
       }
