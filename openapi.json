@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.19",
+    "version": "0.2.20",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -18512,7 +18512,7 @@
             "description": "Comma-separated class IDs; empty matches no images",
             "schema": {
               "type": "string",
-              "maxLength": 1000,
+              "maxLength": 150000,
               "pattern": "^(?:\\d+(?:,\\d+)*)?$"
             }
           },
@@ -18752,7 +18752,7 @@
             "description": "Comma-separated class IDs; empty matches no images",
             "schema": {
               "type": "string",
-              "maxLength": 1000,
+              "maxLength": 150000,
               "pattern": "^(?:\\d+(?:,\\d+)*)?$"
             }
           },
