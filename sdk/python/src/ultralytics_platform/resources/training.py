@@ -73,8 +73,8 @@ class Training:
             "rtx-4000-ada",
             "rtx-3090",
             "rtx-pro-4000",
-            "l4",
             "a40",
+            "l4",
             "rtx-a6000",
             "rtx-pro-4500",
             "l40",
@@ -105,7 +105,7 @@ class Training:
 
         Args:
             model_id (str): Model ID to train
-            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "l4", "a40", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
+            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "a40", "l4", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
             capture_dataset_version (bool, optional): Save an immutable dataset version for this run
             train_args (dict[str, Any]): YOLO training arguments
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -146,8 +146,8 @@ class Training:
             "rtx-4000-ada",
             "rtx-3090",
             "rtx-pro-4000",
-            "l4",
             "a40",
+            "l4",
             "rtx-a6000",
             "rtx-pro-4500",
             "l40",
@@ -178,7 +178,7 @@ class Training:
 
         Args:
             model_id (str): Model ID to train
-            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "l4", "a40", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
+            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "a40", "l4", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
             capture_dataset_version (bool, optional): Save an immutable dataset version for this run
             train_args (dict[str, Any]): YOLO training arguments
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -311,8 +311,8 @@ class AsyncTraining:
             "rtx-4000-ada",
             "rtx-3090",
             "rtx-pro-4000",
-            "l4",
             "a40",
+            "l4",
             "rtx-a6000",
             "rtx-pro-4500",
             "l40",
@@ -343,7 +343,7 @@ class AsyncTraining:
 
         Args:
             model_id (str): Model ID to train
-            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "l4", "a40", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
+            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "a40", "l4", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
             capture_dataset_version (bool, optional): Save an immutable dataset version for this run
             train_args (dict[str, Any]): YOLO training arguments
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -384,8 +384,8 @@ class AsyncTraining:
             "rtx-4000-ada",
             "rtx-3090",
             "rtx-pro-4000",
-            "l4",
             "a40",
+            "l4",
             "rtx-a6000",
             "rtx-pro-4500",
             "l40",
@@ -416,7 +416,7 @@ class AsyncTraining:
 
         Args:
             model_id (str): Model ID to train
-            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "l4", "a40", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
+            gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "a40", "l4", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300"], optional): Cloud GPU to use
             capture_dataset_version (bool, optional): Save an immutable dataset version for this run
             train_args (dict[str, Any]): YOLO training arguments
             timeout (float | httpx2.Timeout, optional): Request timeout override.
