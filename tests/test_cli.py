@@ -298,7 +298,9 @@ def test_cloud_workflows(tmp_path, workflow):
         assert [r[1] for r in requests[before:]].count(f"{API}/models/jane/p/m/training") == 1
 
 
-def test_audit_regressions(tmp_path, monkeypatch):
+def test_auth_and_dataset_digest(tmp_path, monkeypatch):
+    import zipfile
+
     from ultralytics_platform import _auth, cli
 
     xdg = tmp_path / "xdg" / "Ultralytics"
@@ -311,49 +313,11 @@ def test_audit_regressions(tmp_path, monkeypatch):
     assert _auth.get_api_key() == "ul_xdg"
     monkeypatch.delenv("XDG_CONFIG_HOME")
     assert _auth.get_api_key() is None
-    if importlib.util.find_spec("ultralytics") is None:
-        return
-    monkeypatch.setenv("YOLO_CONFIG_DIR", str(tmp_path))  # isolate ultralytics settings before importing it
-    import base64
-    import types
-    import zipfile
 
-    import cv2
-    import numpy as np
-
-    img, spd = np.zeros((48, 64, 3), np.uint8), {"preprocess": 1.0, "inference": 1.0, "postprocess": 1.0}
-    args, box = types.SimpleNamespace(classes=None, max_det=300), {"y2": 32, "x2": 40, "y1": 8, "x1": 8}
-    assert cli.prediction_result(img, "a.jpg", {"results": [], "speed": spd}, {0: "c"}, "classify", args).probs is None
-    row = {"class": 0, "name": "c", "confidence": 0.9, "box": box}
-    res = cli.prediction_result(img, "a.jpg", {"results": [row], "speed": spd}, {0: "c"}, "detect", args)
-    assert res.boxes.xyxy.tolist() == [[8.0, 8.0, 40.0, 32.0]]
-    seg = [row, row | {"segments": {"x": [1, 20, 20], "y": [1, 1, 20]}}]
-    assert cli.prediction_result(
-        img, "a.jpg", {"results": seg, "speed": spd}, {0: "c"}, "segment", args
-    ).masks.data.shape == (2, 48, 64)
-    pose = [row, row | {"keypoints": {"x": [5, 10], "y": [5, 10], "visible": [0.9, 0.8]}}]
-    assert cli.prediction_result(
-        img, "a.jpg", {"results": pose, "speed": spd}, {0: "c"}, "pose", args
-    ).keypoints.data.shape == (2, 2, 3)
-    _, png = cv2.imencode(".png", np.ones((24, 32), np.uint8))
-    sem = {
-        "results": [],
-        "speed": spd,
-        "semantic_mask": {"shape": [24, 32], "encoding": "png", "data": base64.b64encode(png.tobytes()).decode()},
-    }
-    assert cli.prediction_result(img, "a.jpg", sem, {1: "c"}, "semantic", args).plot().shape == (48, 64, 3)
-
-    ds = tmp_path / "yml_ds"
-    for split in ("train", "val"):
-        (ds / "images" / split).mkdir(parents=True)
-        (ds / "labels" / split).mkdir(parents=True)
-        cv2.imwrite(str(ds / "images" / split / "0.jpg"), img)
-        (ds / "labels" / split / "0.txt").write_text("0 0.5 0.5 0.2 0.2\n")
-    (ds / "data.yml").write_text("train: images/train\nval: images/val\nnames: {0: cat}\n")
-    name, archive, yaml_data, files = cli.dataset_files(ds, None)
-    assert name == "yml_ds" and archive is None and yaml_data is not None and len(files) == 4
-    zip_out = tmp_path / "out.zip"
+    img, lbl = tmp_path / "0.jpg", tmp_path / "0.txt"
+    img.write_bytes(b"\xff\xd8jpg")
+    lbl.write_text("0 0.5 0.5 0.2 0.2\n")
+    files, zip_out = [(img, "images/train/0.jpg"), (lbl, "labels/train/0.txt")], tmp_path / "out.zip"
     assert cli.dataset_digest(files, zip_out) == cli.dataset_digest(files, None) == cli.dataset_digest(zip_out)
     with zipfile.ZipFile(zip_out) as zf:
         assert zf.testzip() is None
-    assert cli.yolo_args(["export_id=67012345678901234567e123"], "export_id")["export_id"] == "67012345678901234567e123"

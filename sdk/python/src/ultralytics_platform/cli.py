@@ -205,12 +205,8 @@ def yolo_args(tokens: list[str], *extra: str) -> dict:
 
     raw = assignments(tokens)
     args = YAML.load(Path(raw.pop("cfg")).expanduser()) if raw.get("cfg") else {}
-    args.update(
-        {
-            key: (value or "") if key == "export_id" else (True if value is None else smart_value(value))
-            for key, value in raw.items()
-        }
-    )
+    for key, value in raw.items():
+        args[key] = (value or "") if key == "export_id" else (True if value is None else smart_value(value))
     if unknown := set(args) - set(DEFAULT_CFG_DICT) - {"gpu_type", "save_dir", *extra}:
         raise ValueError(f"Unknown YOLO arguments: {', '.join(sorted(unknown))}")
     args = {key: value for key, value in args.items() if value is not None}  # null means unset, as in default.yaml
@@ -224,7 +220,7 @@ def yolo_args(tokens: list[str], *extra: str) -> dict:
     return args
 
 
-def resolve_project(client: Platform, project: str | None) -> tuple[str, str]:
+def resolve_project(client: Platform, project: str | None, *, skip_owner: str | None = None) -> tuple[str, str]:
     """Return the owner and slug of an existing project, creating the private cloud-training default.
 
     project= names the same Platform project as in local training: a local path names it by its last folder, an existing
@@ -244,6 +240,8 @@ def resolve_project(client: Platform, project: str | None) -> tuple[str, str]:
         except APIError as error:
             if error.status_code not in {400, 404}:  # not a username: a local directory, as in local training
                 raise
+    if owner == skip_owner:
+        return owner, slug
     try:
         if client.projects.retrieve(owner, slug)["project"]["visibility"] != "private" and project is None:
             raise ValueError("Project cloud-training is public; pass project= or make it private")
@@ -302,12 +300,11 @@ def local_checkpoint(model: Any) -> Path:
     return path
 
 
-def upload_model(client: Platform, model: Any, owner: str, project: str) -> str:
+def upload_model(client: Platform, path: Path, owner: str, project: str) -> str:
     """Upload a local .pt checkpoint as a model of the project, reusing an unchanged earlier upload, and return its URI."""
     from ultralytics import YOLO
     from ultralytics.utils.callbacks.platform import slugify
 
-    path = local_checkpoint(model)
     slug, size = slugify(path.stem) or "model", path.stat().st_size
     with path.open("rb") as file:
         digest = b64encode(file_digest(file, lambda: md5(usedforsecurity=False)).digest()).decode()
@@ -420,7 +417,7 @@ def dataset_digest(source: Path | list[tuple[Path, str]], destination: Path | No
     else:
         deflate = {"bmp", "dng", "tif", "tiff", "txt", "npy", "yaml"}
         members = []
-        with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as out:
+        with zipfile.ZipFile(destination, "w") as out:
             for file, arc in source:
                 info = zipfile.ZipInfo.from_file(file, arc)
                 # deflate only formats that may be uncompressed; JPEG, PNG, WebP and the like are stored as is
@@ -559,28 +556,30 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
     if "cache" in args and not isinstance(args["cache"], str):
         args["cache"] = "ram" if args["cache"] else "false"
     model = args["model"]
-    local_model = Path(model).expanduser().is_file() or not (model.startswith("ul://") or model in GITHUB_ASSETS_NAMES)
-    if local_model:
+    checkpoint = (
         local_checkpoint(model)
+        if Path(model).expanduser().is_file() or not (model.startswith("ul://") or model in GITHUB_ASSETS_NAMES)
+        else None
+    )
     local_data = Path(args["data"]).expanduser()
     if not local_data.exists():  # ul:// URIs and built-in names such as coco8.yaml are resolved by Platform
         local_data = None
     prepared = dataset_files(local_data, args.get("task")) if local_data else None
     owner, project_slug = resolve_project(client, project)
-    if prepared:  # an unchanged local dataset reuses the Platform dataset its last upload created
-        ds_name, archive, yaml_data, files = prepared
-        slug, existing = slugify(ds_name) or "dataset", None
-        uri = args["data"] = f"ul://{owner}/datasets/{slug}"
-        try:
-            existing = client.datasets.retrieve(owner, slug)["dataset"]
-        except APIError as error:
-            if error.status_code != 404:
-                raise
-        expected = (existing.get("metadata") or {}).get("ul_cloud_sha256") if existing else None
-        mismatch = f"{uri} exists but is not a ready upload of this data; pass data={uri} or rename it"
-        if existing and (existing.get("status") != "ready" or not expected):
-            raise ValueError(mismatch)
-        with TemporaryDirectory(prefix="ul-cloud-train-") as temporary:
+    with TemporaryDirectory(prefix="ul-cloud-train-") as temporary:
+        if prepared:  # an unchanged local dataset reuses the Platform dataset its last upload created
+            ds_name, archive, yaml_data, files = prepared
+            slug, existing = slugify(ds_name) or "dataset", None
+            uri = args["data"] = f"ul://{owner}/datasets/{slug}"
+            try:
+                existing = client.datasets.retrieve(owner, slug)["dataset"]
+            except APIError as error:
+                if error.status_code != 404:
+                    raise
+            expected = (existing.get("metadata") or {}).get("ul_cloud_sha256") if existing else None
+            mismatch = f"{uri} exists but is not a ready upload of this data; pass data={uri} or rename it"
+            if existing and (existing.get("status") != "ready" or not expected):
+                raise ValueError(mismatch)
             if not archive and yaml_data is not None:
                 from ultralytics.utils import YAML
 
@@ -597,40 +596,44 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
                     owner=owner, dataset=slug, name=ds_name, visibility="private"
                 )
                 session = upload_file(client, archive or target_zip, "datasets", dataset["id"])
-        if not existing:
-            client.datasets.ingest(dataset["owner"], dataset["dataset"], body={"sessionId": session})
-            state = {"status": "processing"}
-            while state.get("status") == "processing":
-                time.sleep(2)
-                state = client.datasets.retrieve(dataset["owner"], dataset["dataset"])["dataset"]
-            if state.get("status") == "failed":
-                err = state.get("processingError")
-                reason = err.get("message") if isinstance(err, dict) else err
-                raise CloudJobError(
-                    f"Dataset ingestion failed; inspect {args['data']}{f': {reason}' if reason else ''}"
+                if target_zip:
+                    target_zip.unlink(missing_ok=True)  # free temp archive before ingest polling and watch
+                client.datasets.ingest(dataset["owner"], dataset["dataset"], body={"sessionId": session})
+                state = {"status": "processing"}
+                while state.get("status") == "processing":
+                    time.sleep(2)
+                    state = client.datasets.retrieve(dataset["owner"], dataset["dataset"])["dataset"]
+                if state.get("status") == "failed":
+                    err = state.get("processingError")
+                    reason = err.get("message") if isinstance(err, dict) else err
+                    raise CloudJobError(
+                        f"Dataset ingestion failed; inspect {args['data']}{f': {reason}' if reason else ''}"
+                    )
+                client.datasets.update(
+                    owner, slug, metadata=(state.get("metadata") or {}) | {"ul_cloud_sha256": digest}
                 )
-            client.datasets.update(owner, slug, metadata=(state.get("metadata") or {}) | {"ul_cloud_sha256": digest})
-    args["model"] = (
-        upload_model(client, model, owner, project_slug) if local_model else (platform_model(client, model) or model)
-    )
-    body = {"owner": owner, "project": project_slug}
-    if name:
-        body |= {"model": slugify(name), "name": name}
-    target = client.models.create(body=body)
-    started = client.training.start(
-        model_id=target["id"], train_args=args, gpu_type=gpu_type, capture_dataset_version=capture
-    )
-    uri = f"ul://{target['owner']}/{target['project']}/{target['model']}"
-    print(f"Model: {uri}")
-    print(
-        f"GPU: {started['gpuType']} at ${started['estimatedCost']['pricePerHour']:.2f}/h, "
-        f"estimated {started['billing']['estimatedCostDisplay']}"
-    )
-    print(f"Run: {platform_url()}/{uri[5:]}")
-    if not watch:
-        print(f"Download: ul cloud download model={uri}")
-        return 0
-    return download_model(client, uri, cfg)
+        if checkpoint:
+            args["model"] = upload_model(client, checkpoint, owner, project_slug)
+        else:  # hosted official weights map to their public model; other official names stay bare for the worker
+            args["model"] = platform_model(client, model) or model
+        body = {"owner": owner, "project": project_slug}
+        if name:
+            body |= {"model": slugify(name), "name": name}
+        target = client.models.create(body=body)
+        started = client.training.start(
+            model_id=target["id"], train_args=args, gpu_type=gpu_type, capture_dataset_version=capture
+        )
+        uri = f"ul://{target['owner']}/{target['project']}/{target['model']}"
+        print(f"Model: {uri}")
+        print(
+            f"GPU: {started['gpuType']} at ${started['estimatedCost']['pricePerHour']:.2f}/h, "
+            f"estimated {started['billing']['estimatedCostDisplay']}"
+        )
+        print(f"Run: {platform_url()}/{uri[5:]}")
+        if not watch:
+            print(f"Download: ul cloud download model={uri}")
+            return 0
+        return download_model(client, uri, cfg)
 
 
 def prediction_result(image, path: str, prediction: dict, names: dict, task: str, args):
@@ -661,17 +664,21 @@ def prediction_result(image, path: str, prediction: dict, names: dict, task: str
             boxes = xyxyxyxy2xywhr(boxes)
         scores = np.array([[r["confidence"], r["class"]] for r in rows], dtype=np.float32).reshape(-1, 2)
         values["obb" if task == "obb" else "boxes"] = np.concatenate((boxes, scores), axis=1)
-        if any("segments" in r for r in rows):
+        if any((seg := r.get("segments")) and seg["x"] for r in rows):
             masks = np.zeros((len(rows), *image.shape[:2]), np.uint8)
             for i, r in enumerate(rows):
                 if (seg := r.get("segments")) and seg["x"]:
                     cv2.fillPoly(masks[i], [np.column_stack((seg["x"], seg["y"])).astype(np.int32)], 1)
             values["masks"] = masks
-        if first := next((kp for r in rows if (kp := r.get("keypoints"))), None):
-            dims = ("x", "y", "visible") if any("visible" in (r.get("keypoints") or {}) for r in rows) else ("x", "y")
+        if first := next((kp for r in rows if (kp := r.get("keypoints")) and kp["x"]), None):
+            dims = (
+                ("x", "y", "visible")
+                if any("visible" in kp for r in rows if (kp := r.get("keypoints")) and kp["x"])
+                else ("x", "y")
+            )
             kpts = np.zeros((len(rows), len(first["x"]), len(dims)), dtype=np.float32)
             for i, r in enumerate(rows):
-                if kp := r.get("keypoints"):
+                if (kp := r.get("keypoints")) and kp["x"]:
                     for j, k in enumerate(dims):
                         if k in kp:
                             kpts[i, :, j] = kp[k]
@@ -781,10 +788,8 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
     if export_id is not None and not model.startswith("ul://"):
         raise ValueError("export_id= requires the model URI printed by the original export")
     gpu_type, fmt = args.pop("gpu_type", NOT_GIVEN), args.pop("format", "torchscript")
-    check = ({"format": str(fmt)} if export_id is None else {}) | (
-        {"gpu_type": str(gpu_type)} if gpu_type is not NOT_GIVEN else {}
-    )
-    if check:  # before any upload or clone that a rejected export would leave behind
+    if export_id is None:  # before any upload or clone that a rejected export would leave behind
+        check = {"format": str(fmt)} | ({"gpu_type": str(gpu_type)} if gpu_type is not NOT_GIVEN else {})
         export_args = describe(client.exports.create)
         parse(check, {key: export_args[key] for key in check})
     hosted = platform_model(client, model)
@@ -793,7 +798,7 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
     if (
         export_id is None and hosted and uri.startswith("ul://ultralytics/")
     ):  # exports require your own copy of official weights
-        owner, slug = resolve_project(client, project)
+        owner, slug = resolve_project(client, project, skip_owner="ultralytics")
         if owner != "ultralytics":
             clone = client.models.clone(*uri[5:].split("/"), owner_body=owner, project_body=slug)
             uri = f"ul://{clone['owner']}/{clone['project']}/{clone['model']}"
@@ -866,22 +871,19 @@ CLOUD_COMMANDS = {"train": cloud_train, "predict": cloud_predict, "export": clou
 def dispatch(tokens: list[str]) -> int:
     """Execute one SDK operation, inferring only a missing resource-path owner."""
     tokens = list(tokens)
-    if (
-        tokens
-        and tokens[0] in CLOUD_COMMANDS
-        and (len(tokens) == 1 or any(token in {"help", "--help", "-h"} for token in tokens))
-    ):
-        print(inspect.getdoc(CLOUD_COMMANDS[tokens[0]]))
-        return 0
+    if tokens and tokens[0] in CLOUD_COMMANDS:
+        if len(tokens) == 1 or any(token in {"help", "--help", "-h"} for token in tokens):
+            print(inspect.getdoc(CLOUD_COMMANDS[tokens[0]]))
+            return 0
+        try:
+            with Platform(base_url=platform_url()) as client:
+                return CLOUD_COMMANDS[tokens[0]](client, tokens[1:])
+        except (AssertionError, SyntaxError, TypeError) as error:  # ultralytics reports invalid inputs this way
+            raise ValueError(error) from error
+        except ImportError as error:  # the installed ultralytics predates the helpers these workflows reuse
+            raise ValueError(f"{error}. Update it: pip install -U ultralytics") from error
     with ExitStack() as stack:
         client = stack.enter_context(Platform(base_url=platform_url()))
-        if tokens and tokens[0] in CLOUD_COMMANDS:
-            try:
-                return CLOUD_COMMANDS[tokens[0]](client, tokens[1:])
-            except (AssertionError, SyntaxError, TypeError) as error:  # ultralytics reports invalid inputs this way
-                raise ValueError(error) from error
-            except ImportError as error:  # the installed ultralytics predates the helpers these workflows reuse
-                raise ValueError(f"{error}. Update it: pip install -U ultralytics") from error
         resources = {
             name.replace("_", "-"): {
                 method.replace("_", "-"): member
