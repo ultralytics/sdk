@@ -274,6 +274,9 @@ def test_cloud_workflows(tmp_path, workflow):
         if workflow == "train":
             result = run("version")
             assert result.returncode == 0 and result.stdout.startswith("ultralytics-platform ")
+            assert (
+                run("cloud", "train", "model=missing.pt", "data=ul://jane/datasets/d").returncode == 2 and not requests
+            )
             result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
             assert result.returncode == 0, result.stderr
             assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
@@ -282,10 +285,75 @@ def test_cloud_workflows(tmp_path, workflow):
                 "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3, "cache": "ram"},
             }
             return
+        assert run("cloud", "export", "model=missing.pt", "format=onnx").returncode == 2 and not requests
+        assert run("cloud", "export", "model=ul://jane/p/m", "format=invalid").returncode == 2 and not requests
         result = run("cloud", "export", "model=ul://jane/p/m", "format=onnx", f"project={tmp_path / 'out'}", "plots")
         assert result.returncode == 0, result.stderr
         assert "ignores local options: plots" in result.stderr
         assert (tmp_path / "out" / "m.onnx").read_bytes() == b"onnx bytes"
         assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {}}
+        before = len(requests)
         result = run("cloud", "download", "model=ul://jane/p/m")
         assert result.returncode == 1 and "without a downloadable checkpoint" in result.stderr
+        assert [r[1] for r in requests[before:]].count(f"{API}/models/jane/p/m/training") == 1
+
+
+def test_audit_regressions(tmp_path, monkeypatch):
+    from ultralytics_platform import _auth, cli
+
+    xdg = tmp_path / "xdg" / "Ultralytics"
+    xdg.mkdir(parents=True)
+    (xdg / "settings.json").write_text(json.dumps({"api_key": "ul_xdg"}))
+    monkeypatch.delenv("YOLO_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg.parent))
+    monkeypatch.setattr(_auth.sys, "platform", "linux")
+    monkeypatch.setattr(_auth.Path, "home", lambda: (_ for _ in ()).throw(RuntimeError("no home")))
+    assert _auth.get_api_key() == "ul_xdg"
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    assert _auth.get_api_key() is None
+    if importlib.util.find_spec("ultralytics") is None:
+        return
+    monkeypatch.setenv("YOLO_CONFIG_DIR", str(tmp_path))  # isolate ultralytics settings before importing it
+    import base64
+    import types
+    import zipfile
+
+    import cv2
+    import numpy as np
+
+    img, spd = np.zeros((48, 64, 3), np.uint8), {"preprocess": 1.0, "inference": 1.0, "postprocess": 1.0}
+    args, box = types.SimpleNamespace(classes=None, max_det=300), {"y2": 32, "x2": 40, "y1": 8, "x1": 8}
+    assert cli.prediction_result(img, "a.jpg", {"results": [], "speed": spd}, {0: "c"}, "classify", args).probs is None
+    row = {"class": 0, "name": "c", "confidence": 0.9, "box": box}
+    res = cli.prediction_result(img, "a.jpg", {"results": [row], "speed": spd}, {0: "c"}, "detect", args)
+    assert res.boxes.xyxy.tolist() == [[8.0, 8.0, 40.0, 32.0]]
+    seg = [row, row | {"segments": {"x": [1, 20, 20], "y": [1, 1, 20]}}]
+    assert cli.prediction_result(
+        img, "a.jpg", {"results": seg, "speed": spd}, {0: "c"}, "segment", args
+    ).masks.data.shape == (2, 48, 64)
+    pose = [row, row | {"keypoints": {"x": [5, 10], "y": [5, 10], "visible": [0.9, 0.8]}}]
+    assert cli.prediction_result(
+        img, "a.jpg", {"results": pose, "speed": spd}, {0: "c"}, "pose", args
+    ).keypoints.data.shape == (2, 2, 3)
+    _, png = cv2.imencode(".png", np.ones((24, 32), np.uint8))
+    sem = {
+        "results": [],
+        "speed": spd,
+        "semantic_mask": {"shape": [24, 32], "encoding": "png", "data": base64.b64encode(png.tobytes()).decode()},
+    }
+    assert cli.prediction_result(img, "a.jpg", sem, {1: "c"}, "semantic", args).plot().shape == (48, 64, 3)
+
+    ds = tmp_path / "yml_ds"
+    for split in ("train", "val"):
+        (ds / "images" / split).mkdir(parents=True)
+        (ds / "labels" / split).mkdir(parents=True)
+        cv2.imwrite(str(ds / "images" / split / "0.jpg"), img)
+        (ds / "labels" / split / "0.txt").write_text("0 0.5 0.5 0.2 0.2\n")
+    (ds / "data.yml").write_text("train: images/train\nval: images/val\nnames: {0: cat}\n")
+    name, archive, yaml_data, files = cli.dataset_files(ds, None)
+    assert name == "yml_ds" and archive is None and yaml_data is not None and len(files) == 4
+    zip_out = tmp_path / "out.zip"
+    assert cli.dataset_digest(files, zip_out) == cli.dataset_digest(files, None) == cli.dataset_digest(zip_out)
+    with zipfile.ZipFile(zip_out) as zf:
+        assert zf.testzip() is None
+    assert cli.yolo_args(["export_id=67012345678901234567e123"], "export_id")["export_id"] == "67012345678901234567e123"
