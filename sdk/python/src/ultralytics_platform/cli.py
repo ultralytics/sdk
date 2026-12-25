@@ -363,6 +363,7 @@ def upload_model(client: Platform, path: Path, owner: str, project: str) -> str:
                 return file_digest(file, lambda: md5(usedforsecurity=False)).hexdigest()
             parts = [md5(part, usedforsecurity=False).digest() for part in iter(lambda: file.read(8 << 20), b"")]
             return f"{md5(b''.join(parts), usedforsecurity=False).hexdigest()}-{len(parts)}"
+
     for m in client.models.list(owner, project, limit=100)["models"]:
         if re.fullmatch(rf"{slug}(-\d+)?", m["model"]) and (m.get("file") or {}).get("size") == size:
             for remote in client.models.files(owner, project, m["model"])["files"]:

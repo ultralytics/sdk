@@ -27,14 +27,28 @@ from urllib.request import Request, urlopen
 from . import NOT_GIVEN, APIConnectionError, APIError, NotGiven, Platform
 from ._cli_metadata import MULTIPART_FILES
 
-JSON_TYPES = {type(None): "null", bool: "boolean", int: "integer", float: "number", str: "string", list: "array"}
+JSON_TYPES = {
+    type(None): "null",
+    bool: "boolean",
+    int: "integer",
+    float: "number",
+    str: "string",
+    list: "array",
+}
 JSON_TYPES |= {dict: "object", Sequence: "array"}
-OFFICIAL_FAMILIES = ("yolo26", "yolo11", "yolov8", "yolov5")  # public ultralytics/<family> projects on Platform
+OFFICIAL_FAMILIES = (
+    "yolo26",
+    "yolo11",
+    "yolov8",
+    "yolov5",
+)  # public ultralytics/<family> projects on Platform
 
 
 def platform_url() -> str:
     """Platform origin, read per invocation so ULTRALYTICS_PLATFORM_URL applies after import."""
-    return os.getenv("ULTRALYTICS_PLATFORM_URL", "https://platform.ultralytics.com").rstrip("/")
+    return os.getenv(
+        "ULTRALYTICS_PLATFORM_URL", "https://platform.ultralytics.com"
+    ).rstrip("/")
 
 
 def kinds(annotation: Any) -> tuple[set[str], list | None]:
@@ -52,7 +66,9 @@ def kinds(annotation: Any) -> tuple[set[str], list | None]:
         parts = [kinds(member) for member in members]
         if any(not part[0] for part in parts):
             return set(), None
-        literal = all(get_origin(member) is Literal or member is type(None) for member in members)
+        literal = all(
+            get_origin(member) is Literal or member is type(None) for member in members
+        )
         return set().union(*(part[0] for part in parts)), [
             v for _, c in parts for v in c or [None]
         ] if literal else None
@@ -101,7 +117,9 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
     stdin_used = False
     for name, text in raw.items():
         if name not in arguments:
-            raise ValueError(f"unknown argument: {name}. Valid arguments: {', '.join(arguments)}")
+            raise ValueError(
+                f"unknown argument: {name}. Valid arguments: {', '.join(arguments)}"
+            )
         arg = arguments[name]
         kinds_ = {"string"} if "binary" in arg["types"] else arg["types"]
         if text is None:
@@ -115,9 +133,15 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
                         raise ValueError("stdin can supply only one input")
                     stdin_used = True
                     buffer = getattr(sys.stdin, "buffer", None)
-                    text = buffer.read().decode("utf-8-sig") if buffer else sys.stdin.read().removeprefix("\ufeff")
+                    text = (
+                        buffer.read().decode("utf-8-sig")
+                        if buffer
+                        else sys.stdin.read().removeprefix("\ufeff")
+                    )
                 else:
-                    text = Path(os.path.expanduser(text[1:])).read_text(encoding="utf-8-sig")
+                    text = Path(os.path.expanduser(text[1:])).read_text(
+                        encoding="utf-8-sig"
+                    )
             except (OSError, UnicodeDecodeError) as error:
                 raise ValueError(f"{name}: cannot read JSON input") from error
         expected = "|".join(sorted(kinds_)) or "JSON"
@@ -135,26 +159,42 @@ def parse(raw: dict[str, str | None], arguments: dict[str, dict]) -> dict:
             else:
                 value = json.loads(text)
         except ValueError as error:
-            raise ValueError(f"{name}: expected {expected}; objects and arrays require valid JSON") from error
+            raise ValueError(
+                f"{name}: expected {expected}; objects and arrays require valid JSON"
+            ) from error
         actual = JSON_TYPES.get(type(value))
-        if kinds_ and actual not in kinds_ and not (actual == "integer" and "number" in kinds_):
+        if (
+            kinds_
+            and actual not in kinds_
+            and not (actual == "integer" and "number" in kinds_)
+        ):
             raise ValueError(f"{name}: expected {expected}")
         if arg["choices"] is not None and value not in arg["choices"]:
             raise ValueError(f"{name}: choose one of {json.dumps(arg['choices'])}")
         result[name] = value
     missing = [
-        n for n, a in arguments.items() if a["required"] and n not in result and not (a["path"] and n == "owner")
+        n
+        for n, a in arguments.items()
+        if a["required"] and n not in result and not (a["path"] and n == "owner")
     ]
     if missing:
         raise ValueError(f"missing arguments: {', '.join(missing)}")
     return result
 
 
-def open_inputs(values: dict, arguments: dict[str, dict], files: list[str], stack: ExitStack) -> dict:
+def open_inputs(
+    values: dict, arguments: dict[str, dict], files: list[str], stack: ExitStack
+) -> dict:
     """Open binary arguments and the multipart body fields the generator identified as binary."""
-    fields = [(values, name) for name, arg in arguments.items() if "binary" in arg["types"] and name in values]
+    fields = [
+        (values, name)
+        for name, arg in arguments.items()
+        if "binary" in arg["types"] and name in values
+    ]
     fields += [
-        (values["body"], field) for field in files if isinstance(values.get("body"), dict) and field in values["body"]
+        (values["body"], field)
+        for field in files
+        if isinstance(values.get("body"), dict) and field in values["body"]
     ]
     for container, key in fields:
         value = container[key]
@@ -188,9 +228,13 @@ def defaults(methods: dict[str, Any]) -> dict[str, list[str]]:
         return {}
     result = {"list": []}
     if "retrieve" in methods:
-        parents = {name for name, arg in describe(methods["list"]).items() if arg["path"]}
+        parents = {
+            name for name, arg in describe(methods["list"]).items() if arg["path"]
+        }
         identifiers = [
-            name for name, arg in describe(methods["retrieve"]).items() if arg["path"] and name not in parents
+            name
+            for name, arg in describe(methods["retrieve"]).items()
+            if arg["path"] and name not in parents
         ]
         if identifiers:
             result["retrieve"] = identifiers
@@ -206,21 +250,39 @@ def yolo_args(tokens: list[str], *extra: str) -> dict:
     raw = assignments(tokens)
     args = YAML.load(Path(raw.pop("cfg")).expanduser()) if raw.get("cfg") else {}
     for key, value in raw.items():
-        args[key] = (value or "") if key == "export_id" else (True if value is None else smart_value(value))
+        args[key] = (
+            (value or "")
+            if key == "export_id"
+            else (True if value is None else smart_value(value))
+        )
     if unknown := set(args) - set(DEFAULT_CFG_DICT) - {"gpu_type", "save_dir", *extra}:
         raise ValueError(f"Unknown YOLO arguments: {', '.join(sorted(unknown))}")
-    args = {key: value for key, value in args.items() if value is not None}  # null means unset, as in default.yaml
+    args = {
+        key: value for key, value in args.items() if value is not None
+    }  # null means unset, as in default.yaml
     for key in args.keys() & {"project", "name", "save_dir"}:
         args[key] = str(args[key])
-    for value in (str(args[key]) for key in args.keys() & {"model", "data"}):  # ultralytics' rule, before any request
-        if value.startswith("ul://") and (len(parts := value[5:].split("/")) != 3 or not all(parts)):
-            raise ValueError(f"Invalid Platform URI: {value}. Use ul://owner/project/model or ul://owner/datasets/name")
-    if "model" in args and not str(args["model"]).startswith("ul://"):  # URIs may end in a stem
-        args["model"] = str(check_model_file_from_stem(str(args["model"])))  # yolo26n -> yolo26n.pt, as YOLO does
+    for value in (
+        str(args[key]) for key in args.keys() & {"model", "data"}
+    ):  # ultralytics' rule, before any request
+        if value.startswith("ul://") and (
+            len(parts := value[5:].split("/")) != 3 or not all(parts)
+        ):
+            raise ValueError(
+                f"Invalid Platform URI: {value}. Use ul://owner/project/model or ul://owner/datasets/name"
+            )
+    if "model" in args and not str(args["model"]).startswith(
+        "ul://"
+    ):  # URIs may end in a stem
+        args["model"] = str(
+            check_model_file_from_stem(str(args["model"]))
+        )  # yolo26n -> yolo26n.pt, as YOLO does
     return args
 
 
-def resolve_project(client: Platform, project: str | None, *, skip_owner: str | None = None) -> tuple[str, str]:
+def resolve_project(
+    client: Platform, project: str | None, *, skip_owner: str | None = None
+) -> tuple[str, str]:
     """Return the owner and slug of an existing project, creating the private cloud-training default.
 
     project= names the same Platform project as in local training: a local path names it by its last folder, an existing
@@ -229,26 +291,42 @@ def resolve_project(client: Platform, project: str | None, *, skip_owner: str | 
     from ultralytics.utils.callbacks.platform import _get_project_name, slugify
 
     owner = client.account.summary()["username"]
-    named = _get_project_name(types.SimpleNamespace(args=types.SimpleNamespace(project=project, name=None)))[0]
+    named = _get_project_name(
+        types.SimpleNamespace(args=types.SimpleNamespace(project=project, name=None))
+    )[0]
     prefix, slash, path = named.partition("/")
-    slug = slugify(path.replace("/", "-") if slash else prefix) if project else "cloud-training"
+    slug = (
+        slugify(path.replace("/", "-") if slash else prefix)
+        if project
+        else "cloud-training"
+    )
     if not slug:
         raise ValueError(f"project= has no project name: {project}")
     if slash and prefix and prefix.lower() != owner.lower():
         try:
             owner = client.account.profile(username=prefix.lower())["user"]["username"]
         except APIError as error:
-            if error.status_code not in {400, 404}:  # not a username: a local directory, as in local training
+            if error.status_code not in {
+                400,
+                404,
+            }:  # not a username: a local directory, as in local training
                 raise
     if owner == skip_owner:
         return owner, slug
     try:
-        if client.projects.retrieve(owner, slug)["project"]["visibility"] != "private" and project is None:
-            raise ValueError("Project cloud-training is public; pass project= or make it private")
+        if (
+            client.projects.retrieve(owner, slug)["project"]["visibility"] != "private"
+            and project is None
+        ):
+            raise ValueError(
+                "Project cloud-training is public; pass project= or make it private"
+            )
     except APIError as error:
         if error.status_code != 404:
             raise
-        slug = client.projects.create(owner=owner, project=slug, name=slug, visibility="private")["project"]
+        slug = client.projects.create(
+            owner=owner, project=slug, name=slug, visibility="private"
+        )["project"]
     return owner, slug
 
 
@@ -259,7 +337,13 @@ def upload_parts(path: Path, multipart: dict) -> list[dict]:
     from ultralytics.utils import TQDM
 
     size, step = path.stat().st_size, multipart["partSize"]
-    bar = TQDM(total=size, desc=f"Uploading {path.name}", unit="B", unit_scale=True, unit_divisor=1024)
+    bar = TQDM(
+        total=size,
+        desc=f"Uploading {path.name}",
+        unit="B",
+        unit_scale=True,
+        unit_divisor=1024,
+    )
 
     def put(part: dict) -> dict:
         start = (part["partNumber"] - 1) * step
@@ -271,26 +355,40 @@ def upload_parts(path: Path, multipart: dict) -> list[dict]:
                 nonlocal sent
                 with path.open("rb") as file:
                     file.seek(start)
-                    while sent < length and (chunk := file.read(min(1 << 20, length - sent))):
+                    while sent < length and (
+                        chunk := file.read(min(1 << 20, length - sent))
+                    ):
                         sent += len(chunk)
                         bar.update(len(chunk))
                         yield chunk
 
-            request = Request(part["url"], data=chunks(), headers={"Content-Length": str(length)}, method="PUT")
+            request = Request(
+                part["url"],
+                data=chunks(),
+                headers={"Content-Length": str(length)},
+                method="PUT",
+            )
             try:
                 with urlopen(request, timeout=600) as response:
-                    return {"partNumber": part["partNumber"], "etag": response.headers["ETag"]}
+                    return {
+                        "partNumber": part["partNumber"],
+                        "etag": response.headers["ETag"],
+                    }
             except OSError as error:  # HTTP errors, resets, and timeouts
                 bar.update(-sent)
                 if attempt == 2:
-                    raise OSError(f"Upload failed: {path.name} part {part['partNumber']}: {error}") from error
+                    raise OSError(
+                        f"Upload failed: {path.name} part {part['partNumber']}: {error}"
+                    ) from error
                 time.sleep(2 ** (attempt + 1))
 
     pool = ThreadPoolExecutor(4)
     try:
         return list(pool.map(put, multipart["parts"]))
     finally:
-        pool.shutdown(cancel_futures=True)  # a failed part stops the parts not yet started
+        pool.shutdown(
+            cancel_futures=True
+        )  # a failed part stops the parts not yet started
         bar.close()
 
 
@@ -311,10 +409,16 @@ def upload_file(client: Platform, path: Path, asset_type: str, asset_id: str) ->
         }
     )
     if multipart := signed.get("multipart"):
-        client.upload.complete(session_id=signed["sessionId"], parts=upload_parts(path, multipart))
+        client.upload.complete(
+            session_id=signed["sessionId"], parts=upload_parts(path, multipart)
+        )
         return signed["sessionId"]
-    if not safe_upload(path, signed["uploadUrl"], headers=signed.get("headers"), progress=True):
-        raise OSError(f"Upload failed: {path.name}")  # reported with its message, like failed downloads
+    if not safe_upload(
+        path, signed["uploadUrl"], headers=signed.get("headers"), progress=True
+    ):
+        raise OSError(
+            f"Upload failed: {path.name}"
+        )  # reported with its message, like failed downloads
     client.upload.complete(session_id=signed["sessionId"])
     return signed["sessionId"]
 
@@ -326,9 +430,13 @@ def platform_model(client: Platform, model: Any) -> str | None:
     model = str(model)
     if model.startswith("ul://"):
         return model
-    if Path(model).is_file():  # a local file wins over same-named official weights, as in local YOLO
+    if Path(
+        model
+    ).is_file():  # a local file wins over same-named official weights, as in local YOLO
         return None
-    if model in GITHUB_ASSETS_NAMES and (family := next((f for f in OFFICIAL_FAMILIES if model.startswith(f)), None)):
+    if model in GITHUB_ASSETS_NAMES and (
+        family := next((f for f in OFFICIAL_FAMILIES if model.startswith(f)), None)
+    ):
         try:  # Platform hosts only part of each family, e.g. not the -world or -oiv7 weights
             client.models.retrieve("ultralytics", family, Path(model).stem)
             return f"ul://ultralytics/{family}/{Path(model).stem}"
@@ -361,18 +469,34 @@ def upload_model(client: Platform, path: Path, owner: str, project: str) -> str:
         with path.open("rb") as file:
             if not multipart:
                 return file_digest(file, lambda: md5(usedforsecurity=False)).hexdigest()
-            parts = [md5(part, usedforsecurity=False).digest() for part in iter(lambda: file.read(8 << 20), b"")]
+            parts = [
+                md5(part, usedforsecurity=False).digest()
+                for part in iter(lambda: file.read(8 << 20), b"")
+            ]
             return f"{md5(b''.join(parts), usedforsecurity=False).hexdigest()}-{len(parts)}"
+
     for m in client.models.list(owner, project, limit=100)["models"]:
-        if re.fullmatch(rf"{slug}(-\d+)?", m["model"]) and (m.get("file") or {}).get("size") == size:
+        if (
+            re.fullmatch(rf"{slug}(-\d+)?", m["model"])
+            and (m.get("file") or {}).get("size") == size
+        ):
             for remote in client.models.files(owner, project, m["model"])["files"]:
-                with urlopen(Request(remote["downloadUrl"], headers={"Range": "bytes=0-0"}), timeout=30) as response:
+                with urlopen(
+                    Request(remote["downloadUrl"], headers={"Range": "bytes=0-0"}),
+                    timeout=30,
+                ) as response:
                     etag = response.headers.get("ETag", "").strip('"')
                     if etag and etag == digest("-" in etag):
                         uri = f"ul://{owner}/{project}/{m['model']}"
                         print(f"Model: {uri} (reused)")
                         return uri
-    body = {"owner": owner, "project": project, "model": slug, "name": path.stem, "task": YOLO(path).task}
+    body = {
+        "owner": owner,
+        "project": project,
+        "model": slug,
+        "name": path.stem,
+        "task": YOLO(path).task,
+    }
     created = client.models.create(body=body)
     upload_file(client, path, "models", created["id"])
     uri = f"ul://{created['owner']}/{created['project']}/{created['model']}"
@@ -380,7 +504,9 @@ def upload_model(client: Platform, path: Path, owner: str, project: str) -> str:
     return uri
 
 
-def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, dict | None, list[tuple[Path, str]]]:
+def dataset_files(
+    dataset: Path, task: str | None
+) -> tuple[str, Path | None, dict | None, list[tuple[Path, str]]]:
     """Validate a local dataset and return its name, existing archive (if any), rewritten YAML data, and files.
 
     Existing archives pass through. A directory without a YAML is a classification dataset of class folders.
@@ -393,36 +519,72 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
         return source.stem, source, None, []
     task = task or (
         "classify"
-        if source.is_dir() and not any(f.endswith((".yaml", ".yml")) for _, _, files in os.walk(source) for f in files)
+        if source.is_dir()
+        and not any(
+            f.endswith((".yaml", ".yml"))
+            for _, _, files in os.walk(source)
+            for f in files
+        )
         else "detect"
     )
     yaml_data = None
     if task == "classify":
-        root, directories = source, [source / split for split in ("train", "val", "test")]
-        if not (source / "train").is_dir() or not any((source / split).is_dir() for split in ("val", "test")):
-            raise ValueError("Classification data requires train/ and val/ or test/ class directories")
+        root, directories = (
+            source,
+            [source / split for split in ("train", "val", "test")],
+        )
+        if not (source / "train").is_dir() or not any(
+            (source / split).is_dir() for split in ("val", "test")
+        ):
+            raise ValueError(
+                "Classification data requires train/ and val/ or test/ class directories"
+            )
     else:
         yaml_file = find_dataset_yaml(source) if source.is_dir() else source
         if yaml_file.suffix.lower() not in {".yaml", ".yml"}:
-            raise ValueError("Local data must be a dataset YAML, directory, ZIP, or TAR archive")
+            raise ValueError(
+                "Local data must be a dataset YAML, directory, ZIP, or TAR archive"
+            )
         data = check_det_dataset(str(yaml_file), autodownload=False)
         # declared paths keep symlinked splits under root; abspath also anchors a relative path: key
         root, declared = Path(os.path.abspath(data["path"])), YAML.load(yaml_file)
-        declared.setdefault("val", declared.pop("validation", None))  # the alias check_det_dataset renames
-        listed = {key: declared[key] for key in ("train", "val", "test") if declared.get(key)}
-        items = [value for item in listed.values() for value in (item if isinstance(item, list) else [item])]
+        declared.setdefault(
+            "val", declared.pop("validation", None)
+        )  # the alias check_det_dataset renames
+        listed = {
+            key: declared[key] for key in ("train", "val", "test") if declared.get(key)
+        }
+        items = [
+            value
+            for item in listed.values()
+            for value in (item if isinstance(item, list) else [item])
+        ]
         splits = [Path(os.path.abspath(root / value)) for value in items]
         splits = [  # an absent '../' value resolves back under root, as check_det_dataset does for Roboflow exports
-            s if s.exists() or not v.startswith("../") else Path(os.path.abspath(root / v[3:]))
+            s
+            if s.exists() or not v.startswith("../")
+            else Path(os.path.abspath(root / v[3:]))
             for v, s in zip(items, splits)
         ]
         if not all(split.is_dir() and split.is_relative_to(root) for split in splits):
-            raise ValueError("Cloud uploads require split directories under the dataset root, not image lists")
+            raise ValueError(
+                "Cloud uploads require split directories under the dataset root, not image lists"
+            )
         # archive members are relative to root, so absolute or ../ split values are rewritten to match
-        relative = {value: split.relative_to(root).as_posix() for value, split in zip(items, splits)}
-        declared |= {k: [relative[v] for v in i] if isinstance(i, list) else relative[i] for k, i in listed.items()}
+        relative = {
+            value: split.relative_to(root).as_posix()
+            for value, split in zip(items, splits)
+        }
+        declared |= {
+            k: [relative[v] for v in i] if isinstance(i, list) else relative[i]
+            for k, i in listed.items()
+        }
         yaml_data = {key: value for key, value in declared.items() if key != "path"}
-        siblings = ("labels", data.get("masks_dir") or "masks", "depth")  # YOLO mirrors images/ per split
+        siblings = (
+            "labels",
+            data.get("masks_dir") or "masks",
+            "depth",
+        )  # YOLO mirrors images/ per split
         directories = {
             *splits,
             *(  # only below root, so an images/ component of the root itself is kept
@@ -434,7 +596,9 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
         }
     allowed, seen = IMG_FORMATS | {"txt", "npy"}, {}
     for directory in directories:
-        if not directory.is_dir() or any(part.startswith(".") for part in directory.relative_to(root).parts):
+        if not directory.is_dir() or any(
+            part.startswith(".") for part in directory.relative_to(root).parts
+        ):
             continue
         for current, dirs, names in os.walk(directory):
             dirs[:] = [d for d in dirs if not d.startswith(".")]
@@ -449,7 +613,9 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
     return root.name, None, yaml_data, [(seen[arc], arc) for arc in sorted(seen)]
 
 
-def dataset_digest(source: Path | list[tuple[Path, str]], destination: Path | None = None) -> str:
+def dataset_digest(
+    source: Path | list[tuple[Path, str]], destination: Path | None = None
+) -> str:
     """Hash an existing archive or dataset files in one pass, writing a ZIP to destination only when uploading."""
 
     def digest_stream(stream) -> bytes:
@@ -457,13 +623,23 @@ def dataset_digest(source: Path | list[tuple[Path, str]], destination: Path | No
             return file_digest(stream, sha256).digest()
 
     if isinstance(source, Path):
-        if zipfile.is_zipfile(source):  # names and contents: repacks, copies and checkouts change only dates
+        if zipfile.is_zipfile(
+            source
+        ):  # names and contents: repacks, copies and checkouts change only dates
             with zipfile.ZipFile(source) as zf:
-                members = [(i.filename, digest_stream(zf.open(i))) for i in zf.infolist() if not i.is_dir()]
+                members = [
+                    (i.filename, digest_stream(zf.open(i)))
+                    for i in zf.infolist()
+                    if not i.is_dir()
+                ]
         else:
             with TarFile.open(source) as tar:
                 members = [
-                    (m.name, m.linkname, digest_stream(tar.extractfile(m)) if m.isfile() else b"")
+                    (
+                        m.name,
+                        m.linkname,
+                        digest_stream(tar.extractfile(m)) if m.isfile() else b"",
+                    )
                     for m in tar
                     if not m.isdir()
                 ]
@@ -476,14 +652,20 @@ def dataset_digest(source: Path | list[tuple[Path, str]], destination: Path | No
             for file, arc in source:
                 info = zipfile.ZipInfo.from_file(file, arc)
                 # deflate only formats that may be uncompressed; JPEG, PNG, WebP and the like are stored as is
-                info.compress_type = zipfile.ZIP_DEFLATED if file.suffix[1:].lower() in deflate else zipfile.ZIP_STORED
+                info.compress_type = (
+                    zipfile.ZIP_DEFLATED
+                    if file.suffix[1:].lower() in deflate
+                    else zipfile.ZIP_STORED
+                )
                 h = sha256()
                 with file.open("rb") as src, out.open(info, "w") as dst:
                     while chunk := src.read(1 << 20):
                         h.update(chunk)
                         dst.write(chunk)
                 members.append((arc, h.digest()))
-    return sha256(repr(sorted(members, key=lambda m: str(PurePosixPath(m[0])))).encode()).hexdigest()
+    return sha256(
+        repr(sorted(members, key=lambda m: str(PurePosixPath(m[0])))).encode()
+    ).hexdigest()
 
 
 class CloudJobError(Exception):
@@ -495,7 +677,9 @@ def wait_job(fetch, initial: Any = NOT_GIVEN) -> dict:
     from ultralytics.utils.tqdm import TQDM, is_noninteractive_console
 
     active = {"pending", "untrained", "queued", "starting", "running"}
-    plain = is_noninteractive_console()  # CI consoles get one line per epoch; a bar there would print only on close
+    plain = (
+        is_noninteractive_console()
+    )  # CI consoles get one line per epoch; a bar there would print only on close
     bar = last = None
     try:
         while True:
@@ -504,7 +688,9 @@ def wait_job(fetch, initial: Any = NOT_GIVEN) -> dict:
             if job is None:
                 raise CloudJobError("Cloud job is no longer available")
             progress = job.get("progress") or {}
-            if progress.get("totalEpochs") and (bar or job["status"] in active):  # epoch bar, drawn at 0 right away
+            if progress.get("totalEpochs") and (
+                bar or job["status"] in active
+            ):  # epoch bar, drawn at 0 right away
                 epoch = progress["currentEpoch"]
                 if bar is None:
                     seen = epoch
@@ -516,13 +702,19 @@ def wait_job(fetch, initial: Any = NOT_GIVEN) -> dict:
                         mininterval=0,  # the default interval would hide the empty bar until the first epoch finishes
                         disable=plain or None,
                     )
-                if epoch > seen:  # update only on epoch changes so the rate stays accurate
+                if (
+                    epoch > seen
+                ):  # update only on epoch changes so the rate stays accurate
                     bar.update(epoch - seen)
                     seen = epoch
-                if plain and epoch != last:  # the disabled bar prints nothing: report each epoch, the first included
+                if (
+                    plain and epoch != last
+                ):  # the disabled bar prints nothing: report each epoch, the first included
                     print(f"Epoch {epoch}/{progress['totalEpochs']}", flush=True)
                     last = epoch
-            elif job["status"] in active and job["status"] != last:  # terminal statuses speak through what follows
+            elif (
+                job["status"] in active and job["status"] != last
+            ):  # terminal statuses speak through what follows
                 print(f"{job['status'].capitalize()}...", flush=True)
                 last = job["status"]
             if job["status"] not in active:
@@ -533,7 +725,9 @@ def wait_job(fetch, initial: Any = NOT_GIVEN) -> dict:
             bar.close()  # also on Ctrl-C, so the interruption message starts on its own line
     if job["status"] != "completed":
         reason = (job.get("error") or {}).get("message")
-        raise CloudJobError(f"Cloud job {job['status']}{f': {reason}' if reason else ''}")
+        raise CloudJobError(
+            f"Cloud job {job['status']}{f': {reason}' if reason else ''}"
+        )
     return job
 
 
@@ -565,7 +759,9 @@ def download_model(client: Platform, uri: str, cfg, *, initial: Any = NOT_GIVEN)
         files = client.models.files(*model_path)["files"]
         if not files:
             raise CloudJobError("Training completed without a downloadable checkpoint")
-        checkpoint = YOLO(download_file(files[0]["downloadUrl"], directory / "weights" / "best.pt")).ckpt
+        checkpoint = YOLO(
+            download_file(files[0]["downloadUrl"], directory / "weights" / "best.pt")
+        ).ckpt
         if train_args := checkpoint.get("train_args"):
             YAML.save(directory / "args.yaml", train_args)
         if results := checkpoint.get("train_results"):
@@ -574,8 +770,13 @@ def download_model(client: Platform, uri: str, cfg, *, initial: Any = NOT_GIVEN)
                 writer.writerow(results)
                 writer.writerows(zip(*results.values()))
         directory.joinpath("results.json").write_text(json.dumps(job, indent=2))
-    except KeyboardInterrupt:  # the remote job is unaffected; every step above can be redone with this command
-        print(f"Interrupted; run `ul cloud download model={uri}` to resume once training completes", file=sys.stderr)
+    except (
+        KeyboardInterrupt
+    ):  # the remote job is unaffected; every step above can be redone with this command
+        print(
+            f"Interrupted; run `ul cloud download model={uri}` to resume once training completes",
+            file=sys.stderr,
+        )
         return 130
     return 0
 
@@ -594,30 +795,55 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
 
     args = yolo_args(tokens, "watch", "capture_dataset_version")
     if not isinstance(args.get("data"), str) or not args["data"]:
-        raise ValueError("data= is required: use a Platform dataset URI or local dataset")
+        raise ValueError(
+            "data= is required: use a Platform dataset URI or local dataset"
+        )
     args.setdefault("model", TASK2MODEL.get(args.get("task"), "yolo26n.pt"))
     args.setdefault("epochs", DEFAULT_CFG_DICT["epochs"])
-    cfg = get_cfg(DEFAULT_CFG_DICT | args | {"mode": "train"})  # validate local-only arguments before the paid job
-    gpu_type, project, name = args.pop("gpu_type", NOT_GIVEN), args.pop("project", None), args.pop("name", None)
-    watch, capture = args.pop("watch", False), args.pop("capture_dataset_version", NOT_GIVEN)
-    if not isinstance(watch, bool) or (capture is not NOT_GIVEN and not isinstance(capture, bool)):
+    cfg = get_cfg(
+        DEFAULT_CFG_DICT | args | {"mode": "train"}
+    )  # validate local-only arguments before the paid job
+    gpu_type, project, name = (
+        args.pop("gpu_type", NOT_GIVEN),
+        args.pop("project", None),
+        args.pop("name", None),
+    )
+    watch, capture = (
+        args.pop("watch", False),
+        args.pop("capture_dataset_version", NOT_GIVEN),
+    )
+    if not isinstance(watch, bool) or (
+        capture is not NOT_GIVEN and not isinstance(capture, bool)
+    ):
         raise ValueError("watch and capture_dataset_version must be True or False")
     if name and not slugify(name):
         raise ValueError(f"name= has no model name: {name}")
-    if gpu_type is not NOT_GIVEN:  # before any upload or resource that a rejected start would leave behind
-        parse({"gpu_type": str(gpu_type)}, {"gpu_type": describe(client.training.start)["gpu_type"]})
-    for key in ("device", "exist_ok", "save_dir"):  # local-only arguments; the worker assigns its own GPU
+    if (
+        gpu_type is not NOT_GIVEN
+    ):  # before any upload or resource that a rejected start would leave behind
+        parse(
+            {"gpu_type": str(gpu_type)},
+            {"gpu_type": describe(client.training.start)["gpu_type"]},
+        )
+    for key in (
+        "device",
+        "exist_ok",
+        "save_dir",
+    ):  # local-only arguments; the worker assigns its own GPU
         args.pop(key, None)
     if "cache" in args and not isinstance(args["cache"], str):
         args["cache"] = "ram" if args["cache"] else "false"
     model = args["model"]
     checkpoint = (
         local_checkpoint(model)
-        if Path(model).expanduser().is_file() or not (model.startswith("ul://") or model in GITHUB_ASSETS_NAMES)
+        if Path(model).expanduser().is_file()
+        or not (model.startswith("ul://") or model in GITHUB_ASSETS_NAMES)
         else None
     )
     local_data = Path(args["data"]).expanduser()
-    if not local_data.exists():  # ul:// URIs and built-in names such as coco8.yaml are resolved by Platform
+    if (
+        not local_data.exists()
+    ):  # ul:// URIs and built-in names such as coco8.yaml are resolved by Platform
         local_data = None
     prepared = dataset_files(local_data, args.get("task")) if local_data else None
     owner, project_slug = resolve_project(client, project)
@@ -631,7 +857,11 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
             except APIError as error:
                 if error.status_code != 404:
                     raise
-            expected = (existing.get("metadata") or {}).get("ul_cloud_sha256") if existing else None
+            expected = (
+                (existing.get("metadata") or {}).get("ul_cloud_sha256")
+                if existing
+                else None
+            )
             mismatch = f"{uri} exists but is not a ready upload of this data; pass data={uri} or rename it"
             if existing and (existing.get("status") != "ready" or not expected):
                 raise ValueError(mismatch)
@@ -641,23 +871,35 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
                 yaml_path = Path(temporary) / "data.yaml"
                 YAML.save(yaml_path, yaml_data)
                 files = [(yaml_path, "data.yaml"), *files]
-            target_zip = None if existing or archive else Path(temporary) / f"{ds_name}.zip"
+            target_zip = (
+                None if existing or archive else Path(temporary) / f"{ds_name}.zip"
+            )
             digest = dataset_digest(archive or files, target_zip)
             if existing and digest != expected:
                 raise ValueError(mismatch)
-            print(f"Dataset: {uri} ({'reused; Platform edits since its upload are kept' if existing else 'uploading'})")
+            print(
+                f"Dataset: {uri} ({'reused; Platform edits since its upload are kept' if existing else 'uploading'})"
+            )
             if not existing:
                 dataset = client.datasets.create(  # Platform infers the task from the labels during ingest
                     owner=owner, dataset=slug, name=ds_name, visibility="private"
                 )
-                session = upload_file(client, archive or target_zip, "datasets", dataset["id"])
+                session = upload_file(
+                    client, archive or target_zip, "datasets", dataset["id"]
+                )
                 if target_zip:
-                    target_zip.unlink(missing_ok=True)  # free temp archive before ingest polling and watch
-                client.datasets.ingest(dataset["owner"], dataset["dataset"], body={"sessionId": session})
+                    target_zip.unlink(
+                        missing_ok=True
+                    )  # free temp archive before ingest polling and watch
+                client.datasets.ingest(
+                    dataset["owner"], dataset["dataset"], body={"sessionId": session}
+                )
                 state = {"status": "processing"}
                 while state.get("status") == "processing":
                     time.sleep(2)
-                    state = client.datasets.retrieve(dataset["owner"], dataset["dataset"])["dataset"]
+                    state = client.datasets.retrieve(
+                        dataset["owner"], dataset["dataset"]
+                    )["dataset"]
                 if state.get("status") == "failed":
                     err = state.get("processingError")
                     reason = err.get("message") if isinstance(err, dict) else err
@@ -665,7 +907,10 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
                         f"Dataset ingestion failed; inspect {args['data']}{f': {reason}' if reason else ''}"
                     )
                 client.datasets.update(
-                    owner, slug, metadata=(state.get("metadata") or {}) | {"ul_cloud_sha256": digest}
+                    owner,
+                    slug,
+                    metadata=(state.get("metadata") or {})
+                    | {"ul_cloud_sha256": digest},
                 )
         if checkpoint:
             args["model"] = upload_model(client, checkpoint, owner, project_slug)
@@ -676,7 +921,10 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
             body |= {"model": slugify(name), "name": name}
         target = client.models.create(body=body)
         started = client.training.start(
-            model_id=target["id"], train_args=args, gpu_type=gpu_type, capture_dataset_version=capture
+            model_id=target["id"],
+            train_args=args,
+            gpu_type=gpu_type,
+            capture_dataset_version=capture,
         )
         uri = f"ul://{target['owner']}/{target['project']}/{target['model']}"
         print(f"Model: {uri}")
@@ -703,32 +951,54 @@ def prediction_result(image, path: str, prediction: dict, names: dict, task: str
     rows, values = prediction["results"], {}
     if task == "classify":
         if rows:
-            values["probs"] = np.zeros(max(row["class"] for row in rows) + 1, dtype=np.float32)
+            values["probs"] = np.zeros(
+                max(row["class"] for row in rows) + 1, dtype=np.float32
+            )
             for row in rows:
                 values["probs"][row["class"]] = row["confidence"]
     elif task not in {"semantic", "depth"}:
-        if args.classes is not None:  # Platform predicts every class; apply YOLO's class filter and detection cap here
-            classes = {args.classes} if isinstance(args.classes, int) else set(args.classes)
+        if (
+            args.classes is not None
+        ):  # Platform predicts every class; apply YOLO's class filter and detection cap here
+            classes = (
+                {args.classes} if isinstance(args.classes, int) else set(args.classes)
+            )
             rows = [row for row in rows if row["class"] in classes]
         rows = rows[: args.max_det]
-        box_keys = ("x1", "y1", "x2", "y2", "x3", "y3", "x4", "y4")[: 8 if task == "obb" else 4]
-        boxes = np.array([[row["box"][k] for k in box_keys] for row in rows], dtype=np.float32).reshape(
-            -1, len(box_keys)
-        )
+        box_keys = ("x1", "y1", "x2", "y2", "x3", "y3", "x4", "y4")[
+            : 8 if task == "obb" else 4
+        ]
+        boxes = np.array(
+            [[row["box"][k] for k in box_keys] for row in rows], dtype=np.float32
+        ).reshape(-1, len(box_keys))
         if task == "obb":
             boxes = xyxyxyxy2xywhr(boxes)
-        scores = np.array([[r["confidence"], r["class"]] for r in rows], dtype=np.float32).reshape(-1, 2)
-        values["obb" if task == "obb" else "boxes"] = np.concatenate((boxes, scores), axis=1)
+        scores = np.array(
+            [[r["confidence"], r["class"]] for r in rows], dtype=np.float32
+        ).reshape(-1, 2)
+        values["obb" if task == "obb" else "boxes"] = np.concatenate(
+            (boxes, scores), axis=1
+        )
         if any((seg := r.get("segments")) and seg["x"] for r in rows):
             masks = np.zeros((len(rows), *image.shape[:2]), np.uint8)
             for i, r in enumerate(rows):
                 if (seg := r.get("segments")) and seg["x"]:
-                    cv2.fillPoly(masks[i], [np.column_stack((seg["x"], seg["y"])).astype(np.int32)], 1)
+                    cv2.fillPoly(
+                        masks[i],
+                        [np.column_stack((seg["x"], seg["y"])).astype(np.int32)],
+                        1,
+                    )
             values["masks"] = masks
-        if first := next((kp for r in rows if (kp := r.get("keypoints")) and kp["x"]), None):
+        if first := next(
+            (kp for r in rows if (kp := r.get("keypoints")) and kp["x"]), None
+        ):
             dims = (
                 ("x", "y", "visible")
-                if any("visible" in kp for r in rows if (kp := r.get("keypoints")) and kp["x"])
+                if any(
+                    "visible" in kp
+                    for r in rows
+                    if (kp := r.get("keypoints")) and kp["x"]
+                )
                 else ("x", "y")
             )
             kpts = np.zeros((len(rows), len(first["x"]), len(dims)), dtype=np.float32)
@@ -741,12 +1011,23 @@ def prediction_result(image, path: str, prediction: dict, names: dict, task: str
     for key in ("semantic_mask", "depth"):
         if key in prediction:
             encoded = prediction[key]
-            pixels = cv2.imdecode(np.frombuffer(base64.b64decode(encoded["data"]), np.uint8), cv2.IMREAD_UNCHANGED)
+            pixels = cv2.imdecode(
+                np.frombuffer(base64.b64decode(encoded["data"]), np.uint8),
+                cv2.IMREAD_UNCHANGED,
+            )
             if key == "depth":
-                pixels = pixels.astype(np.float32) * encoded["max"] / (255 if encoded["bits"] == 8 else 65535)
+                pixels = (
+                    pixels.astype(np.float32)
+                    * encoded["max"]
+                    / (255 if encoded["bits"] == 8 else 65535)
+                )
             if pixels.shape[:2] != image.shape[:2]:
-                interp = cv2.INTER_NEAREST if key == "semantic_mask" else cv2.INTER_LINEAR
-                pixels = cv2.resize(pixels, (image.shape[1], image.shape[0]), interpolation=interp)
+                interp = (
+                    cv2.INTER_NEAREST if key == "semantic_mask" else cv2.INTER_LINEAR
+                )
+                pixels = cv2.resize(
+                    pixels, (image.shape[1], image.shape[0]), interpolation=interp
+                )
             values[key] = pixels
     return Results(image, path, names, speed=prediction["speed"], **values)
 
@@ -758,20 +1039,34 @@ def save_predictions(source: Path, response: dict, args: dict) -> None:
     from ultralytics.engine.predictor import BasePredictor
     from ultralytics.nn.autobackend import default_class_names
 
-    names = default_class_names() | {r["class"]: r["name"] for image in response["images"] for r in image["results"]}
+    names = default_class_names() | {
+        r["class"]: r["name"] for image in response["images"] for r in image["results"]
+    }
     if (task := response["metadata"].get("task")) is None:  # optional in the contract
-        raise ValueError("Platform did not report the model task, so predictions cannot be converted")
-    writer = BasePredictor(cfg=DEFAULT_CFG_DICT | args | {"task": task, "mode": "predict"})
+        raise ValueError(
+            "Platform did not report the model task, so predictions cannot be converted"
+        )
+    writer = BasePredictor(
+        cfg=DEFAULT_CFG_DICT | args | {"task": task, "mode": "predict"}
+    )
     options, directory = writer.args, writer.save_dir
-    writer.dataset = dataset = load_inference_source(str(source), batch=1, vid_stride=options.vid_stride)
-    writer.source_type = dataset.source_type  # setup_source() state that save_predicted_images() reads
+    writer.dataset = dataset = load_inference_source(
+        str(source), batch=1, vid_stride=options.vid_stride
+    )
+    writer.source_type = (
+        dataset.source_type
+    )  # setup_source() state that save_predicted_images() reads
     if options.save or options.save_txt or options.save_crop:
         directory.mkdir(parents=True, exist_ok=True)
         directory.joinpath("results.json").write_text(json.dumps(response, indent=2))
     try:
         # write_results() needs state that only the inference loop initializes, so call its public writers directly
-        for (paths, images, info), prediction in zip(dataset, response["images"], strict=True):
-            result = prediction_result(images[0], paths[0], prediction, names, task, options)
+        for (paths, images, info), prediction in zip(
+            dataset, response["images"], strict=True
+        ):
+            result = prediction_result(
+                images[0], paths[0], prediction, names, task, options
+            )
             if options.verbose:  # YOLO's per-image line, minus the inference shape Platform does not report
                 print(f"{info[0]}{result.verbose()}{result.speed['inference']:.1f}ms")
             frame = dataset.frame if dataset.mode == "video" else None
@@ -785,7 +1080,9 @@ def save_predictions(source: Path, response: dict, args: dict) -> None:
                 )
             if options.save_txt:
                 (directory / "labels" / f"{stem}.txt").unlink(missing_ok=True)
-                result.save_txt(directory / "labels" / f"{stem}.txt", save_conf=options.save_conf)
+                result.save_txt(
+                    directory / "labels" / f"{stem}.txt", save_conf=options.save_conf
+                )
             if options.save_crop:
                 result.save_crop(save_dir=directory / "crops", file_name=stem)
             if options.show:
@@ -813,9 +1110,16 @@ def cloud_predict(client: Platform, tokens: list[str]) -> int:
 
     args = yolo_args(tokens)
     check_cfg(args)
-    source = check_source(str(args.pop("source", "")))[0]  # newer YOLO decodes extensionless image URLs to a list
-    if not isinstance(source, str) or not (source := Path(source).expanduser()).is_file():
-        raise ValueError("source= must be a local image or video file, or a URL with an image or video extension")
+    source = check_source(str(args.pop("source", "")))[
+        0
+    ]  # newer YOLO decodes extensionless image URLs to a list
+    if (
+        not isinstance(source, str)
+        or not (source := Path(source).expanduser()).is_file()
+    ):
+        raise ValueError(
+            "source= must be a local image or video file, or a URL with an image or video extension"
+        )
     model, project = args.pop("model", "yolo26n.pt"), args.pop("project", None)
     local_args = args | {"model": model, "project": project}
     uri = platform_model(client, model) or upload_model(
@@ -823,9 +1127,13 @@ def cloud_predict(client: Platform, tokens: list[str]) -> int:
     )
     owner, project, model = uri[5:].split("/")
     # YOLO options the endpoint accepts
-    options = {key: args[key] for key in ("conf", "iou", "imgsz", "vid_stride") if key in args}
+    options = {
+        key: args[key] for key in ("conf", "iou", "imgsz", "vid_stride") if key in args
+    }
     with source.open("rb") as file:
-        response = client.models.predict(owner, project, model, body={"file": file, **options, "normalize": False})
+        response = client.models.predict(
+            owner, project, model, body={"file": file, **options, "normalize": False}
+        )
     save_predictions(source, response, local_args)
     return 0
 
@@ -837,46 +1145,79 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
     Replaces an existing artifact only after a successful download; name= retains its export-target meaning.
     """
     args = yolo_args(tokens, "export_id")
-    model, project, export_id = args.pop("model", "yolo26n.pt"), args.pop("project", None), args.pop("export_id", None)
+    model, project, export_id = (
+        args.pop("model", "yolo26n.pt"),
+        args.pop("project", None),
+        args.pop("export_id", None),
+    )
     if export_id == "":
         raise ValueError("export_id= requires a value")
     if export_id is not None and not model.startswith("ul://"):
-        raise ValueError("export_id= requires the model URI printed by the original export")
+        raise ValueError(
+            "export_id= requires the model URI printed by the original export"
+        )
     gpu_type, fmt = args.pop("gpu_type", NOT_GIVEN), args.pop("format", "torchscript")
-    if export_id is None:  # before any upload or clone that a rejected export would leave behind
-        check = {"format": str(fmt)} | ({"gpu_type": str(gpu_type)} if gpu_type is not NOT_GIVEN else {})
+    if (
+        export_id is None
+    ):  # before any upload or clone that a rejected export would leave behind
+        check = {"format": str(fmt)} | (
+            {"gpu_type": str(gpu_type)} if gpu_type is not NOT_GIVEN else {}
+        )
         export_args = describe(client.exports.create)
         parse(check, {key: export_args[key] for key in check})
     hosted = platform_model(client, model)
-    directory = Path(args.get("save_dir") or project or (Path(model).parent if not hosted else "."))
-    uri = hosted or upload_model(client, local_checkpoint(model), *resolve_project(client, project))
+    directory = Path(
+        args.get("save_dir") or project or (Path(model).parent if not hosted else ".")
+    )
+    uri = hosted or upload_model(
+        client, local_checkpoint(model), *resolve_project(client, project)
+    )
     if (
         export_id is None and hosted and uri.startswith("ul://ultralytics/")
     ):  # exports require your own copy of official weights
         owner, slug = resolve_project(client, project, skip_owner="ultralytics")
         if owner != "ultralytics":
-            clone = client.models.clone(*uri[5:].split("/"), owner_body=owner, project_body=slug)
+            clone = client.models.clone(
+                *uri[5:].split("/"), owner_body=owner, project_body=slug
+            )
             uri = f"ul://{clone['owner']}/{clone['project']}/{clone['model']}"
             print(f"Model: {uri}")
     owner, project, model = uri[5:].split("/")
     ignored = args.keys() & {"save", "plots", "workers", "cache"}
     if ignored:
-        print(f"Warning: cloud export ignores local options: {', '.join(sorted(ignored))}.", file=sys.stderr)
+        print(
+            f"Warning: cloud export ignores local options: {', '.join(sorted(ignored))}.",
+            file=sys.stderr,
+        )
     for key in ("save_dir", "device", "exist_ok", "mode", "task", *ignored):
         args.pop(key, None)
     if export_id is None:
-        job = client.exports.create(owner, project, model, format=fmt, gpu_type=gpu_type, args=args)
-        print(f"Export: {job['id']} ({job['status']}{' on ' + job['gpuType'] if job.get('gpuType') else ''})")
+        job = client.exports.create(
+            owner, project, model, format=fmt, gpu_type=gpu_type, args=args
+        )
+        print(
+            f"Export: {job['id']} ({job['status']}{' on ' + job['gpuType'] if job.get('gpuType') else ''})"
+        )
         export_id = job["id"]
     try:
-        job = wait_job(lambda: client.exports.retrieve(owner, project, model, export_id)["export"])
+        job = wait_job(
+            lambda: client.exports.retrieve(owner, project, model, export_id)["export"]
+        )
         output(job)
         file = job.get("file") or {}
         if not file.get("downloadUrl") or not file.get("downloadFilename"):
             raise CloudJobError("Export completed without a download URL or filename")
-        download_file(file["downloadUrl"], directory.expanduser() / Path(file["downloadFilename"]).name)
-    except KeyboardInterrupt:  # the remote export is unaffected; this command reattaches and downloads it
-        print(f"Interrupted; run `ul cloud export model={uri} export_id={export_id}` to resume", file=sys.stderr)
+        download_file(
+            file["downloadUrl"],
+            directory.expanduser() / Path(file["downloadFilename"]).name,
+        )
+    except (
+        KeyboardInterrupt
+    ):  # the remote export is unaffected; this command reattaches and downloads it
+        print(
+            f"Interrupted; run `ul cloud export model={uri} export_id={export_id}` to resume",
+            file=sys.stderr,
+        )
         return 130
     return 0
 
@@ -895,7 +1236,9 @@ def cloud_download(client: Platform, tokens: list[str]) -> int:
     args = yolo_args(tokens)
     if "data" in args:
         if unsupported := args.keys() - {"data", "save_dir", "project"}:
-            raise ValueError(f"Unsupported dataset download arguments: {', '.join(sorted(unsupported))}")
+            raise ValueError(
+                f"Unsupported dataset download arguments: {', '.join(sorted(unsupported))}"
+            )
         uri = str(args["data"])
         if not uri.startswith("ul://") or uri.split("/")[3] != "datasets":
             raise ValueError("data= must be a ul://owner/datasets/slug URI")
@@ -905,7 +1248,11 @@ def cloud_download(client: Platform, tokens: list[str]) -> int:
 
         directory = args.get("save_dir") or args.get("project")
         try:
-            path = asyncio.run(convert_ndjson_to_yolo(uri, Path(directory).expanduser() if directory else None))
+            path = asyncio.run(
+                convert_ndjson_to_yolo(
+                    uri, Path(directory).expanduser() if directory else None
+                )
+            )
         except RuntimeError as error:  # incomplete image downloads
             raise CloudJobError(str(error)) from error
         print(f"Dataset ready: data={path.resolve()}")
@@ -916,27 +1263,42 @@ def cloud_download(client: Platform, tokens: list[str]) -> int:
     cfg = get_cfg(DEFAULT_CFG_DICT | args | {"mode": "train"})
     job = client.models.training(*uri[5:].split("/"))["job"]
     if (job or {}).get("status") in {"pending", "untrained"}:
-        raise CloudJobError(f"{uri} has not been trained yet; start training with `ul cloud train`")
+        raise CloudJobError(
+            f"{uri} has not been trained yet; start training with `ul cloud train`"
+        )
     return download_model(client, uri, cfg, initial=job)
 
 
-CLOUD_COMMANDS = {"train": cloud_train, "predict": cloud_predict, "export": cloud_export, "download": cloud_download}
+CLOUD_COMMANDS = {
+    "train": cloud_train,
+    "predict": cloud_predict,
+    "export": cloud_export,
+    "download": cloud_download,
+}
 
 
 def dispatch(tokens: list[str]) -> int:
     """Execute one SDK operation, inferring only a missing resource-path owner."""
     tokens = list(tokens)
     if tokens and tokens[0] in CLOUD_COMMANDS:
-        if len(tokens) == 1 or any(token in {"help", "--help", "-h"} for token in tokens):
+        if len(tokens) == 1 or any(
+            token in {"help", "--help", "-h"} for token in tokens
+        ):
             print(inspect.getdoc(CLOUD_COMMANDS[tokens[0]]))
             return 0
         try:
             with Platform(base_url=platform_url()) as client:
                 return CLOUD_COMMANDS[tokens[0]](client, tokens[1:])
-        except (AssertionError, SyntaxError, TypeError) as error:  # ultralytics reports invalid inputs this way
+        except (
+            AssertionError,
+            SyntaxError,
+            TypeError,
+        ) as error:  # ultralytics reports invalid inputs this way
             raise ValueError(error) from error
         except ImportError as error:  # the installed ultralytics predates the helpers these workflows reuse
-            raise ValueError(f"{error}. Update it: pip install -U ultralytics") from error
+            raise ValueError(
+                f"{error}. Update it: pip install -U ultralytics"
+            ) from error
     with ExitStack() as stack:
         client = stack.enter_context(Platform(base_url=platform_url()))
         resources = {
@@ -948,17 +1310,31 @@ def dispatch(tokens: list[str]) -> int:
             for name, resource in vars(client).items()
             if not name.startswith("_")
         }
-        resource = tokens.pop(0) if tokens and tokens[0] not in {"help", "--help", "-h"} else None
+        resource = (
+            tokens.pop(0)
+            if tokens and tokens[0] not in {"help", "--help", "-h"}
+            else None
+        )
         if resource is not None and resource not in resources:
             raise ValueError("Unknown command; use --help to list API operations")
         methods = resources[resource] if resource is not None else {}
         method = tokens.pop(0) if tokens and tokens[0] in methods else None
         raw = assignments(tokens)
         omit = {key.strip() for key in (raw.pop("omit", None) or "").split(",")} - {""}
-        help_requested = any(key in {"help", "--help", "-h"} and value is None for key, value in raw.items())
+        help_requested = any(
+            key in {"help", "--help", "-h"} and value is None
+            for key, value in raw.items()
+        )
         if resource is not None and method is None and not help_requested:
             implicit = defaults(methods)
-            method = next((name for name, keys in implicit.items() if keys and any(key in raw for key in keys)), None)
+            method = next(
+                (
+                    name
+                    for name, keys in implicit.items()
+                    if keys and any(key in raw for key in keys)
+                ),
+                None,
+            )
             method = method or ("list" if "list" in implicit else None)
         if method is None and tokens and not help_requested:
             raise ValueError(
@@ -966,19 +1342,29 @@ def dispatch(tokens: list[str]) -> int:
             )
         if method is None or help_requested:
             if CLOUD_COMMANDS:
-                print(f"ul cloud {'|'.join(CLOUD_COMMANDS)} key=value ... — YOLO workflows on Platform")
+                print(
+                    f"ul cloud {'|'.join(CLOUD_COMMANDS)} key=value ... — YOLO workflows on Platform"
+                )
             print(
                 "<resource> [operation] key=value ... [omit=key,...] (path owner defaults to the logged-in username; "
                 "omit drops those keys from JSON output at any depth)"
             )
-            listing = {resource: {method: methods[method]} if method else methods} if resource else resources
+            listing = (
+                {resource: {method: methods[method]} if method else methods}
+                if resource
+                else resources
+            )
             for resource_name, members in listing.items():
                 for method_name, member in members.items():
                     doc = inspect.getdoc(member) or ""
-                    print(f"  {resource_name} {method_name}: {doc.partition(chr(10))[0].rstrip('.')}")
+                    print(
+                        f"  {resource_name} {method_name}: {doc.partition(chr(10))[0].rstrip('.')}"
+                    )
                     if method is not None:
                         for line in doc.splitlines()[1:]:
-                            if not line.startswith(("    timeout (", "    extra_headers (")):
+                            if not line.startswith(
+                                ("    timeout (", "    extra_headers (")
+                            ):
                                 print(line)
             return 0
         arguments = describe(methods[method])
@@ -986,7 +1372,12 @@ def dispatch(tokens: list[str]) -> int:
         key = f"{resource.replace('-', '_')}.{method.replace('-', '_')}"
         open_inputs(values, arguments, MULTIPART_FILES.get(key, []), stack)
         # Only the basename of an opened upload is sent in the multipart request.
-        json.dumps(values, default=lambda file: Path(file.name).name, ensure_ascii=False, allow_nan=False).encode()
+        json.dumps(
+            values,
+            default=lambda file: Path(file.name).name,
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode()
         if "owner" not in values and arguments.get("owner", {}).get("path"):
             username = client.account.summary().get("username")
             if not isinstance(username, str) or not username:
@@ -1000,12 +1391,22 @@ def dispatch(tokens: list[str]) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Run the unified CLI and translate SDK errors into process exit codes."""
     for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
-            stream.reconfigure(encoding="utf-8", errors="backslashreplace" if stream is sys.stderr else "strict")
+        if (
+            hasattr(stream, "reconfigure")
+            and (stream.encoding or "").lower().replace("-", "") != "utf8"
+        ):
+            stream.reconfigure(
+                encoding="utf-8",
+                errors="backslashreplace" if stream is sys.stderr else "strict",
+            )
     args = list(sys.argv[1:] if argv is None else argv)
     try:
         if not args or args in (["help"], ["--help"], ["-h"]):
-            workflows = f"ul cloud {'|'.join(CLOUD_COMMANDS)} key=value ...\n" if CLOUD_COMMANDS else ""
+            workflows = (
+                f"ul cloud {'|'.join(CLOUD_COMMANDS)} key=value ...\n"
+                if CLOUD_COMMANDS
+                else ""
+            )
             print(
                 "ul login API_KEY | logout | version\n"
                 "ul train|val|predict|export|track|benchmark key=value ...\n"
@@ -1024,7 +1425,9 @@ def main(argv: list[str] | None = None) -> int:
                 print("ultralytics not installed")
             return 0
         workflow = args[0] == "cloud" and len(args) > 1 and args[1] in CLOUD_COMMANDS
-        if (args[0] != "cloud" or workflow) and importlib.util.find_spec("ultralytics") is None:
+        if (args[0] != "cloud" or workflow) and importlib.util.find_spec(
+            "ultralytics"
+        ) is None:
             raise ValueError(
                 "This command requires ultralytics. Install it in this environment: pip install ultralytics"
             )
