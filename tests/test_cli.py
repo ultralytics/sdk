@@ -310,9 +310,14 @@ def test_auth_and_dataset_digest(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg.parent))
     monkeypatch.setattr(_auth.sys, "platform", "linux")
     monkeypatch.setattr(_auth.Path, "home", lambda: (_ for _ in ()).throw(RuntimeError("no home")))
+    monkeypatch.setattr(_auth.tempfile, "gettempdir", lambda: str(tmp_path))
     assert _auth.get_api_key() == "ul_xdg"
-    monkeypatch.delenv("XDG_CONFIG_HOME")
+    monkeypatch.chdir(xdg.parent)
+    monkeypatch.setenv("XDG_CONFIG_HOME", "")
     assert _auth.get_api_key() is None
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    xdg.rename(tmp_path / f"Ultralytics-{os.getuid()}").chmod(0o700)
+    assert _auth.get_api_key() == "ul_xdg"
 
     img, lbl = tmp_path / "0.jpg", tmp_path / "0.txt"
     img.write_bytes(b"\xff\xd8jpg")
