@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import time
@@ -135,25 +134,26 @@ class SyncAPIClient:
 
     def request(self, method: str, path: str, **kwargs: Any) -> Any:
         retryable = method.upper() in self._retry_methods
-        headers = {**_without_none(kwargs.get("headers") or {}), **(kwargs.get("extra_headers") or {})}
+        headers = httpx2.Headers(_without_none(kwargs.get("headers") or {}))
+        headers.update(kwargs.get("extra_headers"))
         if self._api_key and (auth := kwargs.get("auth")):
             headers.setdefault(auth[0], f"{auth[1]}{self._api_key}")
         server = kwargs.get("server")
         url = self._base_url.join(f"{server.rstrip('/')}/{path.lstrip('/')}" if server else path.lstrip("/"))
+        request_kwargs: dict[str, Any] = {
+            "params": kwargs.get("params"),
+            "headers": headers,
+            "cookies": _without_none(kwargs.get("cookies") or {}) or None,
+            "json": _json_value(kwargs.get("json")),
+            "data": kwargs.get("data"),
+            "files": _without_not_given(kwargs.get("files")),
+            "content": _without_not_given(kwargs.get("content")),
+        }
+        if (timeout := kwargs.get("timeout")) is not None:
+            request_kwargs["timeout"] = timeout
         for attempt in range(self._max_retries + 1):
             try:
-                response = self._client.request(
-                    method,
-                    url,
-                    params=kwargs.get("params"),
-                    headers=headers,
-                    cookies=_without_none(kwargs.get("cookies") or {}) or None,
-                    json=_json_value(kwargs.get("json")),
-                    data=kwargs.get("data"),
-                    files=_without_not_given(kwargs.get("files")),
-                    content=_without_not_given(kwargs.get("content")),
-                    **({"timeout": timeout} if (timeout := kwargs.get("timeout")) is not None else {}),
-                )
+                response = self._client.request(method, url, **request_kwargs)
             except httpx2.HTTPError as error:
                 if not retryable or attempt == self._max_retries:
                     raise APIConnectionError(str(error) or type(error).__name__) from error  # async timeouts lack one
@@ -170,7 +170,7 @@ class SyncAPIClient:
                 raise APIError(response.status_code, response.text, response.headers.get("x-request-id"))
             if response.status_code == 204 or not response.content:
                 return None
-            media_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
+            media_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if media_type == "application/json" or media_type.endswith("+json"):
                 return response.json()
             if kwargs.get("text") or media_type.startswith("text/"):
@@ -202,26 +202,29 @@ class AsyncAPIClient:
         self._retry_methods = {method.upper() for method in retry_methods}
 
     async def request(self, method: str, path: str, **kwargs: Any) -> Any:
+        import asyncio
+
         retryable = method.upper() in self._retry_methods
-        headers = {**_without_none(kwargs.get("headers") or {}), **(kwargs.get("extra_headers") or {})}
+        headers = httpx2.Headers(_without_none(kwargs.get("headers") or {}))
+        headers.update(kwargs.get("extra_headers"))
         if self._api_key and (auth := kwargs.get("auth")):
             headers.setdefault(auth[0], f"{auth[1]}{self._api_key}")
         server = kwargs.get("server")
         url = self._base_url.join(f"{server.rstrip('/')}/{path.lstrip('/')}" if server else path.lstrip("/"))
+        request_kwargs: dict[str, Any] = {
+            "params": kwargs.get("params"),
+            "headers": headers,
+            "cookies": _without_none(kwargs.get("cookies") or {}) or None,
+            "json": _json_value(kwargs.get("json")),
+            "data": kwargs.get("data"),
+            "files": _without_not_given(kwargs.get("files")),
+            "content": _without_not_given(kwargs.get("content")),
+        }
+        if (timeout := kwargs.get("timeout")) is not None:
+            request_kwargs["timeout"] = timeout
         for attempt in range(self._max_retries + 1):
             try:
-                response = await self._client.request(
-                    method,
-                    url,
-                    params=kwargs.get("params"),
-                    headers=headers,
-                    cookies=_without_none(kwargs.get("cookies") or {}) or None,
-                    json=_json_value(kwargs.get("json")),
-                    data=kwargs.get("data"),
-                    files=_without_not_given(kwargs.get("files")),
-                    content=_without_not_given(kwargs.get("content")),
-                    **({"timeout": timeout} if (timeout := kwargs.get("timeout")) is not None else {}),
-                )
+                response = await self._client.request(method, url, **request_kwargs)
             except httpx2.HTTPError as error:
                 if not retryable or attempt == self._max_retries:
                     raise APIConnectionError(str(error) or type(error).__name__) from error  # async timeouts lack one
@@ -238,7 +241,7 @@ class AsyncAPIClient:
                 raise APIError(response.status_code, response.text, response.headers.get("x-request-id"))
             if response.status_code == 204 or not response.content:
                 return None
-            media_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
+            media_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if media_type == "application/json" or media_type.endswith("+json"):
                 return response.json()
             if kwargs.get("text") or media_type.startswith("text/"):
