@@ -28,7 +28,7 @@ def get_api_key() -> str | None:
         pass
     try:
         # Select the same directory as the settings writer; never revive a key from another location after logout.
-        if not (directory and directory.is_dir()):  # writer falls back to a private temp dir when primary fails
+        if not (directory and os.path.isdir(directory)):  # writer falls back to a private temp dir when primary fails
             windows = sys.platform == "win32"
             directory = Path(tempfile.gettempdir()) / ("Ultralytics" if windows else f"Ultralytics-{os.getuid()}")
             st = directory.lstat()
