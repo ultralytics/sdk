@@ -276,6 +276,9 @@ def test_cloud_workflows(tmp_path, workflow):
         if workflow == "train":
             result = run("version")
             assert result.returncode == 0 and result.stdout.startswith("ultralytics-platform ")
+            assert (
+                run("cloud", "train", "model=missing.pt", "data=ul://jane/datasets/d").returncode == 2 and not requests
+            )
             result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
             assert result.returncode == 0, result.stderr
             assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
@@ -284,13 +287,42 @@ def test_cloud_workflows(tmp_path, workflow):
                 "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3, "cache": "ram"},
             }
             return
+        assert run("cloud", "export", "model=missing.pt", "format=onnx").returncode == 2 and not requests
+        assert run("cloud", "export", "model=ul://jane/p/m", "format=invalid").returncode == 2 and not requests
         result = run("cloud", "export", "model=ul://jane/p/m", "format=onnx", f"project={tmp_path / 'out'}", "plots")
         assert result.returncode == 0, result.stderr
         assert "ignores local options: plots" in result.stderr
         assert (tmp_path / "out" / "m.onnx").read_bytes() == b"onnx bytes"
         assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {}}
+        before = len(requests)
         result = run("cloud", "download", "model=ul://jane/p/m")
         assert result.returncode == 1 and "without a downloadable checkpoint" in result.stderr
+        assert [r[1] for r in requests[before:]].count(f"{API}/models/jane/p/m/training") == 1
+
+
+def test_auth_and_dataset_digest(tmp_path, monkeypatch):
+    import zipfile
+
+    from ultralytics_platform import _auth, cli
+
+    xdg = tmp_path / "xdg" / "Ultralytics"
+    xdg.mkdir(parents=True)
+    (xdg / "settings.json").write_text(json.dumps({"api_key": "ul_xdg"}))
+    monkeypatch.delenv("YOLO_CONFIG_DIR", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(xdg.parent))
+    monkeypatch.setattr(_auth.sys, "platform", "linux")
+    monkeypatch.setattr(_auth.Path, "home", lambda: (_ for _ in ()).throw(RuntimeError("no home")))
+    assert _auth.get_api_key() == "ul_xdg"
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    assert _auth.get_api_key() is None
+
+    img, lbl = tmp_path / "0.jpg", tmp_path / "0.txt"
+    img.write_bytes(b"\xff\xd8jpg")
+    lbl.write_text("0 0.5 0.5 0.2 0.2\n")
+    files, zip_out = [(img, "images/train/0.jpg"), (lbl, "labels/train/0.txt")], tmp_path / "out.zip"
+    assert cli.dataset_digest(files, zip_out) == cli.dataset_digest(files, None) == cli.dataset_digest(zip_out)
+    with zipfile.ZipFile(zip_out) as zf:
+        assert zf.testzip() is None
 
 
 def test_upload_multipart_and_checkpoint_reuse(tmp_path):
@@ -329,7 +361,7 @@ def test_upload_multipart_and_checkpoint_reuse(tmp_path):
         "import sys; from pathlib import Path; from ultralytics_platform import Platform; "
         "from ultralytics_platform.cli import upload_file, upload_model; "
         "client = Platform(base_url=sys.argv[1]); "
-        "print(upload_model(client, 'm.pt', 'jane', 'p'), upload_file(client, Path('m.pt'), 'models', 'm1'))"
+        "print(upload_model(client, Path('m.pt'), 'jane', 'p'), upload_file(client, Path('m.pt'), 'models', 'm1'))"
     )
     (tmp_path / "m.pt").write_bytes(data)
     with loopback(reply) as url:
