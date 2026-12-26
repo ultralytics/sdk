@@ -45,7 +45,7 @@ The package includes typed responses, multipart uploads, retries for temporary f
 
 After a successful ingest or training start, both clients send a best-effort `GET http://127.0.0.1:8765/wake` so an On Premise worker on the same machine claims the job at once; a custom `http_client` skips it.
 
-Pass a `requests.Session` as `http_client` to set proxies, certificates, or adapters; redirects are never followed. `timeout` is a number of seconds or a `(connect, read)` pair. Certificates are checked against the `certifi` bundle; set `REQUESTS_CA_BUNDLE` to trust a private certificate authority. `AsyncPlatform` runs up to 100 requests at once in worker threads: cancelling a call returns immediately, but a request already sent finishes in the background.
+Pass a `requests.Session` as `http_client` to set proxies, certificates, or adapters; redirects are never followed. `timeout` is a number of seconds or a `(connect, read)` pair. Certificates are checked against the `certifi` bundle; set `REQUESTS_CA_BUNDLE` to trust a private certificate authority. `AsyncPlatform` runs up to 100 requests at once in worker threads: canceling a call returns immediately, but a request already sent finishes in the background.
 
 ## Unified `ul` CLI
 
