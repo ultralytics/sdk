@@ -619,6 +619,8 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
     )
     local_data = Path(args["data"]).expanduser()
     if not local_data.exists():  # ul:// URIs and built-in names such as coco8.yaml are resolved by Platform
+        if not args["data"].startswith("ul://") and not re.fullmatch(r"(?a)\w[\w.-]*", args["data"]):  # Platform's rule
+            raise ValueError("data= must be an existing local dataset, a ul:// dataset URI, or a built-in dataset name")
         local_data = None
     prepared = dataset_files(local_data, args.get("task")) if local_data else None
     owner, project_slug = resolve_project(client, project)
