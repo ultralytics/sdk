@@ -4348,9 +4348,26 @@ UploadCompleteResponse = TypedDict(
 )
 
 
+UploadSignedUrlResponseMultipartPartsItem = TypedDict(
+    "UploadSignedUrlResponseMultipartPartsItem", {"partNumber": int, "url": str}
+)
+
+
+UploadSignedUrlResponseMultipart = TypedDict(
+    "UploadSignedUrlResponseMultipart",
+    {"uploadId": str, "partSize": int, "parts": list[UploadSignedUrlResponseMultipartPartsItem]},
+)
+
+
 UploadSignedUrlResponse = TypedDict(
     "UploadSignedUrlResponse",
-    {"sessionId": str, "uploadUrl": str, "expiresAt": str, "headers": NotRequired[dict[str, str]]},
+    {
+        "sessionId": str,
+        "uploadUrl": NotRequired[str],
+        "expiresAt": str,
+        "headers": NotRequired[dict[str, str]],
+        "multipart": NotRequired[UploadSignedUrlResponseMultipart],
+    },
 )
 
 

@@ -22,22 +22,24 @@ API = "/" + next(iter(json.loads((Path(__file__).parents[1] / "openapi.json").re
 
 @contextmanager
 def loopback(reply, port=0):
-    """Serve `reply(handler, body) -> (status, JSON payload or raw bytes)` on loopback and yield its URL."""
+    """Serve `reply(handler, body) -> (status, JSON payload or raw bytes[, headers])` on loopback and yield its URL."""
 
     class Receiver(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
 
         def do_GET(self):
-            status, payload = reply(self, self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            status, payload, *headers = reply(self, self.rfile.read(int(self.headers.get("Content-Length", 0))))
             self.send_response(status)
+            for name, value in dict(*headers).items():
+                self.send_header(name, value)
             if not isinstance(payload, bytes):
                 self.send_header("Content-Type", "application/json")
                 payload = json.dumps(payload).encode()
             self.end_headers()
             self.wfile.write(payload)
 
-        do_POST = do_PATCH = do_GET
+        do_POST = do_PATCH = do_PUT = do_GET
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Receiver)
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -326,3 +328,59 @@ def test_auth_and_dataset_digest(tmp_path, monkeypatch):
     assert cli.dataset_digest(files, zip_out) == cli.dataset_digest(files, None) == cli.dataset_digest(zip_out)
     with zipfile.ZipFile(zip_out) as zf:
         assert zf.testzip() is None
+
+
+def test_upload_multipart_and_checkpoint_reuse(tmp_path):
+    if importlib.util.find_spec("ultralytics") is None:  # never import it here: that could reset the real settings
+        pytest.skip("uploads require ultralytics")
+    data, parts, completed, failed = b"0123456789", {}, [], []
+    md5 = '"781e5e245d69b566979b86e28d23f2c7"'  # S3 and GCS send a single-PUT object's MD5 as its ETag
+
+    def reply(handler, body):
+        path = handler.path.partition("?")[0]
+        if path.startswith("/part/"):
+            if path == "/part/2" and not failed:  # one failure, retried
+                failed.append(path)
+                return 500, b""
+            parts[int(path[6:])] = body
+            return 200, b"", {"ETag": f'"etag-{path[6:]}"'}
+        if path == "/file":
+            return 206, b"0", {"ETag": md5}
+        if path == f"{API}/upload/complete":
+            completed.append(json.loads(body))
+            return 200, {}
+        return 200, {
+            f"{API}/models/jane/p": {"models": [{"model": "m", "file": {"size": 10}}]},
+            f"{API}/models/jane/p/m/files": {"files": [{"downloadUrl": f"{url}/file"}]},
+            f"{API}/upload/signed-url": {
+                "sessionId": "s1",
+                "multipart": {
+                    "uploadId": "u",
+                    "partSize": 4,
+                    "parts": [{"partNumber": n, "url": f"{url}/part/{n}"} for n in (1, 2, 3)],
+                },
+            },
+        }[path]
+
+    script = (
+        "import sys; from pathlib import Path; from ultralytics_platform import Platform; "
+        "from ultralytics_platform.cli import upload_file, upload_model; "
+        "client = Platform(base_url=sys.argv[1]); "
+        "print(upload_model(client, Path('m.pt'), 'jane', 'p'), upload_file(client, Path('m.pt'), 'models', 'm1'))"
+    )
+    (tmp_path / "m.pt").write_bytes(data)
+    with loopback(reply) as url:
+        env = {**os.environ, "YOLO_CONFIG_DIR": str(tmp_path), "ULTRALYTICS_API_KEY": "key"}
+        result = subprocess.run(
+            [sys.executable, "-c", script, url],
+            env=env,
+            cwd=tmp_path,
+            text=True,
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split()[-2:] == ["ul://jane/p/m", "s1"]
+    assert b"".join(parts[n] for n in (1, 2, 3)) == data
+    assert completed == [{"sessionId": "s1", "parts": [{"partNumber": n, "etag": f'"etag-{n}"'} for n in (1, 2, 3)]}]
