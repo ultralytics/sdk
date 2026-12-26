@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.23",
+    "version": "0.2.24",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -6541,18 +6541,29 @@
                     "type": "object",
                     "properties": {
                       "url": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Thumbnail URL"
                       },
                       "imageUrl": {
+                        "description": "Full-size image URL",
+                        "type": "string"
+                      },
+                      "depthPreviewUrl": {
+                        "description": "Colorizable depth PNG, present only on a paired depth image",
                         "type": "string"
                       },
                       "width": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Width in pixels"
                       },
                       "height": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Height in pixels"
                       },
                       "labels": {
+                        "description": "Annotations on the image",
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -6928,18 +6939,29 @@
                         "type": "object",
                         "properties": {
                           "url": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Thumbnail URL"
                           },
                           "imageUrl": {
+                            "description": "Full-size image URL",
+                            "type": "string"
+                          },
+                          "depthPreviewUrl": {
+                            "description": "Colorizable depth PNG, present only on a paired depth image",
                             "type": "string"
                           },
                           "width": {
-                            "type": "number"
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Width in pixels"
                           },
                           "height": {
-                            "type": "number"
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Height in pixels"
                           },
                           "labels": {
+                            "description": "Annotations on the image",
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -7468,18 +7490,29 @@
                     "type": "object",
                     "properties": {
                       "url": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Thumbnail URL"
                       },
                       "imageUrl": {
+                        "description": "Full-size image URL",
+                        "type": "string"
+                      },
+                      "depthPreviewUrl": {
+                        "description": "Colorizable depth PNG, present only on a paired depth image",
                         "type": "string"
                       },
                       "width": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Width in pixels"
                       },
                       "height": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Height in pixels"
                       },
                       "labels": {
+                        "description": "Annotations on the image",
                         "type": "array",
                         "items": {
                           "type": "object",
@@ -7855,18 +7888,29 @@
                         "type": "object",
                         "properties": {
                           "url": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Thumbnail URL"
                           },
                           "imageUrl": {
+                            "description": "Full-size image URL",
+                            "type": "string"
+                          },
+                          "depthPreviewUrl": {
+                            "description": "Colorizable depth PNG, present only on a paired depth image",
                             "type": "string"
                           },
                           "width": {
-                            "type": "number"
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Width in pixels"
                           },
                           "height": {
-                            "type": "number"
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Height in pixels"
                           },
                           "labels": {
+                            "description": "Annotations on the image",
                             "type": "array",
                             "items": {
                               "type": "object",

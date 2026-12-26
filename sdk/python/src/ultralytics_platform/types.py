@@ -2046,8 +2046,9 @@ ExploreSearchResponseDatasetsItemSampleImagesItem = TypedDict(
     {
         "url": str,
         "imageUrl": NotRequired[str],
-        "width": float,
-        "height": float,
+        "depthPreviewUrl": NotRequired[str],
+        "width": int,
+        "height": int,
         "labels": NotRequired[list[ExploreSearchResponseDatasetsItemSampleImagesItemLabelsItem]],
     },
 )
@@ -2110,8 +2111,9 @@ ExploreSearchResponseModelsItemDatasetSampleImagesItem = TypedDict(
     {
         "url": str,
         "imageUrl": NotRequired[str],
-        "width": float,
-        "height": float,
+        "depthPreviewUrl": NotRequired[str],
+        "width": int,
+        "height": int,
         "labels": NotRequired[list[ExploreSearchResponseModelsItemDatasetSampleImagesItemLabelsItem]],
     },
 )
@@ -2291,8 +2293,9 @@ ExploreSearchByImageResponseDatasetsItemSampleImagesItem = TypedDict(
     {
         "url": str,
         "imageUrl": NotRequired[str],
-        "width": float,
-        "height": float,
+        "depthPreviewUrl": NotRequired[str],
+        "width": int,
+        "height": int,
         "labels": NotRequired[list[ExploreSearchByImageResponseDatasetsItemSampleImagesItemLabelsItem]],
     },
 )
@@ -2357,8 +2360,9 @@ ExploreSearchByImageResponseModelsItemDatasetSampleImagesItem = TypedDict(
     {
         "url": str,
         "imageUrl": NotRequired[str],
-        "width": float,
-        "height": float,
+        "depthPreviewUrl": NotRequired[str],
+        "width": int,
+        "height": int,
         "labels": NotRequired[list[ExploreSearchByImageResponseModelsItemDatasetSampleImagesItemLabelsItem]],
     },
 )
