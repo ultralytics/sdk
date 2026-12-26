@@ -5,8 +5,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -34,7 +32,10 @@ class Images:
         self._client = client
 
     def retrieve(
-        self, image_id: str, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self,
+        image_id: str,
+        timeout: float | tuple[float, float] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> ImagesRetrieveResponse:
         """Get an image.
 
@@ -42,7 +43,7 @@ class Images:
 
         Args:
             image_id (str): Image ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -67,7 +68,7 @@ class Images:
         image_id: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesUpdateResponse:
         """Update an image.
@@ -78,7 +79,7 @@ class Images:
             image_id (str): Image ID
             body (dict[str, Any]): Replace labels for an image Or Replace custom metadata for an image
                 Valid body objects (? marks an optional key): {labels} or {metadata}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -100,7 +101,10 @@ class Images:
         )
 
     def delete(
-        self, image_id: str, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self,
+        image_id: str,
+        timeout: float | tuple[float, float] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteResponse:
         """Permanently delete an image.
 
@@ -108,7 +112,7 @@ class Images:
 
         Args:
             image_id (str): Image ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -184,7 +188,7 @@ class Images:
         confidence: float | NotGiven = NOT_GIVEN,
         iou: float | NotGiven = NOT_GIVEN,
         class_mapping: Sequence[int | None] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesPredictResponse:
         """Auto-annotate an image.
@@ -199,7 +203,7 @@ class Images:
             confidence (float, optional): Confidence threshold
             iou (float, optional): IoU threshold for non-maximum suppression
             class_mapping (Sequence[int | None], optional): Dataset class index for each model class, or null to drop it
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -234,7 +238,7 @@ class Images:
         license: str | NotGiven = NOT_GIVEN,
         public_only: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_source_dataset: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesFindSimilarImagesResponse:
         """Find similar images.
@@ -246,7 +250,7 @@ class Images:
             license (str, optional): Comma-separated dataset licenses to match; None matches datasets without a license
             public_only (Literal["true", "false"], optional): Search public datasets alone; by default your own and your teams' private datasets are searched too
             include_source_dataset (Literal["true", "false"], optional): Include the source dataset and datasets containing copies of the query image; query copies remain excluded
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -277,7 +281,7 @@ class Images:
         image_ids: Sequence[str],
         split: Literal["train", "val", "test"],
         conflict_policy: Literal["skip", "keep_both", "replace"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesUpdateBulkResponse:
         """Move images to a different split.
@@ -288,7 +292,7 @@ class Images:
             image_ids (Sequence[str]): imageIds request value.
             split (Literal["train", "val", "test"]): Dataset split type
             conflict_policy (Literal["skip", "keep_both", "replace"], optional): How to handle filename or content conflicts
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -315,7 +319,7 @@ class Images:
         image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
         where: dict[str, Any] | NotGiven = NOT_GIVEN,
         sample: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteBulkResponse:
         """Permanently delete dataset images.
@@ -326,7 +330,7 @@ class Images:
             image_ids (Sequence[str], optional): imageIds request value.
             where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
             sample (dict[str, Any], optional): With where, delete exactly size images in the same stable shuffle as sort=random, e.g. {"size":25,"total":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the delete. Omit limit and cursor.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -351,7 +355,7 @@ class Images:
         self,
         *,
         image_ids: Sequence[str],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesUrlsResponse:
         """Get signed image URLs.
@@ -360,7 +364,7 @@ class Images:
 
         Args:
             image_ids (Sequence[str]): imageIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -389,7 +393,10 @@ class AsyncImages:
         self._client = client
 
     async def retrieve(
-        self, image_id: str, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self,
+        image_id: str,
+        timeout: float | tuple[float, float] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> ImagesRetrieveResponse:
         """Get an image.
 
@@ -397,7 +404,7 @@ class AsyncImages:
 
         Args:
             image_id (str): Image ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -422,7 +429,7 @@ class AsyncImages:
         image_id: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesUpdateResponse:
         """Update an image.
@@ -433,7 +440,7 @@ class AsyncImages:
             image_id (str): Image ID
             body (dict[str, Any]): Replace labels for an image Or Replace custom metadata for an image
                 Valid body objects (? marks an optional key): {labels} or {metadata}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -455,7 +462,10 @@ class AsyncImages:
         )
 
     async def delete(
-        self, image_id: str, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self,
+        image_id: str,
+        timeout: float | tuple[float, float] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteResponse:
         """Permanently delete an image.
 
@@ -463,7 +473,7 @@ class AsyncImages:
 
         Args:
             image_id (str): Image ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -539,7 +549,7 @@ class AsyncImages:
         confidence: float | NotGiven = NOT_GIVEN,
         iou: float | NotGiven = NOT_GIVEN,
         class_mapping: Sequence[int | None] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesPredictResponse:
         """Auto-annotate an image.
@@ -554,7 +564,7 @@ class AsyncImages:
             confidence (float, optional): Confidence threshold
             iou (float, optional): IoU threshold for non-maximum suppression
             class_mapping (Sequence[int | None], optional): Dataset class index for each model class, or null to drop it
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -589,7 +599,7 @@ class AsyncImages:
         license: str | NotGiven = NOT_GIVEN,
         public_only: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_source_dataset: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesFindSimilarImagesResponse:
         """Find similar images.
@@ -601,7 +611,7 @@ class AsyncImages:
             license (str, optional): Comma-separated dataset licenses to match; None matches datasets without a license
             public_only (Literal["true", "false"], optional): Search public datasets alone; by default your own and your teams' private datasets are searched too
             include_source_dataset (Literal["true", "false"], optional): Include the source dataset and datasets containing copies of the query image; query copies remain excluded
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -632,7 +642,7 @@ class AsyncImages:
         image_ids: Sequence[str],
         split: Literal["train", "val", "test"],
         conflict_policy: Literal["skip", "keep_both", "replace"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesUpdateBulkResponse:
         """Move images to a different split.
@@ -643,7 +653,7 @@ class AsyncImages:
             image_ids (Sequence[str]): imageIds request value.
             split (Literal["train", "val", "test"]): Dataset split type
             conflict_policy (Literal["skip", "keep_both", "replace"], optional): How to handle filename or content conflicts
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -670,7 +680,7 @@ class AsyncImages:
         image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
         where: dict[str, Any] | NotGiven = NOT_GIVEN,
         sample: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesDeleteBulkResponse:
         """Permanently delete dataset images.
@@ -681,7 +691,7 @@ class AsyncImages:
             image_ids (Sequence[str], optional): imageIds request value.
             where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
             sample (dict[str, Any], optional): With where, delete exactly size images in the same stable shuffle as sort=random, e.g. {"size":25,"total":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the delete. Omit limit and cursor.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -706,7 +716,7 @@ class AsyncImages:
         self,
         *,
         image_ids: Sequence[str],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ImagesUrlsResponse:
         """Get signed image URLs.
@@ -715,7 +725,7 @@ class AsyncImages:
 
         Args:
             image_ids (Sequence[str]): imageIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

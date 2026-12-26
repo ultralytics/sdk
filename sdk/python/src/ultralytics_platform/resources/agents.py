@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import Any, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -32,7 +30,7 @@ class Agents:
         owner: str | NotGiven = NOT_GIVEN,
         id: str | NotGiven = NOT_GIVEN,
         search: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AgentsListResponse:
         """List agents.
@@ -43,7 +41,7 @@ class Agents:
             owner (str, optional): Workspace username; defaults to yours
             id (str, optional): Agent ID
             search (str, optional): search query parameter.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -76,7 +74,7 @@ class Agents:
         version: int,
         owner: str | NotGiven = NOT_GIVEN,
         id: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AgentsSaveResponse:
         """Save an agent.
@@ -89,7 +87,7 @@ class Agents:
             name (str): name request value.
             graph (dict[str, Any]): nodes[] are {id, type: "agent", position: {x, y}, data: {label, type, config}} with string or number config values; place each block 220 right of its input and branches 180 apart. edges[] are {id, source, target}; templateId is "". Dataset {dataset: slug or "official:coco8", split: train|val|test, maxInputs: up to 20 on free shared trials, 0 = all with a deployment, labels?: all|labeled|unlabeled or a numeric class ID with its exact className} filters before the limit. Given an input, {dataset: slug, copy?: images|all|selected} copies images only (default), all annotations, or only the selected source class. Copying annotations requires an editable source and retains the split. Image {dataset, image: image ID, name} is one dataset image; uploads happen on the canvas. YOLO {model: "ul://ultralytics/yolo26/yolo26n" (-seg, -pose, -obb, -cls suffixes) or ul://owner/project/model, task, conf?}; official models detect the 80 COCO classes. LLM {model: e.g. gemini-3.5-flash-lite, prompt} reads the image and upstream text. VLM {model: vlm-4b or vlm-2b, classes: comma-separated names} detects the named objects, without confidence. Gate {kind: "condition", path: "<YOLO, Deployment or VLM block id>.counts.<class>" or "<YOLO or Deployment block id>.confidence.<class or *>", op: eq|ne|gt|gte|lt|lte|between, value, upper?} or {kind: "every", unit: frames|seconds, value}. Deployment {deployment: slug, conf?}. Export {model, format} stands alone. Output {}. Slack {message}. Webhook {url: HTTPS, body: JSON object as a string}. Messages and bodies insert the upstream result at "{output}". Each block has at most one input. Dataset and Image blocks start chains; Export, Output, Slack, and Webhook end them.
             version (int): Version being replaced; 0 creates the agent
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -116,7 +114,7 @@ class Agents:
         *,
         id: str,
         owner: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AgentsDeleteResponse:
         """Delete an agent.
@@ -126,7 +124,7 @@ class Agents:
         Args:
             owner (str, optional): Workspace username; defaults to yours
             id (str): Agent ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -163,7 +161,7 @@ class AsyncAgents:
         owner: str | NotGiven = NOT_GIVEN,
         id: str | NotGiven = NOT_GIVEN,
         search: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AgentsListResponse:
         """List agents.
@@ -174,7 +172,7 @@ class AsyncAgents:
             owner (str, optional): Workspace username; defaults to yours
             id (str, optional): Agent ID
             search (str, optional): search query parameter.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -207,7 +205,7 @@ class AsyncAgents:
         version: int,
         owner: str | NotGiven = NOT_GIVEN,
         id: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AgentsSaveResponse:
         """Save an agent.
@@ -220,7 +218,7 @@ class AsyncAgents:
             name (str): name request value.
             graph (dict[str, Any]): nodes[] are {id, type: "agent", position: {x, y}, data: {label, type, config}} with string or number config values; place each block 220 right of its input and branches 180 apart. edges[] are {id, source, target}; templateId is "". Dataset {dataset: slug or "official:coco8", split: train|val|test, maxInputs: up to 20 on free shared trials, 0 = all with a deployment, labels?: all|labeled|unlabeled or a numeric class ID with its exact className} filters before the limit. Given an input, {dataset: slug, copy?: images|all|selected} copies images only (default), all annotations, or only the selected source class. Copying annotations requires an editable source and retains the split. Image {dataset, image: image ID, name} is one dataset image; uploads happen on the canvas. YOLO {model: "ul://ultralytics/yolo26/yolo26n" (-seg, -pose, -obb, -cls suffixes) or ul://owner/project/model, task, conf?}; official models detect the 80 COCO classes. LLM {model: e.g. gemini-3.5-flash-lite, prompt} reads the image and upstream text. VLM {model: vlm-4b or vlm-2b, classes: comma-separated names} detects the named objects, without confidence. Gate {kind: "condition", path: "<YOLO, Deployment or VLM block id>.counts.<class>" or "<YOLO or Deployment block id>.confidence.<class or *>", op: eq|ne|gt|gte|lt|lte|between, value, upper?} or {kind: "every", unit: frames|seconds, value}. Deployment {deployment: slug, conf?}. Export {model, format} stands alone. Output {}. Slack {message}. Webhook {url: HTTPS, body: JSON object as a string}. Messages and bodies insert the upstream result at "{output}". Each block has at most one input. Dataset and Image blocks start chains; Export, Output, Slack, and Webhook end them.
             version (int): Version being replaced; 0 creates the agent
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -247,7 +245,7 @@ class AsyncAgents:
         *,
         id: str,
         owner: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AgentsDeleteResponse:
         """Delete an agent.
@@ -257,7 +255,7 @@ class AsyncAgents:
         Args:
             owner (str, optional): Workspace username; defaults to yours
             id (str): Agent ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

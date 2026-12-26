@@ -1,33 +1,30 @@
 # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
-"""Response hooks for Platform and AsyncPlatform: wake a local On Premise worker after creating its job."""
+"""Response hook for Platform and AsyncPlatform: wake a local On Premise worker after creating its job."""
 
 from __future__ import annotations
 
 from contextlib import suppress
+from http.client import HTTPConnection, HTTPException
+from typing import Any
+from urllib.parse import urlsplit
 
-import httpx2
-
-
-def wake_request(response: httpx2.Response) -> dict | None:
-    """Return the local wake request for a created ingest or training job; responses don't say where a job runs."""
-    url = response.request.url
-    if response.is_success and response.request.method == "POST" and url.path.endswith(("/ingest", "/training/start")):
-        # Workers accept only their Platform's origin; reading headers only keeps a dripping listener from blocking
-        origin = f"{url.scheme}://{url.netloc.decode()}"
-        return {"method": "GET", "url": "http://127.0.0.1:8765/wake", "headers": {"Origin": origin}, "timeout": 0.5}
-    return None
+import requests
 
 
-def response_hook(response: httpx2.Response) -> None:
-    """Wake the local worker; never raises."""
-    if request := wake_request(response):
-        with suppress(httpx2.HTTPError), httpx2.stream(**request, trust_env=False):
-            pass
+def response_hook(response: requests.Response, **_: Any) -> None:
+    """Wake the local worker for a created ingest or training job; never raises.
 
-
-async def async_response_hook(response: httpx2.Response) -> None:
-    """Wake the local worker without blocking the event loop; never raises."""
-    if request := wake_request(response):
-        with suppress(httpx2.HTTPError):
-            async with httpx2.AsyncClient(trust_env=False) as client, client.stream(**request):
-                pass
+    Responses don't say where a job runs.
+    """
+    url = urlsplit(response.request.url)
+    if (
+        response.status_code < 300
+        and response.request.method == "POST"
+        and url.path.endswith(("/ingest", "/training/start"))
+    ):
+        with suppress(OSError, HTTPException):
+            connection = HTTPConnection("127.0.0.1", 8765, timeout=0.5)
+            # Workers accept only their Platform's origin; reading headers only keeps a dripping listener from blocking
+            connection.request("GET", "/wake", headers={"Origin": f"{url.scheme}://{url.netloc}"})
+            connection.getresponse()
+            connection.close()

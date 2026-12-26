@@ -39,7 +39,7 @@ def loopback(reply, port=0):
             self.end_headers()
             self.wfile.write(payload)
 
-        do_POST = do_PATCH = do_PUT = do_GET
+        do_POST = do_PATCH = do_PUT = do_DELETE = do_GET
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Receiver)
     thread = Thread(target=server.serve_forever, daemon=True)

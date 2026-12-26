@@ -5,8 +5,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -32,7 +30,7 @@ class Upload:
         checksum: str | NotGiven = NOT_GIVEN,
         md5: str | NotGiven = NOT_GIVEN,
         parts: Sequence[dict[str, Any]] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadCompleteResponse:
         """Confirm file upload.
@@ -44,7 +42,7 @@ class Upload:
             checksum (str, optional): checksum request value.
             md5 (str, optional): Expected hexadecimal MD5 for a single PUT. Omit for multipart uploads.
             parts (Sequence[dict[str, Any]], optional): Every uploaded part of a multipart upload
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -69,7 +67,7 @@ class Upload:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadSignedUrlResponse:
         """Get a file upload URL.
@@ -79,7 +77,7 @@ class Upload:
         Args:
             body (dict[str, Any]): Request body for generating a signed upload URL
                 Valid body objects (? marks an optional key): {assetId, contentType, totalBytes, assetType: "datasets", filename} or {assetId, contentType, totalBytes, assetType: "models", filename}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -114,7 +112,7 @@ class AsyncUpload:
         checksum: str | NotGiven = NOT_GIVEN,
         md5: str | NotGiven = NOT_GIVEN,
         parts: Sequence[dict[str, Any]] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadCompleteResponse:
         """Confirm file upload.
@@ -126,7 +124,7 @@ class AsyncUpload:
             checksum (str, optional): checksum request value.
             md5 (str, optional): Expected hexadecimal MD5 for a single PUT. Omit for multipart uploads.
             parts (Sequence[dict[str, Any]], optional): Every uploaded part of a multipart upload
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -151,7 +149,7 @@ class AsyncUpload:
         self,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> UploadSignedUrlResponse:
         """Get a file upload URL.
@@ -161,7 +159,7 @@ class AsyncUpload:
         Args:
             body (dict[str, Any]): Request body for generating a signed upload URL
                 Valid body objects (? marks an optional key): {assetId, contentType, totalBytes, assetType: "datasets", filename} or {assetId, contentType, totalBytes, assetType: "models", filename}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

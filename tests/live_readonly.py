@@ -9,8 +9,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
-import httpx2
+import requests
 from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
@@ -54,17 +55,17 @@ def absolute_references(value: Any) -> Any:
 
 def response_validator(
     document: dict[str, Any], statuses: dict[str, set[int]], validation_errors: list[RuntimeError]
-) -> Callable[[httpx2.Response], None]:
+) -> Callable[..., None]:
     """Reject undocumented responses and validate every successful JSON body."""
     registry = Registry().with_resource(
         "urn:openapi", Resource.from_contents(document, default_specification=DRAFT202012)
     )
 
-    def validate(response: httpx2.Response) -> None:
-        response.read()
+    def validate(response: requests.Response, **_: Any) -> None:
         request = response.request
+        path = urlsplit(request.url).path
         for template, path_item in sorted(document["paths"].items(), key=lambda item: item[0].count("{")):
-            if not re.fullmatch(re.sub(r"\{[^/]+\}", "[^/]+", template), request.url.path):
+            if not re.fullmatch(re.sub(r"\{[^/]+\}", "[^/]+", template), path):
                 continue
             operation = path_item.get(request.method.lower())
             if not operation:
@@ -86,7 +87,7 @@ def response_validator(
                 raise RuntimeError(f"{operation_id} returned unexpected {response.status_code}")
             response_spec = resolve(document, response_spec)
             media = response_spec.get("content", {}).get("application/json")
-            if response.is_success and media and media.get("schema"):
+            if response.ok and media and media.get("schema"):
                 try:
                     Draft202012Validator(absolute_references(media["schema"]), registry=registry).validate(
                         response.json()
@@ -96,7 +97,7 @@ def response_validator(
                         RuntimeError(f"{operation_id}: {error.json_path} failed {error.validator}")
                     )
             return
-        raise RuntimeError(f"SDK requested undocumented operation: {request.method} {request.url.path}")
+        raise RuntimeError(f"SDK requested undocumented operation: {request.method} {path}")
 
     return validate
 
@@ -176,12 +177,12 @@ def cleanup_created(retained_ids: set[str], discover: Callable[[], set[str]], de
     discovered_ids: set[str] = set()
     try:
         discovered_ids = discover()
-    except (APIConnectionError, APIError, httpx2.HTTPError, RuntimeError) as error:
+    except (APIConnectionError, APIError, requests.RequestException, RuntimeError) as error:
         errors.append(error)
     for resource_id in retained_ids | discovered_ids:
         try:
             ignore_missing(lambda resource_id=resource_id: delete(resource_id))
-        except (APIConnectionError, APIError, httpx2.HTTPError, RuntimeError) as error:
+        except (APIConnectionError, APIError, requests.RequestException, RuntimeError) as error:
             errors.append(error)
     if errors:
         raise RuntimeError(errors)
@@ -205,10 +206,10 @@ def download_dataset() -> bytes:
     """Download the shared canary fixture with bounded retries for transient asset failures."""
     for attempt in range(6):
         try:
-            response = httpx2.get(DATASET_URL, follow_redirects=True, timeout=60)
+            response = requests.get(DATASET_URL, timeout=60)
             response.raise_for_status()
             return response.content
-        except httpx2.HTTPError:
+        except requests.RequestException:
             if attempt == 5:
                 raise
             time.sleep(5)
@@ -300,7 +301,7 @@ def exercise_api(client: Platform, cleanup: list[Callable[[], Any]], expected_er
         }
     )
     upload_headers = {"Content-Type": "application/zip", **upload.get("headers", {})}
-    response = httpx2.put(upload["uploadUrl"], content=archive, headers=upload_headers, timeout=60)
+    response = requests.put(upload["uploadUrl"], data=archive, headers=upload_headers, timeout=60)
     response.raise_for_status()
     client.upload.complete(session_id=upload["sessionId"])
     client.datasets.ingest(owner, dataset, body={"sessionId": upload["sessionId"]})
@@ -658,31 +659,29 @@ def validate_sdk(document: dict[str, Any]) -> None:
     cleanup: list[Callable[[], Any]] = []
     last_request_at = 0.0
 
-    def pace_request(_: httpx2.Request) -> None:
+    class PacedSession(requests.Session):
         """Keep the canary below the production API-key request limit."""
-        nonlocal last_request_at
-        time.sleep(max(0.0, MIN_REQUEST_INTERVAL - (time.monotonic() - last_request_at)))
-        last_request_at = time.monotonic()
 
-    http_client = httpx2.Client(
-        timeout=60,
-        event_hooks={
-            "request": [pace_request],
-            "response": [response_validator(document, statuses, validation_errors)],
-        },
-    )
+        def send(self, *args: Any, **kwargs: Any) -> requests.Response:
+            nonlocal last_request_at
+            time.sleep(max(0.0, MIN_REQUEST_INTERVAL - (time.monotonic() - last_request_at)))
+            last_request_at = time.monotonic()
+            return super().send(*args, **kwargs)
+
+    http_client = PacedSession()
+    http_client.hooks["response"].append(response_validator(document, statuses, validation_errors))
     exercise_error: Exception | None = None
     cleanup_errors: list[Exception] = []
     with Platform(http_client=http_client) as client:
         try:
             exercise_api(client, cleanup, expected_errors)
-        except (APIConnectionError, APIError, httpx2.HTTPError, RuntimeError) as error:
+        except (APIConnectionError, APIError, requests.RequestException, RuntimeError) as error:
             exercise_error = error
         finally:
             for action in reversed(cleanup):
                 try:
                     action()
-                except (APIConnectionError, APIError, httpx2.HTTPError, RuntimeError) as error:
+                except (APIConnectionError, APIError, requests.RequestException, RuntimeError) as error:
                     cleanup_errors.append(error)
     if exercise_error:
         raise exercise_error

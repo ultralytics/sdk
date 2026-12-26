@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import Any, Literal, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -36,7 +34,7 @@ class Exports:
         *,
         expires: int,
         signature: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsResolveMobileResponse:
         """Resolve mobile import link.
@@ -47,7 +45,7 @@ class Exports:
             export_id (str): Export ID
             expires (int): expires request value.
             signature (str): signature request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -73,7 +71,7 @@ class Exports:
         project: str,
         model: str,
         export_id: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsRetrieveResponse:
         """Get export status.
@@ -85,7 +83,7 @@ class Exports:
             project (str): Project name
             model (str): Model name
             export_id (str): Export ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -111,7 +109,7 @@ class Exports:
         project: str,
         model: str,
         export_id: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsDeleteResponse:
         """Cancel or delete an export.
@@ -123,7 +121,7 @@ class Exports:
             project (str): Project name
             model (str): Model name
             export_id (str): Export ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -149,7 +147,7 @@ class Exports:
         project: str,
         model: str,
         export_id: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsMobileResponse:
         """Create mobile import link.
@@ -161,7 +159,7 @@ class Exports:
             project (str): Project name
             model (str): Model name
             export_id (str): Export ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -189,7 +187,7 @@ class Exports:
         *,
         status: Literal["queued", "starting", "running", "completed", "failed", "cancelled"] | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsListResponse:
         """List model exports.
@@ -202,7 +200,7 @@ class Exports:
             model (str): Model name
             status (Literal["queued", "starting", "running", "completed", "failed", "cancelled"], optional): Export status filter
             limit (int, optional): Maximum exports to return
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -298,7 +296,7 @@ class Exports:
         ]
         | NotGiven = NOT_GIVEN,
         args: dict[str, Any] | None | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsCreateResponse:
         """Export a model.
@@ -312,7 +310,7 @@ class Exports:
             format (Literal["torchscript", "onnx", "openvino", "engine", "coreml", "coreai", "saved_model", "pb", "edgetpu", "litert", "nxp", "paddle", "mnn", "ncnn", "imx", "rknn", "rdk", "executorch", "axelera", "deepx", "qnn", "hailo", "ascend", "xilinx", "stedgeai", "axera"]): Target export format
             gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "a40", "l4", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300", "jetson-thor-t5000", "jetson-thor-t4000", "jetson-agx-orin-64gb", "jetson-agx-orin-32gb", "jetson-orin-nx-16gb", "jetson-orin-nx-8gb", "jetson-orin-nano-8gb", "jetson-orin-nano-4gb"], optional): Target GPU type for TensorRT exports
             args (dict[str, Any] | None, optional): Additional export options
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -346,7 +344,7 @@ class AsyncExports:
         *,
         expires: int,
         signature: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsResolveMobileResponse:
         """Resolve mobile import link.
@@ -357,7 +355,7 @@ class AsyncExports:
             export_id (str): Export ID
             expires (int): expires request value.
             signature (str): signature request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -383,7 +381,7 @@ class AsyncExports:
         project: str,
         model: str,
         export_id: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsRetrieveResponse:
         """Get export status.
@@ -395,7 +393,7 @@ class AsyncExports:
             project (str): Project name
             model (str): Model name
             export_id (str): Export ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -421,7 +419,7 @@ class AsyncExports:
         project: str,
         model: str,
         export_id: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsDeleteResponse:
         """Cancel or delete an export.
@@ -433,7 +431,7 @@ class AsyncExports:
             project (str): Project name
             model (str): Model name
             export_id (str): Export ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -459,7 +457,7 @@ class AsyncExports:
         project: str,
         model: str,
         export_id: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsMobileResponse:
         """Create mobile import link.
@@ -471,7 +469,7 @@ class AsyncExports:
             project (str): Project name
             model (str): Model name
             export_id (str): Export ID
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -499,7 +497,7 @@ class AsyncExports:
         *,
         status: Literal["queued", "starting", "running", "completed", "failed", "cancelled"] | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsListResponse:
         """List model exports.
@@ -512,7 +510,7 @@ class AsyncExports:
             model (str): Model name
             status (Literal["queued", "starting", "running", "completed", "failed", "cancelled"], optional): Export status filter
             limit (int, optional): Maximum exports to return
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -608,7 +606,7 @@ class AsyncExports:
         ]
         | NotGiven = NOT_GIVEN,
         args: dict[str, Any] | None | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExportsCreateResponse:
         """Export a model.
@@ -622,7 +620,7 @@ class AsyncExports:
             format (Literal["torchscript", "onnx", "openvino", "engine", "coreml", "coreai", "saved_model", "pb", "edgetpu", "litert", "nxp", "paddle", "mnn", "ncnn", "imx", "rknn", "rdk", "executorch", "axelera", "deepx", "qnn", "hailo", "ascend", "xilinx", "stedgeai", "axera"]): Target export format
             gpu_type (Literal["rtx-2000-ada", "rtx-a4500", "rtx-a5000", "rtx-4000-ada", "rtx-3090", "rtx-pro-4000", "a40", "l4", "rtx-a6000", "rtx-pro-4500", "l40", "rtx-4090", "rtx-pro-5000", "rtx-6000-ada", "l40s", "rtx-5090", "a100-80gb-pcie", "a100-80gb-sxm", "rtx-pro-6000", "h100-pcie", "h100-nvl", "h200-nvl", "h100-sxm", "h200-sxm", "b200", "b300", "jetson-thor-t5000", "jetson-thor-t4000", "jetson-agx-orin-64gb", "jetson-agx-orin-32gb", "jetson-orin-nx-16gb", "jetson-orin-nx-8gb", "jetson-orin-nano-8gb", "jetson-orin-nano-4gb"], optional): Target GPU type for TensorRT exports
             args (dict[str, Any] | None, optional): Additional export options
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

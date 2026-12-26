@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import Literal, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -41,7 +39,7 @@ class Explore:
         starred: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         min_images: int | NotGiven = NOT_GIVEN,
         max_images: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExploreSearchResponse:
         """Search public projects, datasets, models and images.
@@ -61,7 +59,7 @@ class Explore:
             starred (Literal["true", "false"], optional): Only content starred by the authenticated caller
             min_images (int, optional): Minimum dataset image count
             max_images (int, optional): Maximum dataset image count
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -112,7 +110,7 @@ class Explore:
         type: Literal["images", "datasets", "models"] | NotGiven = NOT_GIVEN,
         image: str | NotGiven = NOT_GIVEN,
         vector: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExploreSearchByImageResponse:
         """Search by image.
@@ -133,7 +131,7 @@ class Explore:
             type (Literal["images", "datasets", "models"], optional): Return matching images, public datasets, or public models trained on them
             image (str, optional): Base64-encoded photo file, at most 3 MiB
             vector (str, optional): The first page's `vector`, in place of `image`
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -191,7 +189,7 @@ class AsyncExplore:
         starred: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         min_images: int | NotGiven = NOT_GIVEN,
         max_images: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExploreSearchResponse:
         """Search public projects, datasets, models and images.
@@ -211,7 +209,7 @@ class AsyncExplore:
             starred (Literal["true", "false"], optional): Only content starred by the authenticated caller
             min_images (int, optional): Minimum dataset image count
             max_images (int, optional): Maximum dataset image count
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -262,7 +260,7 @@ class AsyncExplore:
         type: Literal["images", "datasets", "models"] | NotGiven = NOT_GIVEN,
         image: str | NotGiven = NOT_GIVEN,
         vector: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> ExploreSearchByImageResponse:
         """Search by image.
@@ -283,7 +281,7 @@ class AsyncExplore:
             type (Literal["images", "datasets", "models"], optional): Return matching images, public datasets, or public models trained on them
             image (str, optional): Base64-encoded photo file, at most 3 MiB
             vector (str, optional): The first page's `vector`, in place of `image`
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

@@ -8,15 +8,15 @@ import json
 import re
 from io import BytesIO
 from pathlib import Path
+from threading import Barrier
 from typing import Any, BinaryIO, Literal, get_args, get_origin, get_type_hints
 
-import httpx2
 import pytest
+import requests
+from test_cli import API, loopback
 from ultralytics_platform import APIError, AsyncPlatform, Platform
 
-ROOT = Path(__file__).parents[1]
-DOCUMENT = json.loads((ROOT / "openapi.json").read_text())
-API = "/" + next(iter(DOCUMENT["paths"])).split("/")[1]  # the contract's path prefix
+DOCUMENT = json.loads((Path(__file__).parents[1] / "openapi.json").read_text())
 HTTP_METHODS = {"delete", "get", "patch", "post", "put"}
 
 
@@ -64,19 +64,15 @@ def expected_requests() -> list[tuple[str, str]]:
     )
 
 
-def response(request: httpx2.Request) -> httpx2.Response:
-    return httpx2.Response(200, json={"ok": True}, request=request)
-
-
 def test_priority_resource_requests() -> None:
-    requests: list[httpx2.Request] = []
+    received = []
 
-    def handle(request: httpx2.Request) -> httpx2.Response:
-        requests.append(request)
-        return response(request)
+    def reply(handler, body):
+        received.append((handler.command, handler.path, handler.headers["Authorization"], body))
+        return 200, {"ok": True}
 
-    http_client = httpx2.Client(transport=httpx2.MockTransport(handle))
-    with Platform(api_key="ul_test", http_client=http_client) as client:
+    # A custom session skips the response hook, which would wake a real On Premise worker
+    with loopback(reply) as url, Platform(api_key="ul_test", base_url=url, http_client=requests.Session()) as client:
         datasets = client.datasets.list("user", limit=2)
         client.models.retrieve("user", "project", "model")
         client.deployments.create(
@@ -85,104 +81,90 @@ def test_priority_resource_requests() -> None:
         client.training.start(model_id="model-id", train_args={"epochs": 10})
         client.exports.create("user", "project", "model", format="onnx")
 
-    assert [(request.method, request.url.raw_path) for request in requests] == [
-        ("GET", f"{API}/datasets/user?limit=2".encode()),
-        ("GET", f"{API}/models/user/project/model".encode()),
-        ("POST", f"{API}/deployments/user".encode()),
-        ("POST", f"{API}/training/start".encode()),
-        ("POST", f"{API}/models/user/project/model/exports".encode()),
+    assert [request[:2] for request in received] == [
+        ("GET", f"{API}/datasets/user?limit=2"),
+        ("GET", f"{API}/models/user/project/model"),
+        ("POST", f"{API}/deployments/user"),
+        ("POST", f"{API}/training/start"),
+        ("POST", f"{API}/models/user/project/model/exports"),
     ]
-    assert requests[0].url.params["limit"] == "2"
     assert datasets == {"ok": True}
-    assert all(request.headers["Authorization"] == "Bearer ul_test" for request in requests)
+    assert all(request[2] == "Bearer ul_test" for request in received)
     assert (
-        requests[2].content
+        received[2][3]
         == b'{"project":"project","model":"model","deployment":"production","name":"Production","region":"us-central1"}'
     )
 
 
-def test_async_resource_tree() -> None:
-    async def run() -> None:
-        requests: list[httpx2.Request] = []
+def test_async_calls_run_in_parallel() -> None:
+    barrier = Barrier(10)  # answers only when all calls are in flight; asyncio.to_thread allows 8 on a 4-CPU runner
 
-        async def handle(request: httpx2.Request) -> httpx2.Response:
-            requests.append(request)
-            return response(request)
+    def reply(handler, body):
+        barrier.wait(timeout=10)
+        return 200, {"path": handler.path}
 
-        http_client = httpx2.AsyncClient(transport=httpx2.MockTransport(handle))
-        async with AsyncPlatform(api_key="ul_test", http_client=http_client) as client:
-            datasets = await client.datasets.list("user", limit=1)
+    async def run(url: str) -> list[Any]:
+        async with AsyncPlatform(api_key="ul_test", base_url=url, max_retries=0) as client:
+            return await asyncio.gather(*(client.datasets.list("user", limit=n) for n in range(10)))
 
-        assert requests[0].url == f"{DOCUMENT['servers'][0]['url']}{API}/datasets/user?limit=1"
-        assert datasets == {"ok": True}
-
-    asyncio.run(run())
+    with loopback(reply) as url:
+        assert asyncio.run(run(url)) == [{"path": f"{API}/datasets/user?limit={n}"} for n in range(10)]
 
 
 def test_all_operations_serialize() -> None:
-    sync_requests: list[httpx2.Request] = []
+    received = []
 
-    def handle_sync(request: httpx2.Request) -> httpx2.Response:
-        sync_requests.append(request)
-        return response(request)
+    def reply(handler, body):
+        received.append((handler.command, handler.path.split("?")[0]))
+        return 200, {"ok": True}
 
-    sync_http = httpx2.Client(transport=httpx2.MockTransport(handle_sync))
-    with Platform(api_key="ul_test", http_client=sync_http) as client:
-        for method in operations(client):
-            method(**required_arguments(method))
-
-    async def run() -> list[httpx2.Request]:
-        async_requests: list[httpx2.Request] = []
-
-        async def handle(request: httpx2.Request) -> httpx2.Response:
-            async_requests.append(request)
-            return response(request)
-
-        async_http = httpx2.AsyncClient(transport=httpx2.MockTransport(handle))
-        async with AsyncPlatform(api_key="ul_test", http_client=async_http) as client:
+    with loopback(reply) as url:
+        options = {"api_key": "ul_test", "base_url": url}
+        with Platform(**options, http_client=requests.Session()) as client:
             for method in operations(client):
-                await method(**required_arguments(method))
-        return async_requests
+                method(**required_arguments(method))
+        assert sorted(received) == expected_requests()
+        received.clear()
 
-    expected = expected_requests()
-    assert sorted((request.method, request.url.path) for request in sync_requests) == expected
-    assert sorted((request.method, request.url.path) for request in asyncio.run(run())) == expected
+        async def run() -> None:
+            async with AsyncPlatform(**options, http_client=requests.Session()) as client:
+                for method in operations(client):
+                    await method(**required_arguments(method))
+
+        asyncio.run(run())
+        assert sorted(received) == expected_requests()
 
 
 def test_api_error_details() -> None:
-    def handle(request: httpx2.Request) -> httpx2.Response:
-        return httpx2.Response(422, json={"detail": "invalid"}, headers={"x-request-id": "request-1"}, request=request)
-
-    http_client = httpx2.Client(transport=httpx2.MockTransport(handle))
-    with Platform(api_key="ul_test", http_client=http_client) as client, pytest.raises(APIError) as raised:
+    with (
+        loopback(lambda *_: (422, {"detail": "invalid"}, {"x-request-id": "request-1"})) as url,
+        Platform(api_key="ul_test", base_url=url) as client,
+        pytest.raises(APIError) as raised,
+    ):
         client.datasets.list("user")
 
     assert raised.value.status_code == 422
-    assert raised.value.body == '{"detail":"invalid"}'
+    assert raised.value.body == '{"detail": "invalid"}'
     assert raised.value.request_id == "request-1"
 
 
 def test_retries_and_response_bodies() -> None:
     replies = iter(
         [
-            httpx2.Response(503, headers={"retry-after": "0"}),
-            httpx2.Response(200, text="plain"),
-            httpx2.Response(200, content=b"\x00bytes", headers={"content-type": "application/octet-stream"}),
-            httpx2.Response(204),
-            httpx2.Response(503),
+            (503, b"", {"retry-after": "0"}),
+            (200, "plain é".encode(), {"content-type": "text/plain"}),
+            (200, b"\x00bytes", {"content-type": "application/octet-stream"}),
+            (204, b""),
+            (503, b""),
         ]
     )
-    requests: list[httpx2.Request] = []
-
-    def handle(request: httpx2.Request) -> httpx2.Response:
-        requests.append(request)
-        return next(replies)
-
-    http_client = httpx2.Client(transport=httpx2.MockTransport(handle))
-    with Platform(api_key="ul_test", max_retries=1, http_client=http_client) as client:
-        assert client.datasets.list("user") == "plain"  # GET retried the 503
+    with (
+        loopback(lambda *_: next(replies)) as url,
+        Platform(api_key="ul_test", base_url=url, max_retries=1, http_client=requests.Session()) as client,
+    ):
+        assert client.datasets.list("user") == "plain é"  # GET retried the 503
         assert client.datasets.list("user") == b"\x00bytes"
         assert client.datasets.list("user") is None
         with pytest.raises(APIError) as raised:
             client.training.start(model_id="m", train_args={})  # POST is never repeated after a 503
-    assert raised.value.status_code == 503 and len(requests) == 5
+    assert raised.value.status_code == 503 and next(replies, None) is None

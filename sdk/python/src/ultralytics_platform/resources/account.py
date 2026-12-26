@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from typing import Literal, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -29,14 +27,14 @@ class Account:
         self._client = client
 
     def summary(
-        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | tuple[float, float] | None = None, extra_headers: dict[str, str] | None = None
     ) -> AccountSummaryResponse:
         """Summarize your Platform account.
 
         Returns your plan, credit balance, and resource counts, and for a personal account its team workspaces.
 
         Args:
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -57,14 +55,14 @@ class Account:
         )
 
     def api_keys(
-        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | tuple[float, float] | None = None, extra_headers: dict[str, str] | None = None
     ) -> AccountApiKeysResponse:
         """List API keys.
 
         Returns active API key metadata for the API key's workspace.
 
         Args:
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -84,7 +82,7 @@ class Account:
         self,
         *,
         details: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AccountStorageResponse:
         """Check storage usage.
@@ -93,7 +91,7 @@ class Account:
 
         Args:
             details (Literal["true", "false"], optional): Include the ten largest storage consumers
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -118,7 +116,7 @@ class Account:
         self,
         *,
         username: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AccountProfileResponse:
         """Get a public user profile.
@@ -127,7 +125,7 @@ class Account:
 
         Args:
             username (str): username query parameter.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -153,7 +151,7 @@ class Account:
         *,
         username: str,
         followed: bool,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AccountFollowResponse:
         """Follow a user.
@@ -163,7 +161,7 @@ class Account:
         Args:
             username (str): username request value.
             followed (bool): followed request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -192,14 +190,14 @@ class AsyncAccount:
         self._client = client
 
     async def summary(
-        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | tuple[float, float] | None = None, extra_headers: dict[str, str] | None = None
     ) -> AccountSummaryResponse:
         """Summarize your Platform account.
 
         Returns your plan, credit balance, and resource counts, and for a personal account its team workspaces.
 
         Args:
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -220,14 +218,14 @@ class AsyncAccount:
         )
 
     async def api_keys(
-        self, timeout: float | httpx2.Timeout | None = None, extra_headers: dict[str, str] | None = None
+        self, timeout: float | tuple[float, float] | None = None, extra_headers: dict[str, str] | None = None
     ) -> AccountApiKeysResponse:
         """List API keys.
 
         Returns active API key metadata for the API key's workspace.
 
         Args:
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -247,7 +245,7 @@ class AsyncAccount:
         self,
         *,
         details: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AccountStorageResponse:
         """Check storage usage.
@@ -256,7 +254,7 @@ class AsyncAccount:
 
         Args:
             details (Literal["true", "false"], optional): Include the ten largest storage consumers
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -281,7 +279,7 @@ class AsyncAccount:
         self,
         *,
         username: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AccountProfileResponse:
         """Get a public user profile.
@@ -290,7 +288,7 @@ class AsyncAccount:
 
         Args:
             username (str): username query parameter.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -316,7 +314,7 @@ class AsyncAccount:
         *,
         username: str,
         followed: bool,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> AccountFollowResponse:
         """Follow a user.
@@ -326,7 +324,7 @@ class AsyncAccount:
         Args:
             username (str): username request value.
             followed (bool): followed request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:

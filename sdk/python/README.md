@@ -10,7 +10,7 @@ Typed synchronous and asynchronous Python clients generated from the [Ultralytic
 
 [![PyPI - Version](https://img.shields.io/pypi/v/ultralytics-platform?logo=pypi&logoColor=white)](https://pypi.org/project/ultralytics-platform/) [![Ultralytics Downloads](https://static.pepy.tech/badge/ultralytics-platform)](https://clickpy.clickhouse.com/dashboard/ultralytics-platform) [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/ultralytics-platform?logo=python&logoColor=gold)](https://pypi.org/project/ultralytics-platform/)
 
-Install the standalone [`ultralytics-platform`](https://pypi.org/project/ultralytics-platform/) package from PyPI in a [**Python >=3.11**](https://www.python.org/) environment. It has one lightweight runtime dependency (`httpx2`) and does not install the larger `ultralytics` package:
+Install the standalone [`ultralytics-platform`](https://pypi.org/project/ultralytics-platform/) package from PyPI in a [**Python >=3.11**](https://www.python.org/) environment. It has one lightweight runtime dependency (`requests`) and does not install the larger `ultralytics` package:
 
 ```bash
 uv pip install ultralytics-platform
@@ -44,6 +44,8 @@ asyncio.run(main())
 The package includes typed responses, multipart uploads, retries for temporary failures, structured API errors, custom HTTP clients, and context-manager cleanup.
 
 After a successful ingest or training start, both clients send a best-effort `GET http://127.0.0.1:8765/wake` so an On Premise worker on the same machine claims the job at once; a custom `http_client` skips it.
+
+Pass a `requests.Session` as `http_client` to set proxies, certificates, or adapters; redirects are never followed. `timeout` is a number of seconds or a `(connect, read)` pair. Certificates are checked against the `certifi` bundle; set `REQUESTS_CA_BUNDLE` to trust a private certificate authority. `AsyncPlatform` runs up to 100 requests at once in worker threads: cancelling a call returns immediately, but a request already sent finishes in the background.
 
 ## Unified `ul` CLI
 

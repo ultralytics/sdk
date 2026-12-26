@@ -5,8 +5,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, cast
 
-import httpx2
-
 from .._client import (
     NOT_GIVEN,
     AsyncAPIClient,
@@ -62,7 +60,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsClassStatsResponse:
         """Get dataset statistics.
@@ -72,7 +70,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -98,7 +96,7 @@ class Datasets:
         dataset: str,
         *,
         class_ids: Sequence[int],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteClassesResponse:
         """Delete dataset classes.
@@ -109,7 +107,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             class_ids (Sequence[int]): classIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -137,7 +135,7 @@ class Datasets:
         *,
         source_class_ids: Sequence[int],
         target_class_id: int,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsMergeClassesResponse:
         """Merge dataset classes.
@@ -149,7 +147,7 @@ class Datasets:
             dataset (str): Dataset name
             source_class_ids (Sequence[int]): sourceClassIds request value.
             target_class_id (int): targetClassId request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -215,7 +213,7 @@ class Datasets:
         image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
         annotations: bool | NotGiven = NOT_GIVEN,
         into: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCloneResponse:
         """Clone a dataset.
@@ -236,7 +234,7 @@ class Datasets:
             image_ids (Sequence[str], optional): Clone only these live images
             annotations (bool, optional): Copy annotations with the images; false clones raw images only
             into (str, optional): Merge unlabeled into this dataset you own instead
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -273,7 +271,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsRetrieveResponse:
         """Get a dataset.
@@ -283,7 +281,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -353,7 +351,7 @@ class Datasets:
         | NotGiven = NOT_GIVEN,
         icon_color: str | NotGiven = NOT_GIVEN,
         icon_letter: str | Literal[""] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsUpdateResponse:
         """Update a dataset.
@@ -379,7 +377,7 @@ class Datasets:
             license (Literal["None", "CC0-1.0", "PDM-1.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-NC-2.0", "CC-BY-NC-3.0", "CC-BY-NC-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "CC-BY-NC-SA-3.0", "CC-BY-NC-SA-4.0", "CC-BY-ND-4.0", "CC-BY-NC-ND-2.0", "CC-BY-NC-ND-4.0", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-2.0", "GPL-3.0", "LGPL-3.0", "ODbL-1.0", "DbCL-1.0", "Research-Only", "Other"], optional): Dataset license identifier
             icon_color (str, optional): iconColor request value.
             icon_letter (str | Literal[""], optional): iconLetter request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -421,7 +419,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteResponse:
         """Delete a dataset.
@@ -431,7 +429,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -455,7 +453,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsEmbeddingsResponse:
         """Get dataset analysis status.
@@ -465,7 +463,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -489,7 +487,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateEmbeddingsResponse:
         """Analyze dataset embeddings.
@@ -499,7 +497,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -523,7 +521,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteEmbeddingsResponse:
         """Cancel dataset analysis.
@@ -533,7 +531,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -559,7 +557,7 @@ class Datasets:
         dataset: str,
         *,
         v: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsExportResponse:
         """Download a dataset export.
@@ -570,7 +568,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             v (int, optional): Saved version number
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -598,7 +596,7 @@ class Datasets:
         *,
         description: str | NotGiven = NOT_GIVEN,
         download: bool | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateExportResponse:
         """Create a dataset version.
@@ -610,7 +608,7 @@ class Datasets:
             dataset (str): Dataset name
             description (str, optional): description request value.
             download (bool, optional): Return a signed NDJSON download URL; false saves the version without preparing a download
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -638,7 +636,7 @@ class Datasets:
         *,
         version: int,
         description: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsUpdateExportResponse:
         """Update a dataset version description.
@@ -650,7 +648,7 @@ class Datasets:
             dataset (str): Dataset name
             version (int): version request value.
             description (str): description request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -680,7 +678,7 @@ class Datasets:
         where: dict[str, Any] | NotGiven = NOT_GIVEN,
         release: bool | NotGiven = NOT_GIVEN,
         class_mapping: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsAdoptImagesResponse:
         """Copy or move images to a dataset.
@@ -694,7 +692,7 @@ class Datasets:
             where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -722,7 +720,7 @@ class Datasets:
         *,
         offset: int | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsClusteringResponse:
         """Get dataset clustering layout.
@@ -734,7 +732,7 @@ class Datasets:
             dataset (str): Dataset name
             offset (int, optional): offset query parameter.
             limit (int, optional): Maximum points to return
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -792,7 +790,7 @@ class Datasets:
         include_thumbnails: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_image_urls: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_labels: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImagesResponse:
         """List dataset images.
@@ -816,7 +814,7 @@ class Datasets:
             include_thumbnails (Literal["true", "false"], optional): Include signed thumbnail URLs
             include_image_urls (Literal["true", "false"], optional): Include signed full-size image URLs
             include_labels (Literal["true", "false"], optional): Include capped preview annotations
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -883,7 +881,7 @@ class Datasets:
         include_thumbnails: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_image_urls: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_labels: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsSelectedImagesResponse:
         """Get selected dataset images.
@@ -904,7 +902,7 @@ class Datasets:
             include_image_urls (Literal["true", "false"], optional): Include signed full-size image URLs
             include_labels (Literal["true", "false"], optional): Include capped preview annotations
             image_ids (Sequence[str]): imageIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -943,7 +941,7 @@ class Datasets:
         dataset: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsIngestResponse:
         """Import data into a dataset.
@@ -955,7 +953,7 @@ class Datasets:
             dataset (str): Dataset name
             body (dict[str, Any]): Input for dataset ingest job
                 Valid body objects (? marks an optional key): {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace", sessionId, classMapping?, imageMetadata?, generated?} or {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace", sourceUrl, imageMetadata?} or {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace", reference} or {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace"}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -983,7 +981,7 @@ class Datasets:
         *,
         offset: int | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsModelsResponse:
         """List models trained on a dataset.
@@ -995,7 +993,7 @@ class Datasets:
             dataset (str): Dataset name
             offset (int, optional): Models to skip
             limit (int, optional): Maximum models to return
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1023,7 +1021,7 @@ class Datasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsBatchResponse:
         """Get image-processing run status.
@@ -1033,7 +1031,7 @@ class Datasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1059,7 +1057,7 @@ class Datasets:
         dataset: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateBatchResponse:
         """Auto-annotate images or blur faces.
@@ -1071,7 +1069,7 @@ class Datasets:
             dataset (str): Dataset name
             body (dict[str, Any]): Auto-annotate images or preview and apply face blurring
                 Valid body objects (? marks an optional key): {modelId, visualPrompts?, referenceImageId?, confidence?, iou?, classMapping?, operation?: "annotate", captureDatasetVersion?, includeAnnotated?, maxImages?} or {operation: "blur", confidence?, boxScale?, preview?, imageId?, previewJobId?}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1098,7 +1096,7 @@ class Datasets:
         dataset: str,
         *,
         preview_job_id: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteBatchResponse:
         """Cancel or dismiss an image-processing run.
@@ -1109,7 +1107,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             preview_job_id (str, optional): Only target this face-blur preview. Omit for a regular run.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1136,7 +1134,7 @@ class Datasets:
         dataset: str,
         *,
         version: int,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsRestoreResponse:
         """Restore a dataset version.
@@ -1147,7 +1145,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             version (int): version request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1176,7 +1174,7 @@ class Datasets:
         train: int,
         val: int,
         test: int,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsRedistributeSplitsResponse:
         """Redistribute dataset splits.
@@ -1189,7 +1187,7 @@ class Datasets:
             train (int): Train split percentage
             val (int): Validation split percentage
             test (int): Test split percentage
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1219,7 +1217,7 @@ class Datasets:
         head: int,
         cursor: str | NotGiven = NOT_GIVEN,
         hash: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCompareResponse:
         """Compare dataset versions.
@@ -1233,7 +1231,7 @@ class Datasets:
             head (int): Version compared to
             cursor (str, optional): Resume after a previous page's nextCursor
             hash (str, optional): Return this image as each version stores it instead of the change list
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1266,7 +1264,7 @@ class Datasets:
         limit: int | NotGiven = NOT_GIVEN,
         include_samples: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_image_urls: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsListResponse:
         """List datasets.
@@ -1278,7 +1276,7 @@ class Datasets:
             limit (int, optional): Maximum datasets to return
             include_samples (Literal["true", "false"], optional): Include sample image previews
             include_image_urls (Literal["true", "false"], optional): Include full-size sample image fallback URLs
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1348,7 +1346,7 @@ class Datasets:
         ]
         | NotGiven = NOT_GIVEN,
         owner: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateResponse:
         """Create a dataset.
@@ -1369,7 +1367,7 @@ class Datasets:
             tags (Sequence[str], optional): tags request value.
             license (Literal["None", "CC0-1.0", "PDM-1.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-NC-2.0", "CC-BY-NC-3.0", "CC-BY-NC-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "CC-BY-NC-SA-3.0", "CC-BY-NC-SA-4.0", "CC-BY-ND-4.0", "CC-BY-NC-ND-2.0", "CC-BY-NC-ND-4.0", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-2.0", "GPL-3.0", "LGPL-3.0", "ODbL-1.0", "DbCL-1.0", "Research-Only", "Other"], optional): Dataset license identifier
             owner (str, optional): Workspace owner
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1408,7 +1406,7 @@ class Datasets:
         self,
         *,
         project_ids: Sequence[str],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImportCvatResponse:
         """Import projects and tasks from CVAT.
@@ -1417,7 +1415,7 @@ class Datasets:
 
         Args:
             project_ids (Sequence[str]): projectIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1442,7 +1440,7 @@ class Datasets:
         self,
         *,
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsPreviewCvatResponse:
         """Preview a CVAT import.
@@ -1451,7 +1449,7 @@ class Datasets:
 
         Args:
             api_key (str, optional): CVAT access token
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1476,7 +1474,7 @@ class Datasets:
         self,
         *,
         project_ids: Sequence[int],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImportLabelStudioResponse:
         """Import projects from Label Studio.
@@ -1485,7 +1483,7 @@ class Datasets:
 
         Args:
             project_ids (Sequence[int]): projectIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1510,7 +1508,7 @@ class Datasets:
         self,
         *,
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsPreviewLabelStudioResponse:
         """Preview a Label Studio import.
@@ -1519,7 +1517,7 @@ class Datasets:
 
         Args:
             api_key (str, optional): Label Studio access token
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1545,7 +1543,7 @@ class Datasets:
         *,
         items: Sequence[dict[str, Any]],
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImportRoboflowResponse:
         """Import datasets from Roboflow.
@@ -1555,7 +1553,7 @@ class Datasets:
         Args:
             api_key (str, optional): Roboflow API key
             items (Sequence[dict[str, Any]]): items request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1580,7 +1578,7 @@ class Datasets:
         self,
         *,
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsPreviewRoboflowResponse:
         """Preview a Roboflow import.
@@ -1589,7 +1587,7 @@ class Datasets:
 
         Args:
             api_key (str, optional): Roboflow API key
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1621,7 +1619,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsClassStatsResponse:
         """Get dataset statistics.
@@ -1631,7 +1629,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1657,7 +1655,7 @@ class AsyncDatasets:
         dataset: str,
         *,
         class_ids: Sequence[int],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteClassesResponse:
         """Delete dataset classes.
@@ -1668,7 +1666,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             class_ids (Sequence[int]): classIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1696,7 +1694,7 @@ class AsyncDatasets:
         *,
         source_class_ids: Sequence[int],
         target_class_id: int,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsMergeClassesResponse:
         """Merge dataset classes.
@@ -1708,7 +1706,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             source_class_ids (Sequence[int]): sourceClassIds request value.
             target_class_id (int): targetClassId request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1774,7 +1772,7 @@ class AsyncDatasets:
         image_ids: Sequence[str] | NotGiven = NOT_GIVEN,
         annotations: bool | NotGiven = NOT_GIVEN,
         into: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCloneResponse:
         """Clone a dataset.
@@ -1795,7 +1793,7 @@ class AsyncDatasets:
             image_ids (Sequence[str], optional): Clone only these live images
             annotations (bool, optional): Copy annotations with the images; false clones raw images only
             into (str, optional): Merge unlabeled into this dataset you own instead
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1832,7 +1830,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsRetrieveResponse:
         """Get a dataset.
@@ -1842,7 +1840,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1912,7 +1910,7 @@ class AsyncDatasets:
         | NotGiven = NOT_GIVEN,
         icon_color: str | NotGiven = NOT_GIVEN,
         icon_letter: str | Literal[""] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsUpdateResponse:
         """Update a dataset.
@@ -1938,7 +1936,7 @@ class AsyncDatasets:
             license (Literal["None", "CC0-1.0", "PDM-1.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-NC-2.0", "CC-BY-NC-3.0", "CC-BY-NC-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "CC-BY-NC-SA-3.0", "CC-BY-NC-SA-4.0", "CC-BY-ND-4.0", "CC-BY-NC-ND-2.0", "CC-BY-NC-ND-4.0", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-2.0", "GPL-3.0", "LGPL-3.0", "ODbL-1.0", "DbCL-1.0", "Research-Only", "Other"], optional): Dataset license identifier
             icon_color (str, optional): iconColor request value.
             icon_letter (str | Literal[""], optional): iconLetter request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -1980,7 +1978,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteResponse:
         """Delete a dataset.
@@ -1990,7 +1988,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2014,7 +2012,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsEmbeddingsResponse:
         """Get dataset analysis status.
@@ -2024,7 +2022,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2048,7 +2046,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateEmbeddingsResponse:
         """Analyze dataset embeddings.
@@ -2058,7 +2056,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2082,7 +2080,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteEmbeddingsResponse:
         """Cancel dataset analysis.
@@ -2092,7 +2090,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2118,7 +2116,7 @@ class AsyncDatasets:
         dataset: str,
         *,
         v: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsExportResponse:
         """Download a dataset export.
@@ -2129,7 +2127,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             v (int, optional): Saved version number
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2157,7 +2155,7 @@ class AsyncDatasets:
         *,
         description: str | NotGiven = NOT_GIVEN,
         download: bool | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateExportResponse:
         """Create a dataset version.
@@ -2169,7 +2167,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             description (str, optional): description request value.
             download (bool, optional): Return a signed NDJSON download URL; false saves the version without preparing a download
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2197,7 +2195,7 @@ class AsyncDatasets:
         *,
         version: int,
         description: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsUpdateExportResponse:
         """Update a dataset version description.
@@ -2209,7 +2207,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             version (int): version request value.
             description (str): description request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2239,7 +2237,7 @@ class AsyncDatasets:
         where: dict[str, Any] | NotGiven = NOT_GIVEN,
         release: bool | NotGiven = NOT_GIVEN,
         class_mapping: dict[str, Any] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsAdoptImagesResponse:
         """Copy or move images to a dataset.
@@ -2253,7 +2251,7 @@ class AsyncDatasets:
             where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2281,7 +2279,7 @@ class AsyncDatasets:
         *,
         offset: int | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsClusteringResponse:
         """Get dataset clustering layout.
@@ -2293,7 +2291,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             offset (int, optional): offset query parameter.
             limit (int, optional): Maximum points to return
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2351,7 +2349,7 @@ class AsyncDatasets:
         include_thumbnails: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_image_urls: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_labels: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImagesResponse:
         """List dataset images.
@@ -2375,7 +2373,7 @@ class AsyncDatasets:
             include_thumbnails (Literal["true", "false"], optional): Include signed thumbnail URLs
             include_image_urls (Literal["true", "false"], optional): Include signed full-size image URLs
             include_labels (Literal["true", "false"], optional): Include capped preview annotations
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2442,7 +2440,7 @@ class AsyncDatasets:
         include_thumbnails: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_image_urls: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_labels: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsSelectedImagesResponse:
         """Get selected dataset images.
@@ -2463,7 +2461,7 @@ class AsyncDatasets:
             include_image_urls (Literal["true", "false"], optional): Include signed full-size image URLs
             include_labels (Literal["true", "false"], optional): Include capped preview annotations
             image_ids (Sequence[str]): imageIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2502,7 +2500,7 @@ class AsyncDatasets:
         dataset: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsIngestResponse:
         """Import data into a dataset.
@@ -2514,7 +2512,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             body (dict[str, Any]): Input for dataset ingest job
                 Valid body objects (? marks an optional key): {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace", sessionId, classMapping?, imageMetadata?, generated?} or {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace", sourceUrl, imageMetadata?} or {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace", reference} or {targetSplit?: "train"|"val"|"test", conflictPolicy?: "skip"|"keep_both"|"replace"}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2542,7 +2540,7 @@ class AsyncDatasets:
         *,
         offset: int | NotGiven = NOT_GIVEN,
         limit: int | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsModelsResponse:
         """List models trained on a dataset.
@@ -2554,7 +2552,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             offset (int, optional): Models to skip
             limit (int, optional): Maximum models to return
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2582,7 +2580,7 @@ class AsyncDatasets:
         self,
         owner: str,
         dataset: str,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsBatchResponse:
         """Get image-processing run status.
@@ -2592,7 +2590,7 @@ class AsyncDatasets:
         Args:
             owner (str): Dataset owner
             dataset (str): Dataset name
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2618,7 +2616,7 @@ class AsyncDatasets:
         dataset: str,
         *,
         body: dict[str, Any],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateBatchResponse:
         """Auto-annotate images or blur faces.
@@ -2630,7 +2628,7 @@ class AsyncDatasets:
             dataset (str): Dataset name
             body (dict[str, Any]): Auto-annotate images or preview and apply face blurring
                 Valid body objects (? marks an optional key): {modelId, visualPrompts?, referenceImageId?, confidence?, iou?, classMapping?, operation?: "annotate", captureDatasetVersion?, includeAnnotated?, maxImages?} or {operation: "blur", confidence?, boxScale?, preview?, imageId?, previewJobId?}
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2657,7 +2655,7 @@ class AsyncDatasets:
         dataset: str,
         *,
         preview_job_id: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsDeleteBatchResponse:
         """Cancel or dismiss an image-processing run.
@@ -2668,7 +2666,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             preview_job_id (str, optional): Only target this face-blur preview. Omit for a regular run.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2695,7 +2693,7 @@ class AsyncDatasets:
         dataset: str,
         *,
         version: int,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsRestoreResponse:
         """Restore a dataset version.
@@ -2706,7 +2704,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             version (int): version request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2735,7 +2733,7 @@ class AsyncDatasets:
         train: int,
         val: int,
         test: int,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsRedistributeSplitsResponse:
         """Redistribute dataset splits.
@@ -2748,7 +2746,7 @@ class AsyncDatasets:
             train (int): Train split percentage
             val (int): Validation split percentage
             test (int): Test split percentage
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2778,7 +2776,7 @@ class AsyncDatasets:
         head: int,
         cursor: str | NotGiven = NOT_GIVEN,
         hash: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCompareResponse:
         """Compare dataset versions.
@@ -2792,7 +2790,7 @@ class AsyncDatasets:
             head (int): Version compared to
             cursor (str, optional): Resume after a previous page's nextCursor
             hash (str, optional): Return this image as each version stores it instead of the change list
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2825,7 +2823,7 @@ class AsyncDatasets:
         limit: int | NotGiven = NOT_GIVEN,
         include_samples: Literal["true", "false"] | NotGiven = NOT_GIVEN,
         include_image_urls: Literal["true", "false"] | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsListResponse:
         """List datasets.
@@ -2837,7 +2835,7 @@ class AsyncDatasets:
             limit (int, optional): Maximum datasets to return
             include_samples (Literal["true", "false"], optional): Include sample image previews
             include_image_urls (Literal["true", "false"], optional): Include full-size sample image fallback URLs
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2907,7 +2905,7 @@ class AsyncDatasets:
         ]
         | NotGiven = NOT_GIVEN,
         owner: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsCreateResponse:
         """Create a dataset.
@@ -2928,7 +2926,7 @@ class AsyncDatasets:
             tags (Sequence[str], optional): tags request value.
             license (Literal["None", "CC0-1.0", "PDM-1.0", "CC-BY-2.5", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-NC-2.0", "CC-BY-NC-3.0", "CC-BY-NC-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "CC-BY-NC-SA-3.0", "CC-BY-NC-SA-4.0", "CC-BY-ND-4.0", "CC-BY-NC-ND-2.0", "CC-BY-NC-ND-4.0", "Apache-2.0", "MIT", "BSD-3-Clause", "AGPL-3.0", "GPL-2.0", "GPL-3.0", "LGPL-3.0", "ODbL-1.0", "DbCL-1.0", "Research-Only", "Other"], optional): Dataset license identifier
             owner (str, optional): Workspace owner
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -2967,7 +2965,7 @@ class AsyncDatasets:
         self,
         *,
         project_ids: Sequence[str],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImportCvatResponse:
         """Import projects and tasks from CVAT.
@@ -2976,7 +2974,7 @@ class AsyncDatasets:
 
         Args:
             project_ids (Sequence[str]): projectIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -3001,7 +2999,7 @@ class AsyncDatasets:
         self,
         *,
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsPreviewCvatResponse:
         """Preview a CVAT import.
@@ -3010,7 +3008,7 @@ class AsyncDatasets:
 
         Args:
             api_key (str, optional): CVAT access token
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -3035,7 +3033,7 @@ class AsyncDatasets:
         self,
         *,
         project_ids: Sequence[int],
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImportLabelStudioResponse:
         """Import projects from Label Studio.
@@ -3044,7 +3042,7 @@ class AsyncDatasets:
 
         Args:
             project_ids (Sequence[int]): projectIds request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -3069,7 +3067,7 @@ class AsyncDatasets:
         self,
         *,
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsPreviewLabelStudioResponse:
         """Preview a Label Studio import.
@@ -3078,7 +3076,7 @@ class AsyncDatasets:
 
         Args:
             api_key (str, optional): Label Studio access token
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -3104,7 +3102,7 @@ class AsyncDatasets:
         *,
         items: Sequence[dict[str, Any]],
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsImportRoboflowResponse:
         """Import datasets from Roboflow.
@@ -3114,7 +3112,7 @@ class AsyncDatasets:
         Args:
             api_key (str, optional): Roboflow API key
             items (Sequence[dict[str, Any]]): items request value.
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
@@ -3139,7 +3137,7 @@ class AsyncDatasets:
         self,
         *,
         api_key: str | NotGiven = NOT_GIVEN,
-        timeout: float | httpx2.Timeout | None = None,
+        timeout: float | tuple[float, float] | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> DatasetsPreviewRoboflowResponse:
         """Preview a Roboflow import.
@@ -3148,7 +3146,7 @@ class AsyncDatasets:
 
         Args:
             api_key (str, optional): Roboflow API key
-            timeout (float | httpx2.Timeout, optional): Request timeout override.
+            timeout (float | tuple[float, float], optional): Request timeout override in seconds, or (connect, read).
             extra_headers (dict[str, str], optional): Additional request headers.
 
         Returns:
