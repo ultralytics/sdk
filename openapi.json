@@ -27617,7 +27617,7 @@
                             ]
                           },
                           "optimize": {
-                            "description": "DEEPX compiler optimization",
+                            "description": "DEEPX and TensorRT compiler optimization",
                             "type": "boolean"
                           },
                           "name": {
