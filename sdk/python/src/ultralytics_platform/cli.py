@@ -582,27 +582,35 @@ def download_model(client: Platform, uri: str, cfg, *, initial: Any = NOT_GIVEN)
 
 
 def cloud_train(client: Platform, tokens: list[str]) -> int:
-    """ul cloud train model=yolo26n.pt data=ul://owner/datasets/slug epochs=100 [gpu_type=rtx-4090] [watch]
+    """ul cloud train model=yolo26n.pt data=ul://owner/datasets/slug epochs=100 [gpu_type=rtx-4090] [watch|estimate]
 
     Local .pt weights and dataset YAMLs, directories, ZIPs, or TARs are uploaded automatically.
     project= selects the output project; default: private cloud-training.
     Prints the run and its `ul cloud download` command; `watch` follows training and downloads the results instead.
+    `estimate` previews GPU, estimated cost, and balance without starting training.
     capture_dataset_version saves an immutable version of the dataset for this run.
     """
     from ultralytics.cfg import DEFAULT_CFG_DICT, TASK2MODEL, get_cfg
     from ultralytics.utils.callbacks.platform import slugify
     from ultralytics.utils.downloads import GITHUB_ASSETS_NAMES
 
-    args = yolo_args(tokens, "watch", "capture_dataset_version")
+    args = yolo_args(tokens, "watch", "capture_dataset_version", "estimate")
     if not isinstance(args.get("data"), str) or not args["data"]:
         raise ValueError("data= is required: use a Platform dataset URI or local dataset")
     args.setdefault("model", TASK2MODEL.get(args.get("task"), "yolo26n.pt"))
     args.setdefault("epochs", DEFAULT_CFG_DICT["epochs"])
     cfg = get_cfg(DEFAULT_CFG_DICT | args | {"mode": "train"})  # validate local-only arguments before the paid job
     gpu_type, project, name = args.pop("gpu_type", NOT_GIVEN), args.pop("project", None), args.pop("name", None)
-    watch, capture = args.pop("watch", False), args.pop("capture_dataset_version", NOT_GIVEN)
-    if not isinstance(watch, bool) or (capture is not NOT_GIVEN and not isinstance(capture, bool)):
-        raise ValueError("watch and capture_dataset_version must be True or False")
+    watch, estimate = args.pop("watch", False), args.pop("estimate", False)
+    capture = args.pop("capture_dataset_version", NOT_GIVEN)
+    if (
+        not isinstance(watch, bool)
+        or not isinstance(estimate, bool)
+        or (capture is not NOT_GIVEN and not isinstance(capture, bool))
+    ):
+        raise ValueError("watch, estimate, and capture_dataset_version must be True or False")
+    if estimate and watch:
+        raise ValueError("estimate cannot be combined with watch")
     if name and not slugify(name):
         raise ValueError(f"name= has no model name: {name}")
     if gpu_type is not NOT_GIVEN:  # before any upload or resource that a rejected start would leave behind
@@ -675,9 +683,33 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
         else:  # hosted official weights map to their public model; other official names stay bare for the worker
             args["model"] = platform_model(client, model) or model
         body = {"owner": owner, "project": project_slug}
-        if name:
+        if name and not estimate:
             body |= {"model": slugify(name), "name": name}
         target = client.models.create(body=body)
+        if estimate:
+            try:
+                quoted = client.training.estimate(
+                    model_id=target["id"], train_args=args, gpu_type=gpu_type, capture_dataset_version=capture
+                )
+            finally:
+                try:
+                    client.models.delete(target["owner"], target["project"], target["model"])
+                except (APIError, APIConnectionError) as error:
+                    print(
+                        f"Warning: failed to delete temporary model ul://{target['owner']}/{target['project']}/{target['model']}: {error}",
+                        file=sys.stderr,
+                    )
+            print(
+                f"GPU: {quoted['gpuType']} at ${quoted['estimatedCost']['pricePerHour']:.2f}/h, "
+                f"estimated {quoted['billing']['estimatedCostDisplay']}"
+            )
+            print(f"Balance: ${quoted['billing']['balanceCents'] / 100:.2f} (payer: {quoted['payer']})")
+            print(
+                "Warning: billing is by duration, so actual cost may be higher; "
+                "estimates are epoch-based and ignore time=.",
+                file=sys.stderr,
+            )
+            return 0
         started = client.training.start(
             model_id=target["id"], train_args=args, gpu_type=gpu_type, capture_dataset_version=capture
         )

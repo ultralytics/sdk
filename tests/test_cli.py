@@ -39,7 +39,7 @@ def loopback(reply, port=0):
             self.end_headers()
             self.wfile.write(payload)
 
-        do_POST = do_PATCH = do_PUT = do_GET
+        do_DELETE = do_POST = do_PATCH = do_PUT = do_GET
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Receiver)
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -250,6 +250,15 @@ def test_cloud_workflows(tmp_path, workflow):
             "estimatedCost": {"pricePerHour": 0.5},
             "billing": {"estimatedCostDisplay": "$1.00"},
         },
+        f"{API}/training/start/estimate": {
+            "gpuType": "rtx-4090",
+            "gpuDisplayName": "RTX 4090",
+            "estimatedCost": {"pricePerHour": 0.5, "gpuMemoryGb": 24},
+            "billing": {"estimatedCostCents": 100, "estimatedCostDisplay": "$1.00", "balanceCents": 2500},
+            "payer": "jane",
+            "replacesResults": False,
+        },
+        f"{API}/models/jane/cloud-training/run": {"success": True},
         f"{API}/models/jane/p/m/exports": {"id": "e1", "status": "queued", "gpuType": "rtx-4090"},
         f"{API}/models/jane/p/m/exports/e1": {"export": job},
         "/files/m.onnx": b"onnx bytes",
@@ -260,6 +269,8 @@ def test_cloud_workflows(tmp_path, workflow):
 
     def reply(handler, body):
         requests.append((handler.command, handler.path, body))
+        if handler.path == f"{API}/training/start/estimate" and json.loads(body)["trainArgs"]["epochs"] == 999:
+            return 402, {"error": "Insufficient credits"}
         return 200, replies[handler.path.partition("?")[0]]
 
     with loopback(reply) as url:
@@ -279,6 +290,39 @@ def test_cloud_workflows(tmp_path, workflow):
             assert (
                 run("cloud", "train", "model=missing.pt", "data=ul://jane/datasets/d").returncode == 2 and not requests
             )
+            result = run(
+                "cloud",
+                "train",
+                "model=ul://jane/p/m",
+                "data=ul://jane/datasets/d",
+                "epochs=3",
+                "name=custom-run",
+                "estimate",
+            )
+            assert result.returncode == 0, result.stderr
+            assert "GPU: rtx-4090 at $0.50/h, estimated $1.00" in result.stdout
+            assert "Balance: $25.00 (payer: jane)" in result.stdout
+            assert "duration" in result.stderr and "time=" in result.stderr
+            assert [(r[0], r[1]) for r in requests[-3:]] == [
+                ("POST", f"{API}/models"),
+                ("POST", f"{API}/training/start/estimate"),
+                ("DELETE", f"{API}/models/jane/cloud-training/run"),
+            ]
+            assert json.loads(requests[-3][2]) == {"owner": "jane", "project": "cloud-training"}
+            assert json.loads(requests[-2][2]) == {
+                "modelId": "m1",
+                "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3},
+            }
+            before = len(requests)
+            failed = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=999", "estimate")
+            assert failed.returncode == 1 and "Insufficient credits" in failed.stderr
+            assert [
+                (r[0], r[1]) for r in requests[before:] if r[1].startswith((f"{API}/models", f"{API}/training"))
+            ] == [
+                ("POST", f"{API}/models"),
+                ("POST", f"{API}/training/start/estimate"),
+                ("DELETE", f"{API}/models/jane/cloud-training/run"),
+            ]
             result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
             assert result.returncode == 0, result.stderr
             assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
