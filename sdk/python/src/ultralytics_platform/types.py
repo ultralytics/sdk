@@ -2730,6 +2730,7 @@ ImagesUpdateBulkResponse = TypedDict(
         "success": Literal[True],
         "modifiedCount": int,
         "skippedCount": int,
+        "nextCursor": NotRequired[str],
         "targetSplit": Literal["train", "val", "test"],
     },
 )

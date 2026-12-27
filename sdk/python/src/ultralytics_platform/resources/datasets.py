@@ -691,7 +691,7 @@ class Datasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             image_ids (Sequence[str], optional): imageIds request value.
-            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000).
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
             timeout (float | httpx2.Timeout, optional): Request timeout override.
@@ -2250,7 +2250,7 @@ class AsyncDatasets:
             owner (str): Dataset owner
             dataset (str): Dataset name
             image_ids (Sequence[str], optional): imageIds request value.
-            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.
+            where (dict[str, Any], optional): Instead of imageIds, use {"owner":"OWNER","dataset":"SOURCE","labels":"all|labeled|unlabeled"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000).
             release (bool, optional): Set false to copy editable-source annotations, metadata, depth targets, and splits; true also deletes source rows atomically. Omit both release and classMapping to adopt unlabeled train images.
             class_mapping (dict[str, Any], optional): Mapping from source class names to this dataset
             timeout (float | httpx2.Timeout, optional): Request timeout override.
