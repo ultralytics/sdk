@@ -3,7 +3,7 @@
   "info": {
     "title": "Ultralytics Platform API",
     "summary": "Build, train, and deploy YOLO models with the Ultralytics Platform REST API.",
-    "version": "0.2.24",
+    "version": "0.2.25",
     "description": "The [Ultralytics Platform](https://platform.ultralytics.com) API lets you manage datasets, train models on cloud GPUs, deploy inference endpoints, and more — all from your own code. See the [Quickstart](https://docs.ultralytics.com/platform/quickstart) to get started.",
     "termsOfService": "https://www.ultralytics.com/legal/terms-of-service",
     "contact": {
@@ -9058,6 +9058,14 @@
             "type": "integer",
             "minimum": 0,
             "description": "Number of conflicting source images left unchanged"
+          },
+          "nextCursor": {
+            "description": "Pass as where.cursor to continue, even when no images changed",
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24,
+            "pattern": "^[0-9a-fA-F]{24}$",
+            "example": "507f1f77bcf86cd799439011"
           },
           "targetSplit": {
             "type": "string",
@@ -18141,7 +18149,7 @@
                     }
                   },
                   "where": {
-                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.",
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000).",
                     "type": "object",
                     "properties": {
                       "owner": {
@@ -24052,142 +24060,7 @@
           "Images"
         ],
         "operationId": "patch_api_images_bulk",
-        "description": "Moves images to a target split (train, val, or test). Filename and content conflicts require one basket-wide skip, keep-both, or replace policy. Maximum 1000 per batch.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "imageIds": {
-                    "minItems": 1,
-                    "maxItems": 1000,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 24,
-                      "maxLength": 24,
-                      "pattern": "^[0-9a-fA-F]{24}$",
-                      "example": "507f1f77bcf86cd799439011",
-                      "description": "Image ID"
-                    }
-                  },
-                  "split": {
-                    "type": "string",
-                    "enum": [
-                      "train",
-                      "val",
-                      "test"
-                    ],
-                    "description": "Dataset split type"
-                  },
-                  "conflictPolicy": {
-                    "description": "How to handle filename or content conflicts",
-                    "type": "string",
-                    "enum": [
-                      "skip",
-                      "keep_both",
-                      "replace"
-                    ]
-                  }
-                },
-                "required": [
-                  "imageIds",
-                  "split"
-                ],
-                "description": "Bulk reassign images to a split"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Images moved to target split",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BulkUpdateImageSplitResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid input or batch exceeds 1000",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid authentication",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Update permission required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Image not found or images belong to different datasets",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Filename or content conflicts require a policy, or a class or split update is in progress",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limit exceeded",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "x-codeSamples": [
-          {
-            "label": "Python SDK",
-            "lang": "Python",
-            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.images.update_bulk(\n    image_ids=[\"507f1f77bcf86cd799439011\"],\n    split=\"train\",\n)\nprint(response)"
-          }
-        ]
-      },
-      "delete": {
-        "summary": "Permanently delete dataset images",
-        "tags": [
-          "Images"
-        ],
-        "operationId": "delete_api_images_bulk",
-        "description": "Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Use imageIds or an ordered where batch for up to 1000 images, continuing with where.cursor set to nextCursor until absent. For a random subset, pass sample with where for up to 5000 images in one transaction.",
+        "description": "Moves images to a target split (train, val, or test). Use imageIds or an ordered where batch for up to 1000 images, continuing with where.cursor set to nextCursor until absent. For a random subset, pass sample with where for up to 5000 images in one transaction, with where.split set to the source split since images already in the target count too. Filename and content conflicts require one basket-wide skip, keep-both, or replace policy.",
         "requestBody": {
           "required": true,
           "content": {
@@ -24209,7 +24082,7 @@
                     }
                   },
                   "where": {
-                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000). Requires editor access.",
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000).",
                     "type": "object",
                     "properties": {
                       "owner": {
@@ -24272,7 +24145,225 @@
                     "additionalProperties": false
                   },
                   "sample": {
-                    "description": "With where, delete exactly size images in the same stable shuffle as sort=random, e.g. {\"size\":25,\"total\":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the delete. Omit limit and cursor.",
+                    "description": "With where, act on exactly size images in the same stable shuffle as sort=random, e.g. {\"size\":25,\"total\":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the request. Omit limit and cursor.",
+                    "type": "object",
+                    "properties": {
+                      "size": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 5000
+                      },
+                      "total": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "size",
+                      "total"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "split": {
+                    "type": "string",
+                    "enum": [
+                      "train",
+                      "val",
+                      "test"
+                    ],
+                    "description": "Target split"
+                  },
+                  "conflictPolicy": {
+                    "description": "How to handle filename or content conflicts",
+                    "type": "string",
+                    "enum": [
+                      "skip",
+                      "keep_both",
+                      "replace"
+                    ]
+                  }
+                },
+                "required": [
+                  "split"
+                ],
+                "additionalProperties": false,
+                "description": "Bulk reassign images to a split"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Images moved to target split",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpdateImageSplitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection or batch size",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Update permission required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Image not found or images belong to different datasets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Filename or content conflicts require a policy, the matching image count changed, or a class or split update is in progress",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "label": "Python SDK",
+            "lang": "Python",
+            "source": "from ultralytics_platform import Platform\n\nclient = Platform()  # Reads ULTRALYTICS_API_KEY\nresponse = client.images.update_bulk(\n    split=\"train\",\n)\nprint(response)"
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Permanently delete dataset images",
+        "tags": [
+          "Images"
+        ],
+        "operationId": "delete_api_images_bulk",
+        "description": "Deletes multiple images and their annotations from the dataset. Removes files from storage in the background. Use imageIds or an ordered where batch for up to 1000 images, continuing with where.cursor set to nextCursor until absent. For a random subset, pass sample with where for up to 5000 images in one transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageIds": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 24,
+                      "maxLength": 24,
+                      "pattern": "^[0-9a-fA-F]{24}$",
+                      "example": "507f1f77bcf86cd799439011",
+                      "description": "Image ID"
+                    }
+                  },
+                  "where": {
+                    "description": "Instead of imageIds, use {\"owner\":\"OWNER\",\"dataset\":\"SOURCE\",\"labels\":\"all|labeled|unlabeled\"} to match live, error-free images. Optional split and classId. Ordered batches use ascending image IDs with optional cursor and limit (max 1000).",
+                    "type": "object",
+                    "properties": {
+                      "owner": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 32,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Dataset owner",
+                        "example": "ultralytics"
+                      },
+                      "dataset": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                        "description": "Dataset name",
+                        "example": "coco8"
+                      },
+                      "labels": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "labeled",
+                          "unlabeled"
+                        ],
+                        "description": "Match live, error-free images in this editable source dataset"
+                      },
+                      "split": {
+                        "type": "string",
+                        "enum": [
+                          "train",
+                          "val",
+                          "test"
+                        ],
+                        "description": "Dataset split type"
+                      },
+                      "classId": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "cursor": {
+                        "description": "Resume after this image ID, in ascending ID order",
+                        "type": "string",
+                        "minLength": 24,
+                        "maxLength": 24,
+                        "pattern": "^[0-9a-fA-F]{24}$",
+                        "example": "507f1f77bcf86cd799439011"
+                      },
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      }
+                    },
+                    "required": [
+                      "owner",
+                      "dataset",
+                      "labels"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "sample": {
+                    "description": "With where, act on exactly size images in the same stable shuffle as sort=random, e.g. {\"size\":25,\"total\":100}. Get total by listing images with the same filters and hasError=false (CLI has_error=false). A changed count aborts the request. Omit limit and cursor.",
                     "type": "object",
                     "properties": {
                       "size": {
