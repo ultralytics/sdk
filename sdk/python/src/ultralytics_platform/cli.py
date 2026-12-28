@@ -391,6 +391,10 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
 
     source = dataset.resolve()
     if source.is_file() and (zipfile.is_zipfile(source) or is_tarfile(source)):
+        with zipfile.ZipFile(source) if zipfile.is_zipfile(source) else TarFile.open(source) as archive:
+            names = archive.namelist() if isinstance(archive, zipfile.ZipFile) else archive.getnames()
+        if not any(name.rsplit(".", 1)[-1].lower() in IMG_FORMATS for name in names):  # as for folders below
+            raise ValueError(f"No images found in {source}")
         return source.stem, source, None, []
     task = task or (
         "classify"
