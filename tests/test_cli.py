@@ -279,6 +279,9 @@ def test_cloud_workflows(tmp_path, workflow):
             assert (
                 run("cloud", "train", "model=missing.pt", "data=ul://jane/datasets/d").returncode == 2 and not requests
             )
+            (tmp_path / "empty" / "train").mkdir(parents=True)  # class folders without images
+            (tmp_path / "empty" / "val").mkdir()
+            assert run("cloud", "train", f"data={tmp_path / 'empty'}").returncode == 2 and not requests
             result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
             assert result.returncode == 0, result.stderr
             assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
