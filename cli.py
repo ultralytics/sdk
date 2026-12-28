@@ -447,6 +447,8 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
                     and (file := Path(current, name)).is_file()
                 ):
                     seen[file.relative_to(root).as_posix()] = file
+    if not any(arc.rsplit(".", 1)[1].lower() in IMG_FORMATS for arc in seen):
+        raise ValueError(f"No images found in {source}")
     return root.name, None, yaml_data, [(seen[arc], arc) for arc in sorted(seen)]
 
 
