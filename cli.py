@@ -391,13 +391,6 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
 
     source = dataset.resolve()
     if source.is_file() and (zipfile.is_zipfile(source) or is_tarfile(source)):
-        try:
-            with zipfile.ZipFile(source) if zipfile.is_zipfile(source) else TarFile.open(source) as archive:
-                names = [m.name for m in archive if m.isfile()] if isinstance(archive, TarFile) else archive.namelist()
-        except Exception as error:  # a cut-off or damaged archive
-            raise ValueError(f"Cannot read {source}: {error}") from error
-        if not any(name.rsplit(".", 1)[-1].lower() in IMG_FORMATS for name in names):  # as for folders below
-            raise ValueError(f"No images found in {source}")
         return source.stem, source, None, []
     task = task or (
         "classify"
@@ -454,7 +447,7 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
                     and (file := Path(current, name)).is_file()
                 ):
                     seen[file.relative_to(root).as_posix()] = file
-    if not any(arc.rsplit(".", 1)[1].lower() in IMG_FORMATS for arc in seen):  # local training fails the same way
+    if not any(arc.rsplit(".", 1)[1].lower() in IMG_FORMATS for arc in seen):
         raise ValueError(f"No images found in {source}")
     return root.name, None, yaml_data, [(seen[arc], arc) for arc in sorted(seen)]
 
