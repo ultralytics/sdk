@@ -286,6 +286,9 @@ def test_cloud_workflows(tmp_path, workflow):
             assert run("cloud", "train", f"data={tmp_path / 'empty'}").returncode == 2 and not requests
             zipfile.ZipFile(tmp_path / "empty.zip", "w").close()  # an archive without images stops the same way
             assert run("cloud", "train", f"data={tmp_path / 'empty.zip'}").returncode == 2 and not requests
+            with tarfile.open(tmp_path / "dir.tar", "w") as archive:  # a folder named like an image is not an image
+                archive.add(tmp_path / "empty", "empty.jpg", recursive=False)
+            assert run("cloud", "train", f"data={tmp_path / 'dir.tar'}").returncode == 2 and not requests
             with tarfile.open(tmp_path / "cut.tgz", "w:gz") as archive:  # a cut-off archive stops with a clear error
                 archive.add(__file__, "a.jpg")
             (tmp_path / "cut.tgz").write_bytes((tmp_path / "cut.tgz").read_bytes()[:-100])
