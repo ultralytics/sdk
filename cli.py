@@ -399,8 +399,8 @@ def dataset_files(dataset: Path, task: str | None) -> tuple[str, Path | None, di
     )
     yaml_data = None
     if task == "classify":
-        root, directories = source, [source / split for split in ("train", "val", "test")]
-        if not (source / "train").is_dir() or not any((source / split).is_dir() for split in ("val", "test")):
+        root, directories = source, [source / split for split in ("train", "val", "validation", "valid", "test")]
+        if not (source / "train").is_dir() or not any(directory.is_dir() for directory in directories[1:]):
             raise ValueError("Classification data requires train/ and val/ or test/ class directories")
     else:
         yaml_file = find_dataset_yaml(source) if source.is_dir() else source
