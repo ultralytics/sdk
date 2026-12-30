@@ -652,8 +652,12 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
                 raise ValueError(mismatch)
             print(f"Dataset: {uri} ({'reused; Platform edits since its upload are kept' if existing else 'uploading'})")
             if not existing:
-                dataset = client.datasets.create(  # Platform infers the task from the labels during ingest
-                    owner=owner, dataset=slug, name=ds_name, visibility="private"
+                dataset = client.datasets.create(  # Platform infers the task from labels, but class folders hold none
+                    owner=owner,
+                    dataset=slug,
+                    name=ds_name,
+                    visibility="private",
+                    task="classify" if yaml_data is None and not archive else NOT_GIVEN,
                 )
                 session = upload_file(client, archive or target_zip, "datasets", dataset["id"])
                 if target_zip:
