@@ -293,11 +293,20 @@ def test_cloud_workflows(tmp_path, workflow):
             return
         assert run("cloud", "export", "model=missing.pt", "format=onnx").returncode == 2 and not requests
         assert run("cloud", "export", "model=ul://jane/p/m", "format=invalid").returncode == 2 and not requests
-        result = run("cloud", "export", "model=ul://jane/p/m", "format=onnx", f"project={tmp_path / 'out'}", "plots")
+        result = run(
+            "cloud",
+            "export",
+            "model=ul://jane/p/m",
+            "format=onnx",
+            f"project={tmp_path / 'out'}",
+            "plots",
+            "verbose=False",
+            "imgsz=320",
+        )
         assert result.returncode == 0, result.stderr
-        assert "ignores local options: plots" in result.stderr
         assert (tmp_path / "out" / "m.onnx").read_bytes() == b"onnx bytes"
-        assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {}}
+        assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {"imgsz": 320}}
+        assert "ignores local options: plots, verbose" in result.stderr
         before = len(requests)
         result = run("cloud", "download", "model=ul://jane/p/m")
         assert result.returncode == 1 and "without a downloadable checkpoint" in result.stderr

@@ -220,13 +220,15 @@ def yolo_args(tokens: list[str], *extra: str) -> dict:
     return args
 
 
-def drop_local_options(args: dict, workflow: str, local: str) -> None:
+def drop_local_options(args: dict, workflow: str, ignored: set[str]) -> None:
     """Keep local YOLO settings out of the cloud request after resolving paths and validating arguments."""
-    ignored = args.keys() & local.split()
+    for key in ("save_dir", "device", "exist_ok", "mode"):
+        args.pop(key, None)
+    ignored &= args.keys()
     if ignored:
         print(f"Warning: cloud {workflow} ignores local options: {', '.join(sorted(ignored))}.", file=sys.stderr)
-    for key in ("save_dir", "device", "exist_ok", "mode", *ignored):
-        args.pop(key, None)
+        for key in ignored:
+            del args[key]
 
 
 def resolve_project(client: Platform, project: str | None, *, skip_owner: str | None = None) -> tuple[str, str]:
@@ -618,13 +620,12 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
         raise ValueError(f"name= has no model name: {name}")
     if gpu_type is not NOT_GIVEN:  # before any upload or resource that a rejected start would leave behind
         parse({"gpu_type": str(gpu_type)}, {"gpu_type": describe(client.training.start)["gpu_type"]})
-    drop_local_options(
-        args,
-        "train",
+    local = (
         "save verbose split save_json conf quantize half int8 dnn plots nms tile tile_overlap source vid_stride "
         "stream_buffer visualize augment agnostic_nms retina_masks embed show save_frames save_txt save_conf save_crop "
-        "show_labels show_conf show_boxes line_width format keras optimize dynamic simplify opset workspace cfg tracker",
+        "show_labels show_conf show_boxes line_width format keras optimize dynamic simplify opset workspace cfg tracker"
     )
+    drop_local_options(args, "train", args.keys() & local.split())
     if "cache" in args and not isinstance(args["cache"], str):
         args["cache"] = "ram" if args["cache"] else "false"
     model = args["model"]
@@ -884,7 +885,9 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
             print(f"Model: {uri}")
     owner, project, model = uri[5:].split("/")
     args.pop("task", None)
-    drop_local_options(args, "export", "save plots workers cache")
+    # Keep data and legacy precision/format options for Platform to validate rather than change the artifact.
+    options = "imgsz quantize dynamic simplify opset conf iou batch workspace nms optimize name data half int8 keras"
+    drop_local_options(args, "export", args.keys() - options.split())
     if export_id is None:
         job = client.exports.create(owner, project, model, format=fmt, gpu_type=gpu_type, args=args)
         print(f"Export: {job['id']} ({job['status']}{' on ' + job['gpuType'] if job.get('gpuType') else ''})")
