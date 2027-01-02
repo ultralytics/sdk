@@ -4,7 +4,6 @@
 
 # 🔌 Ultralytics SDKs
 
-[![Ultralytics Actions](https://github.com/ultralytics/sdk/actions/workflows/format.yml/badge.svg)](https://github.com/ultralytics/sdk/actions/workflows/format.yml)
 [![CI](https://github.com/ultralytics/sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/ultralytics/sdk/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/ultralytics/sdk/branch/main/graph/badge.svg)](https://codecov.io/gh/ultralytics/sdk)
 [![Ultralytics Discord](https://img.shields.io/discord/1089800235347353640?logo=discord&logoColor=white&label=Discord&color=blue)](https://discord.com/invite/ultralytics)
