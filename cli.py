@@ -861,6 +861,8 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
     Waits for the export (or resumes export_id=), downloads to save_dir= or project=, else beside local weights or cwd.
     Replaces an existing artifact only after a successful download; name= retains its export-target meaning.
     """
+    from ultralytics.cfg import DEFAULT_CFG_DICT
+
     args = yolo_args(tokens, "export_id")
     model, project, export_id = args.pop("model", "yolo26n.pt"), args.pop("project", None), args.pop("export_id", None)
     if export_id == "":
@@ -885,9 +887,11 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
             print(f"Model: {uri}")
     owner, project, model = uri[5:].split("/")
     args.pop("task", None)
-    # Keep data and legacy precision/format options for Platform to validate rather than change the artifact.
-    options = "imgsz quantize dynamic simplify opset conf iou batch workspace nms optimize name data half int8 keras"
-    drop_local_options(args, "export", args.keys() - options.split())
+    options = "imgsz quantize dynamic simplify opset conf iou batch workspace nms optimize name"
+    # These change the artifact, so Platform rejects them unless they only repeat YOLO's defaults, as in a full cfg=.
+    artifact = "data half int8 keras max_det agnostic_nms fraction embed end2end"
+    changed = {key for key in args.keys() & artifact.split() if args[key] != DEFAULT_CFG_DICT[key]}
+    drop_local_options(args, "export", args.keys() - options.split() - changed)
     if export_id is None:
         job = client.exports.create(owner, project, model, format=fmt, gpu_type=gpu_type, args=args)
         print(f"Export: {job['id']} ({job['status']}{' on ' + job['gpuType'] if job.get('gpuType') else ''})")

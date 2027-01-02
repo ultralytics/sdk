@@ -302,10 +302,11 @@ def test_cloud_workflows(tmp_path, workflow):
             "plots",
             "verbose=False",
             "imgsz=320",
+            "max_det=100",
         )
         assert result.returncode == 0, result.stderr
         assert (tmp_path / "out" / "m.onnx").read_bytes() == b"onnx bytes"
-        assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {"imgsz": 320}}
+        assert json.loads(requests[-3][2]) == {"format": "onnx", "args": {"imgsz": 320, "max_det": 100}}
         assert "ignores local options: plots, verbose" in result.stderr
         before = len(requests)
         result = run("cloud", "download", "model=ul://jane/p/m")
