@@ -220,11 +220,15 @@ def yolo_args(tokens: list[str], *extra: str) -> dict:
     return args
 
 
-def drop_local_options(args: dict, workflow: str, ignored: set[str]) -> None:
-    """Keep local YOLO settings out of the cloud request after resolving paths and validating arguments."""
+def drop_local_options(args: dict, workflow: str, local: set[str], unsupported: set[str]) -> None:
+    """Drop YOLO settings the API does not accept, rejecting `unsupported` ones that differ from YOLO's defaults."""
+    from ultralytics.cfg import DEFAULT_CFG_DICT
+
+    if changed := sorted(key for key in args.keys() & unsupported if args[key] != DEFAULT_CFG_DICT[key]):
+        raise ValueError(f"cloud {workflow} does not support: {', '.join(changed)}")
     for key in ("save_dir", "device", "exist_ok", "mode"):
         args.pop(key, None)
-    ignored &= args.keys()
+    ignored = args.keys() & (local | unsupported)
     if ignored:
         print(f"Warning: cloud {workflow} ignores local options: {', '.join(sorted(ignored))}.", file=sys.stderr)
         for key in ignored:
@@ -621,11 +625,13 @@ def cloud_train(client: Platform, tokens: list[str]) -> int:
     if gpu_type is not NOT_GIVEN:  # before any upload or resource that a rejected start would leave behind
         parse({"gpu_type": str(gpu_type)}, {"gpu_type": describe(client.training.start)["gpu_type"]})
     local = (
-        "save verbose split save_json conf quantize half int8 dnn plots nms tile tile_overlap source vid_stride "
-        "stream_buffer visualize augment agnostic_nms retina_masks embed show save_frames save_txt save_conf save_crop "
-        "show_labels show_conf show_boxes line_width format keras optimize dynamic simplify opset workspace cfg tracker"
+        "save verbose save_json half int8 dnn plots source vid_stride stream_buffer visualize augment retina_masks "
+        "embed show save_frames save_txt save_conf save_crop show_labels show_conf show_boxes line_width format keras "
+        "optimize dynamic simplify opset workspace cfg tracker"
     )
-    drop_local_options(args, "train", args.keys() & local.split())
+    # These change the trained weights or which checkpoint validation selects as best.
+    unsupported = "quantize tile tile_overlap split conf nms agnostic_nms"
+    drop_local_options(args, "train", set(local.split()), set(unsupported.split()))
     if "cache" in args and not isinstance(args["cache"], str):
         args["cache"] = "ram" if args["cache"] else "false"
     model = args["model"]
@@ -861,10 +867,9 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
     Waits for the export (or resumes export_id=), downloads to save_dir= or project=, else beside local weights or cwd.
     Replaces an existing artifact only after a successful download; name= retains its export-target meaning.
     """
-    from ultralytics.cfg import DEFAULT_CFG_DICT
-
     args = yolo_args(tokens, "export_id")
     model, project, export_id = args.pop("model", "yolo26n.pt"), args.pop("project", None), args.pop("export_id", None)
+    save_dir = args.pop("save_dir", None)
     if export_id == "":
         raise ValueError("export_id= requires a value")
     if export_id is not None and not model.startswith("ul://"):
@@ -874,8 +879,13 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
         check = {"format": str(fmt)} | ({"gpu_type": str(gpu_type)} if gpu_type is not NOT_GIVEN else {})
         export_args = describe(client.exports.create)
         parse(check, {key: export_args[key] for key in check})
+        args.pop("task", None)
+        options = "imgsz quantize dynamic simplify opset conf iou batch workspace nms optimize name"
+        # These change the artifact; data, split, tile and fraction select its INT8 calibration images.
+        unsupported = "data split tile tile_overlap fraction half int8 keras max_det agnostic_nms embed end2end"
+        drop_local_options(args, "export", args.keys() - options.split(), set(unsupported.split()))
     hosted = platform_model(client, model)
-    directory = Path(args.get("save_dir") or project or (Path(model).parent if not hosted else "."))
+    directory = Path(save_dir or project or (Path(model).parent if not hosted else "."))
     uri = hosted or upload_model(client, local_checkpoint(model), *resolve_project(client, project))
     if (
         export_id is None and hosted and uri.startswith("ul://ultralytics/")
@@ -886,12 +896,6 @@ def cloud_export(client: Platform, tokens: list[str]) -> int:
             uri = f"ul://{clone['owner']}/{clone['project']}/{clone['model']}"
             print(f"Model: {uri}")
     owner, project, model = uri[5:].split("/")
-    args.pop("task", None)
-    options = "imgsz quantize dynamic simplify opset conf iou batch workspace nms optimize name"
-    # These change the artifact, so Platform rejects them unless they only repeat YOLO's defaults, as in a full cfg=.
-    artifact = "data half int8 keras max_det agnostic_nms fraction embed end2end"
-    changed = {key for key in args.keys() & artifact.split() if args[key] != DEFAULT_CFG_DICT[key]}
-    drop_local_options(args, "export", args.keys() - options.split() - changed)
     if export_id is None:
         job = client.exports.create(owner, project, model, format=fmt, gpu_type=gpu_type, args=args)
         print(f"Export: {job['id']} ({job['status']}{' on ' + job['gpuType'] if job.get('gpuType') else ''})")
