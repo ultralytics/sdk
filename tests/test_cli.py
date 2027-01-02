@@ -279,13 +279,17 @@ def test_cloud_workflows(tmp_path, workflow):
             assert (
                 run("cloud", "train", "model=missing.pt", "data=ul://jane/datasets/d").returncode == 2 and not requests
             )
-            result = run("cloud", "train", "model=ul://jane/p/m", "data=ul://jane/datasets/d", "epochs=3", "cache")
+            (tmp_path / "args.yaml").write_text(
+                "model: ul://jane/p/m\ndata: ul://jane/datasets/d\nmode: train\nsave: false\nconf: null\nepochs: 3\n"
+            )
+            result = run("cloud", "train", "cfg=args.yaml", "plots=False", "cache")
             assert result.returncode == 0, result.stderr
             assert "Download: ul cloud download model=ul://jane/cloud-training/run" in result.stdout
             assert json.loads(requests[-1][2]) == {
                 "modelId": "m1",
                 "trainArgs": {"model": "ul://jane/p/m", "data": "ul://jane/datasets/d", "epochs": 3, "cache": "ram"},
             }
+            assert "ignores local options: plots, save" in result.stderr
             return
         assert run("cloud", "export", "model=missing.pt", "format=onnx").returncode == 2 and not requests
         assert run("cloud", "export", "model=ul://jane/p/m", "format=invalid").returncode == 2 and not requests
